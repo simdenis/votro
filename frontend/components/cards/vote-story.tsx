@@ -25,6 +25,8 @@ export interface VoteStoryData {
   parties: PartyVote[]
   /** vote on a rejection report: «pentru» = for rejecting the bill */
   rejection?: boolean
+  /** rejected with more «pentru» than «împotrivă»: why it still failed */
+  thresholdLine?: string | null
   /** one plain sentence: «Urmează Camera Deputaților.» / «Merge la Președinte pentru promulgare.» */
   nextLine?: string | null
 }
@@ -60,11 +62,11 @@ export function VoteStory({ data }: { data: VoteStoryData }) {
       <div style={{ display: 'flex', fontFamily: F.mono, fontSize: 28, letterSpacing: 3, textTransform: 'uppercase', color: C.muted, marginTop: 84 }}>
         {`Vot final · ${data.chamberName} · ${data.dateLabel}`}
       </div>
-      <div style={{ fontFamily: F.display, fontSize: headlineSize(headline.length), lineHeight: 1.06, color: C.ink, marginTop: 26 }}>{headline}</div>
+      <div style={{ fontFamily: F.display, fontSize: headlineSize(headline.length), lineHeight: 1.06, color: C.ink, marginTop: 26, flexShrink: 0 }}>{headline}</div>
       {data.summary ? (
         // never clipped (3 in 4 explainer summaries ran past the old 260-char
         // cut); long ones step the font down instead
-        <div style={{ fontSize: data.summary.length > 340 ? 29 : data.summary.length > 260 ? 31 : 34, lineHeight: 1.36, color: C.slate, marginTop: 26 }}>{data.summary}</div>
+        <div style={{ fontSize: data.summary.length > 340 ? 29 : data.summary.length > 260 ? 31 : 34, lineHeight: 1.36, color: C.slate, marginTop: 26, flexShrink: 0 }}>{data.summary}</div>
       ) : null}
       <div style={{ display: 'flex', fontSize: T.small, lineHeight: 1.35, color: C.muted, marginTop: 22 }}>
         {data.summary ? data.lawCode : `${data.lawCode} · ${clip(data.lawTitle, 110)}`}
@@ -87,8 +89,13 @@ export function VoteStory({ data }: { data: VoteStoryData }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 44, flexShrink: 0 }}>
-        <svg width={data.summary ? 760 : 936} height={data.summary ? 246 : 303} viewBox="0 0 952 308">
+      {data.thresholdLine ? (
+        <div style={{ display: 'flex', fontSize: 28, lineHeight: 1.35, color: C.slate, marginTop: 20, flexShrink: 0 }}>{data.thresholdLine}</div>
+      ) : null}
+
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: data.thresholdLine ? 28 : 44, flexShrink: 0 }}>
+        {/* the threshold line costs ~120px; the arc gives it back */}
+        <svg width={data.thresholdLine ? 580 : data.summary ? 760 : 936} height={data.thresholdLine ? 188 : data.summary ? 246 : 303} viewBox="0 0 952 308">
           {dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={6.5} fill={d.color} />)}
         </svg>
       </div>

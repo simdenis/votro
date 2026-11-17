@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 import { VoteStory, type VoteStoryData } from '@/components/cards/vote-story'
 import { mapVoteToCard } from '@/lib/votecard'
 import { getCardFonts } from '@/lib/og-fonts'
-import { isUuid, plainSummary } from '@/lib/utils'
+import { countNoun, isUuid, plainSummary } from '@/lib/utils'
 import { activeSeats, activeSeatsByParty } from '@/lib/seats'
 import { withEdgeCache } from '@/lib/og-edge-cache'
 import { nextAfterVote } from '@/lib/next-step'
@@ -16,6 +16,24 @@ const K = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 const SB = { apikey: K, Authorization: `Bearer ${K}` }
 
 const get = (path: string) => fetch(`${U}/rest/v1/${path}`, { headers: SB }).then(r => r.json()).catch(() => null)
+
+// A rejected bill with more «pentru» than «împotrivă» reads as a mistake: adoption
+// needs a majority of those present (ordinary law) or of all members (organic law),
+// so abstentions count against. Say which bar it missed.
+function thresholdLine(
+  vote: { outcome: string | null; for_count: number; against_count: number | null; present_count: number | null; chamber: string },
+  rejection: boolean | undefined, seats: number,
+): string | null {
+  if (vote.outcome !== 'respins' || rejection || vote.against_count == null || vote.for_count <= vote.against_count) return null
+  const who = (n: number) => `${n} ${vote.chamber === 'senate' ? countNoun(n, 'senator', 'senatori') : countNoun(n, 'deputat', 'deputați')}`
+  const present = vote.present_count ?? 0
+  const ordinary = Math.floor(present / 2) + 1
+  if (present > 0 && vote.for_count < ordinary)
+    return `Mai multe voturi pentru decât împotrivă, dar sub pragul de ${ordinary}: majoritatea celor ${who(present)} prezenți. Abținerile nu ajută la adoptare.`
+  if (seats > 0)
+    return `Mai multe voturi pentru decât împotrivă, dar e lege organică: trebuiau ${Math.floor(seats / 2) + 1} de voturi din ${who(seats)}.`
+  return null
+}
 
 async function render(request: Request): Promise<Response> {
   const idParam = new URL(request.url).searchParams.get('vote')
@@ -48,6 +66,7 @@ async function render(request: Request): Promise<Response> {
     votesAbsent: card.votesAbsent,
     parties: card.parties,
     rejection: card.rejection,
+    thresholdLine: thresholdLine(vote, card.rejection, seats),
     nextLine: nextAfterVote(vote, lawStatus?.[0] ?? null, card.lawCode),
   }
 
