@@ -53,6 +53,25 @@ export function lawSlides(law: LawStatus, devVote: string | null, hasHeadline = 
   return slides.map(s => ({ ...s, static: `/ig/${slideName(s.suffix)}` }))
 }
 
+const PARLIAMENT_GROUPS = new Set(['PSD', 'PNL', 'AUR', 'USR', 'UDMR', 'SOSRO', 'POT', 'PACE', 'IND', 'MIN', 'PUSL'])
+const ALIASES: Record<string, string> = { SOS: 'SOSRO', NEAFILIAT: 'IND', 'NEAFILIAȚI': 'IND', 'NEAFILIATI': 'IND', UPR: 'POT', P: 'IND' }
+
+/** The parliamentary group of an initiator, from the raw fișă party string:
+ *  «SOS» → SOSRO, «Neafiliat» → IND, «UPR» → POT, «USR în lucru, la com…» → USR,
+ *  minority organisations (FCR, CRLR, UDSCR…) → MIN. */
+export function initiatorParty(raw: string): string {
+  const t = raw.trim()
+  if (!t) return ''
+  if (/minorit/i.test(t.normalize('NFKD'))) return 'MIN'
+  const first = t.split(/[\s,(]+/)[0].replace(/[.]+$/, '')
+  const up = first.toUpperCase()
+  if (ALIASES[up]) return ALIASES[up]
+  if (PARLIAMENT_GROUPS.has(up)) return up
+  // an all-caps acronym that is not a parliamentary group = a minority organisation
+  if (/^[A-ZĂÂÎȘŞȚŢ.]{2,}$/.test(first)) return 'MIN'
+  return 'IND'
+}
+
 /** Compact "Inițiativă: …" line from initiator_type + the nominal list —
  *  pure formatter shared by the summarycard route and the admin captions. */
 export function initiatorLineFromRows(
@@ -69,8 +88,7 @@ export function initiatorLineFromRows(
     ? (roles.has('senator') ? (n === 1 ? 'senator' : 'senatori') : (n === 1 ? 'deputat' : 'deputați'))
     : (n === 1 ? 'parlamentar' : 'parlamentari')
   const de = n >= 20 ? 'de ' : ''
-  // stored party strings can be raw fisa text — minority orgs fold into MIN
-  const norm = (p: string) => /minorit/i.test(p.normalize('NFKD')) ? 'MIN' : p.split(/\s+A devenit|\(/)[0].trim()
+  const norm = initiatorParty
   const counts: Record<string, number> = {}
   for (const r of rows) if (r.party_raw) { const p = norm(r.party_raw); if (p) counts[p] = (counts[p] ?? 0) + 1 }
   const majority = Object.entries(counts).find(([, c]) => c / n >= 0.8)?.[0]

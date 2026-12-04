@@ -209,6 +209,11 @@ log "=== Law explainers (new promulgations) ==="
 log "=== Pro/contra (laws decided in the last 30 days) ==="
 "$PY" scraper/law_procon.py --days 30 --limit 15 >>"$LOG" 2>&1 || log "WARN: law pro/contra failed"
 
+# Law kind (ordinară / organică) from the senat.ro fișă: the adoption threshold
+# on the vote slides (laws.law_kind, migration 063). New laws only, ~1 req/s.
+log "=== Law kind (ordinară/organică) ==="
+"$PY" scraper/law_kind.py --limit 60 >>"$LOG" 2>&1 || log "WARN: law kind failed"
+
 # Active mandates + electoral county from the official member lists. Never
 # mass-deactivates on a broken parse (sanity floors inside).
 log "=== Roster (active mandates + county) ==="

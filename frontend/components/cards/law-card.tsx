@@ -18,6 +18,8 @@ export interface LawCardData {
   statusLabel: string   // "PROMULGATĂ", "ADOPTATĂ", "ÎN DEZBATERE", "RESPINSĂ"
   statusColor: string
   dateLine: string | null // e.g. "Promulgată · 24 mai 2026"
+  /** «Prag pentru adoptare: 141 de voturi (majoritatea celor 280 de prezenți)», from laws.law_kind */
+  threshold?: string | null
   journey: JourneyStep[]
   // Decisive plenary vote (Camera if voted there, else Senat) — optional
   voteChamber: 'CAMERA DEPUTAȚILOR' | 'SENAT' | null
@@ -73,6 +75,7 @@ export function LawCard({ data }: { data: LawCardData }) {
           </div>
           {data.dateLine && <div style={{ display: 'flex', fontSize: 24, color: C.text, opacity: 0.8 }}>{data.dateLine}</div>}
         </div>
+        {data.threshold ? <div style={{ display: 'flex', fontSize: 24, color: C.text, marginTop: 12 }}>{data.threshold}</div> : null}
 
         {/* Equal flexible spacers above/below keep the arc vertically centered
             between the status badge and the party section — tweak the two

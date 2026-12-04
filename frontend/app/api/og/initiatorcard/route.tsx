@@ -3,7 +3,7 @@ import { InitiatorCard, type InitiatorCardData } from '@/components/cards/initia
 import { getCardFonts } from '@/lib/og-fonts'
 import { isUuid } from '@/lib/utils'
 import { withEdgeCache } from '@/lib/og-edge-cache'
-import { initiatorLineFromRows } from '@/lib/ig-carousel'
+import { initiatorLineFromRows, initiatorParty } from '@/lib/ig-carousel'
 
 // 1080×1350 law carousel slide «Inițiată de» — /api/og/initiatorcard?id=<law_id>.
 // The carousel adds it only when laws.initiator_type is set; no type → 404.
@@ -13,8 +13,7 @@ const K = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 const SB = { apikey: K, Authorization: `Bearer ${K}` }
 const get = (path: string) => fetch(`${U}/rest/v1/${path}`, { headers: SB }).then(r => r.ok ? r.json() : null).catch(() => null)
 
-// stored party strings can be raw fișă text: minority groups fold into MIN
-const norm = (p: string) => /minorit/i.test(p.normalize('NFKD')) ? 'MIN' : p.split(/\s+A devenit|\(/)[0].trim()
+const norm = initiatorParty
 
 export async function GET(req: Request) {
   return withEdgeCache(req, () => render(req))
@@ -49,6 +48,12 @@ async function render(req: Request): Promise<Response> {
       : null,
     parties: [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count, color: color.get(name) ?? '#6E7480' })),
     names: itype === 'parlamentari' ? list.map(r => (r.name_raw ?? '').trim()).filter(Boolean) : [],
+    people: itype === 'parlamentari' ? list.filter(r => (r.name_raw ?? '').trim()).map(r => {
+      const party = r.party_raw ? norm(r.party_raw) : 'IND'
+      return { name: (r.name_raw ?? '').trim(), party, color: color.get(party) ?? '#6E7480',
+               chamber: r.role_raw === 'senator' ? 'S' as const : r.role_raw === 'deputat' ? 'D' as const : null }
+    }) : [],
+    variant: (['a', 'b'] as const).find(x => x === new URL(req.url).searchParams.get('style')) ?? null,
   }
 
   const fonts = await getCardFonts()
