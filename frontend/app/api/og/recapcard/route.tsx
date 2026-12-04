@@ -1,3 +1,4 @@
+import { ArgsCard, type ProContra } from '@/components/cards/args-card'
 import { ImageResponse } from 'next/og'
 import { RecapCard, type RecapCardData } from '@/components/cards/recap-card'
 import { getCardFonts } from '@/lib/og-fonts'
@@ -77,6 +78,23 @@ async function render(request: Request): Promise<Response> {
       : ps === 'sesizat_ccr' ? { label: 'La CCR', tone: 'neutral', date: shortDate(law.presidential_date) }
       : { label: 'La Președinte', tone: 'neutral' }
     next = nextAfterParliament(ps, ex?.de_cand)
+  }
+
+  // The law's pro/contra (laws.pro_contra) replaces the summary slide when it
+  // exists; the week's event moves to the header (4-07 = slide 2, 2026-12-04).
+  const pc = await fetch(`${U}/rest/v1/laws?id=eq.${id}&select=pro_contra`, { headers: SB })
+    .then(r => r.ok ? r.json() : null).then(rows => rows?.[0]?.pro_contra as ProContra | null).catch(() => null)
+  if (pc?.titlu && pc.ce_face && pc.pentru && pc.pe_cine) {
+    const ev = [event.label, event.tally, event.date].filter(Boolean).join(' · ')
+    const fonts = await getCardFonts()
+    return new ImageResponse(
+      (
+        <div style={{ display: 'flex', width: 1080, height: 1350 }}>
+          <ArgsCard data={{ lawCode: String(law.code), category: law.law_category, pc, right: ev, prefix: pos || null }} />
+        </div>
+      ),
+      { width: 1080, height: 1350, fonts },
+    )
   }
 
   const summary = ex?.rezumat?.trim() || (law.summary ? plainSummary(law.summary) : null)

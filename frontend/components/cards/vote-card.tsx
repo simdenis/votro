@@ -1,3 +1,4 @@
+import { textOnColor } from '@/lib/utils'
 import { countNoun } from '@/lib/utils'
 import { CardHeader, CardFooter, clip } from './kit'
 
@@ -8,6 +9,8 @@ export interface PartyVote {
   against: number
   abstain: number
   absent: number
+  /** party colour (party_vote_breakdown.party_color), for the name badge */
+  color?: string
 }
 
 export interface VoteCardData {
@@ -205,7 +208,9 @@ export function VoteCard({ data }: { data: VoteCardData }) {
             const t = p.for + p.against + p.abstain + p.absent
             return (
               <div key={p.name} style={{ display: 'flex', alignItems: 'center', height: rowH }}>
-                <div style={{ display: 'flex', width: 70, justifyContent: 'flex-end', fontSize: 24, fontWeight: 600, color: C.text, opacity: 0.75, paddingRight: 10 }}>{p.name}</div>
+                <div style={{ display: 'flex', width: 92, justifyContent: 'flex-end', paddingRight: 12, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 0.5, padding: '3px 7px', borderRadius: 2, background: p.color || '#9e9e9e', color: textOnColor(p.color || '#9e9e9e') }}>{p.name}</div>
+                </div>
                 <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', background: C.hair }}>
                   {seg(p.for, C.for)}
                   {seg(p.against, C.against)}

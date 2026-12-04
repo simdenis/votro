@@ -6,14 +6,14 @@ import { type PoliticianStats, type LawStatus } from '@/lib/types'
 import { formatDate, capFirst, isRejectionVote } from '@/lib/utils'
 import { lawRejected, passedParliament, tacitChambers, type LawStage } from '@/lib/law-stage'
 
-interface BreakdownRow { party_abbr: string; vote_choice: string; count: number }
+interface BreakdownRow { party_abbr: string; vote_choice: string; count: number; party_color?: string | null }
 
 /** Group party_vote_breakdown rows into PartyVote entries, largest group first.
  *  Returns every party — the cards size their rows to fit them all. */
 export function toParties(rows: BreakdownRow[]): PartyVote[] {
   const by: Record<string, PartyVote> = {}
   for (const row of rows) {
-    const p = (by[row.party_abbr] ??= { name: row.party_abbr, for: 0, against: 0, abstain: 0, absent: 0 })
+    const p = (by[row.party_abbr] ??= { name: row.party_abbr, for: 0, against: 0, abstain: 0, absent: 0, color: row.party_color ?? undefined })
     const c = row.count ?? 0
     if (row.vote_choice === 'for') p.for += c
     else if (row.vote_choice === 'against') p.against += c

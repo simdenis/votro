@@ -564,11 +564,10 @@ def do_rejected_week(cfg, db, day, dry, rows):
                               line, q, lead="Ce propuneau:")
 
 
-EVERGREEN = [
-    ("edu", 6, "Cum devine un proiect lege? Pas cu pas, de la idee până în Monitorul Oficial. Plus excepția prin care o lege trece fără niciun vot."),
-    ("majority", 5, "De ce poate pica o lege fără niciun vot împotrivă? Pragul pentru o lege ordinară e majoritatea celor prezenți, nu «mai mulți pentru decât contra»."),
-    ("structura", 4, "Cine stă la butoane? 464 de mandate, Senatul și Camera Deputaților, partid cu partid."),
-]
+# The three evergreen decks (edu, majority, structura) were all posted already;
+# the owner retired them from rotation on 2026-12-04, so the Thursday slot posts
+# a contested vote or nothing. Re-add a (route, slides, caption) tuple to revive one.
+EVERGREEN: list[tuple[str, int, str]] = []
 
 
 def do_explainer(cfg, db, day, dry, rows):

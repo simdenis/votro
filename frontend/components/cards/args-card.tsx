@@ -23,6 +23,10 @@ export interface ArgsCardData {
   lawCode: string
   category: string | null
   pc: ProContra
+  /** header right: «pe scurt» by default; the weekly carousels put the week's event here */
+  right?: string | null
+  /** header left prefix, e.g. the slide position «2 / 5» */
+  prefix?: string | null
 }
 
 const SHORT: Record<string, string> = {
@@ -76,7 +80,7 @@ export function ArgsCard({ data }: { data: ArgsCardData }) {
   const avize = avizeLine(pc)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: 1080, height: 1350, background: C.bg, fontFamily: F.sans }}>
-      <CardHeader kicker={`${data.lawCode}${data.category ? ` · ${data.category}` : ''}`} right="pe scurt" />
+      <CardHeader kicker={`${data.prefix ? `${data.prefix} · ` : ''}${data.lawCode}${data.category ? ` · ${data.category}` : ''}`} right={data.right ?? 'pe scurt'} />
       <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, padding: `30px ${GUTTER}px 0` }}>
         <div style={{ display: 'flex', fontFamily: F.display, fontSize: TITLE, lineHeight: 1.08, letterSpacing: '-0.01em', color: C.ink, marginBottom: 26 }}>{pc.titlu}</div>
         <Block dot={C.ink} label="Ce face" text={pc.ce_face} />

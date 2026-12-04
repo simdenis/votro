@@ -18,7 +18,7 @@ async function fetchVote(id: string) {
   return (await r.json())?.[0] ?? null
 }
 async function fetchBreakdown(id: string) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/party_vote_breakdown?vote_id=eq.${id}&select=party_abbr,vote_choice,count`, { headers: SB })
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/party_vote_breakdown?vote_id=eq.${id}&select=party_abbr,vote_choice,count,party_color`, { headers: SB })
   return (await r.json()) ?? []
 }
 export async function GET(request: Request) {

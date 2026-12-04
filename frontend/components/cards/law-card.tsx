@@ -3,6 +3,7 @@
 import type { PartyVote } from './vote-card'
 import { computeArcDots } from './vote-card'
 import { categoryColor } from '@/lib/category-colors'
+import { textOnColor } from '@/lib/utils'
 import { CardHeader, CardFooter, clip } from './kit'
 
 /** outcome is null when the chamber hasn't voted yet OR its vote comes later
@@ -137,7 +138,10 @@ export function LawCard({ data }: { data: LawCardData }) {
                 const t = p.for + p.against + p.abstain + p.absent
                 return (
                   <div key={p.name} style={{ display: 'flex', alignItems: 'center', height: rowH }}>
-                    <div style={{ display: 'flex', width: 76, justifyContent: 'flex-end', fontSize: 24, fontWeight: 600, color: C.text, opacity: 0.75, paddingRight: 10 }}>{p.name}</div>
+                    <div style={{ display: 'flex', width: 92, justifyContent: 'flex-end', paddingRight: 12, flexShrink: 0 }}>
+                      {/* the party in its own colour; the bar keeps the vote colours */}
+                      <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 0.5, padding: '3px 7px', borderRadius: 2, background: p.color || '#9e9e9e', color: textOnColor(p.color || '#9e9e9e') }}>{p.name}</div>
+                    </div>
                     <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', background: C.hair }}>
                       {seg(p.for, C.for)}
                       {seg(p.against, C.against)}

@@ -55,7 +55,7 @@ export async function GET(request: Request) {
   if (decisive) {
     const dbChamber = decisive.chamber === 'camera' ? 'deputies' : 'senate'
     const [r, roster] = await Promise.all([
-      fetch(`${U}/rest/v1/party_vote_breakdown?vote_id=eq.${decisive.voteId}&select=party_abbr,vote_choice,count`, { headers: SB }),
+      fetch(`${U}/rest/v1/party_vote_breakdown?vote_id=eq.${decisive.voteId}&select=party_abbr,vote_choice,count,party_color`, { headers: SB }),
       fetch(`${U}/rest/v1/politicians?chamber=eq.${dbChamber}&active=is.true&select=parties(abbreviation)`, { headers: SB }),
     ])
     breakdown = (await r.json()) ?? []
