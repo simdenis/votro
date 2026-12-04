@@ -9,7 +9,7 @@ import type { LawStatus } from '@/lib/types'
 import { tacitChambers, type LawStage } from '@/lib/law-stage'
 
 /** Mirror of CARD_V in scraper/instagram_poster.py — bump both together. */
-export const CARD_V = '25'
+export const CARD_V = '26'
 
 /** Deterministic static filename for an og-card suffix (poster contract). */
 export function slideName(suffix: string): string {
@@ -33,8 +33,6 @@ export function lawSlides(law: LawStatus, devVote: string | null, hasHeadline = 
     suffix: `og/summarycard?id=${law.law_id}${hasHeadline ? '&nohl=1' : ''}${v}`,
     static: '', label: 'rezumat',
   })
-  // «Inițiată de» after pro/contra when laws.initiator_type is set (mirrors Python)
-  if (hasInitiator) slides.push({ suffix: `og/initiatorcard?id=${law.law_id}${v}`, static: '', label: 'inițiată de' })
   // tacit chambers (art. 75) — registry stage aware, see lib/law-stage
   const tacit = tacitChambers(law, stage)
   for (const key of ['senate', 'camera'] as const) {
@@ -49,9 +47,9 @@ export function lawSlides(law: LawStatus, devVote: string | null, hasHeadline = 
   for (const [, key] of chambers) {
     slides.push({ suffix: `og/lawcard?id=${law.law_id}&chamber=${key}${v}`, static: '', label: key === 'senate' ? 'Senat' : 'Cameră' })
   }
-  if (devVote) {
-    slides.push({ suffix: `og/deviationcard?vote=${devVote}${v}`, static: '', label: 'devieri' })
-  }
+  // no «voted against their party» slide any more (owner, 2026-12-04); devVote
+  // stays in the signature for the callers. «Inițiată de» closes the carousel.
+  if (hasInitiator) slides.push({ suffix: `og/initiatorcard?id=${law.law_id}${v}`, static: '', label: 'inițiată de' })
   return slides.map(s => ({ ...s, static: `/ig/${slideName(s.suffix)}` }))
 }
 
@@ -106,11 +104,7 @@ export function lawCarouselCaption(
     const missing = !law.senate_vote_id ? 'Senat' : 'Camera Deputaților'
     lines.push('', `Adoptată tacit de ${missing}. Termenul constituțional a expirat fără vot (art. 75).`)
   }
-  if (devCount) {
-    lines.push('', devCount === 1
-      ? 'Un parlamentar a votat împotriva propriului partid (ultimul slide).'
-      : `${devCount} parlamentari au votat împotriva propriului partid (ultimul slide).`)
-  }
+  void devCount // the deviation slide is no longer posted; nothing to announce
   lines.push('', 'Voturile individuale sunt pe site, link în bio.', '', '#parlament #laButoane')
   return lines.join('\n')
 }

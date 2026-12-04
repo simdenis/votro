@@ -453,7 +453,7 @@ def hashtags(category: str | None = None) -> str:
     return " ".join(["#laButoane", "#parlament"] + TOPIC_TAGS.get(category or "", GENERAL_TAGS))
 
 
-CARD_V = "25"
+CARD_V = "26"
 
 
 def _initiator_line(cfg: Config, law_id: str) -> str | None:
@@ -530,9 +530,6 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
         suffixes.append(f"og/hookcard?id={law_id}&v={CARD_V}")
     suffixes.append(f"og/summarycard?id={law_id}"
                     + ("&nohl=1" if has_headline else "") + f"&v={CARD_V}")
-    # «Inițiată de» right after pro/contra, whenever the initiator type is known
-    if lrow.get("initiator_type"):
-        suffixes.append(f"og/initiatorcard?id={law_id}&v={CARD_V}")
     # Tacit slide right after the summary: a chamber the law passed without a
     # plenary vote gets the "nimeni nu a votat" card. Mirrors
     # frontend/lib/law-stage.ts tacitChambers(): the registry stage (initiatives)
@@ -565,8 +562,10 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
         }))
         if n > dev_count:
             dev_vote, dev_count = vid, n
-    if dev_vote:
-        suffixes.append(f"og/deviationcard?vote={dev_vote}&v={CARD_V}")
+    # the «voted against their party» slide is no longer posted (owner, 2026-12-04);
+    # «Inițiată de» closes the carousel whenever the initiator type is known
+    if lrow.get("initiator_type"):
+        suffixes.append(f"og/initiatorcard?id={law_id}&v={CARD_V}")
 
     # Caption
     tacit = passed and len(chambers) < 2
@@ -597,11 +596,6 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
     if tacit:
         missing = "Senat" if not law.get("senate_vote_id") else "Camera Deputaților"
         lines += ["", f"Adoptată tacit de {missing}. Termenul constituțional a expirat fără vot (art. 75)."]
-    if dev_count:
-        lines += ["", (
-            "Un parlamentar a votat împotriva propriului partid (ultimul slide)." if dev_count == 1
-            else f"{dev_count} parlamentari au votat împotriva propriului partid (ultimul slide)."
-        )]
     lines += ["", "Voturile individuale sunt pe site, link în bio.", "",
               hashtags(law.get("law_category"))]
     return suffixes, "\n".join(lines)

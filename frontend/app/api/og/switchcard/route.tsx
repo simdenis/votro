@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { getSwitchers } from '@/lib/switchers'
 import { getCardFonts } from '@/lib/og-fonts'
-import { textOnColor } from '@/lib/utils'
+import { inkOnWhite } from '@/lib/utils'
 import { CardHeader, CardFooter } from '@/components/cards/kit'
 
 // 1080×1350 "traseiști" card — genuine party switchers (lib/switchers rules)
@@ -15,15 +15,27 @@ const C = { bg: '#FFFFFF', text: '#171A1F', accent: '#4E86D8', hair: '#E7E9EC', 
 const SERIF = 'Plex Display'
 const SANS = 'IBM Plex Sans'
 
-function Pill({ abbr, color }: { abbr: string; color: string | null }) {
-  const bg = color ?? '#9e9e9e'
+const MON = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sep.', 'oct.', 'nov.', 'dec.']
+const monthYear = (d: string | null | undefined) => {
+  if (!d) return null
+  const [yy, mm] = d.split('-').map(Number)
+  return yy && mm ? `${MON[mm - 1]} ${yy}` : null
+}
+
+/** One party on the path: its name in its own colour (no box), the month it began below. */
+function Step({ abbr, color, since }: { abbr: string; color: string | null; since: string | null }) {
   return (
-    <div style={{
-      display: 'flex', background: bg, color: textOnColor(bg), fontSize: 24, fontWeight: 700,
-      padding: '4px 12px', borderRadius: 8, textTransform: 'uppercase',
-    }}>{abbr}</div>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div style={{ display: 'flex', fontSize: 28, fontWeight: 700, color: inkOnWhite(color ?? '#6E7480') }}>{abbr}</div>
+      <div style={{ display: 'flex', fontSize: 18, color: '#4A505A', marginTop: 2 }}>{since ?? ' '}</div>
+    </div>
   )
 }
+
+const Arrow = () => (
+  // inline SVG arrow — "→" is not in the Plex subset
+  <svg width="26" height="16" viewBox="0 0 26 16" style={{ marginBottom: 20 }}><path d="M0 8h22M16 2l7 6-7 6" stroke="#4A505A" strokeWidth="2.2" fill="none" /></svg>
+)
 
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams
@@ -64,7 +76,7 @@ export async function GET(req: Request) {
             </div>
             <div style={{ display: 'flex', fontSize: 24, opacity: 0.55, marginTop: 10, marginBottom: 34 }}>
               {all
-                ? (pages > 1 ? `de la alegeri · ${from0 + 1}–${from0 + switchers.length} din ${total} (origine → partid actual)` : 'de la alegeri, în această legislatură (origine → partid actual)')
+                ? (pages > 1 ? `de la alegeri · ${from0 + 1}–${from0 + switchers.length} din ${total} (tot parcursul)` : 'de la alegeri, în această legislatură (tot parcursul)')
                 : `parlamentari care au trecut la alt partid în ${RO_MONTHS[m - 1]} ${y}`}
             </div>
 
@@ -73,10 +85,8 @@ export async function GET(req: Request) {
                 <div style={{ display: 'flex', fontSize: 26, opacity: 0.6 }}>Niciun traseist luna aceasta.</div>
               )}
               {switchers.map((s, i) => {
-                // all-time: show the full journey endpoints (origin → current);
-                // monthly: show just the latest hop
-                const from = all ? s.segments[0] : s.segments[s.segments.length - 2]
-                const to = s.segments[s.segments.length - 1]
+                // every party on the path, oldest first (owner, 2026-12-04: «toate schimbările»)
+                const path = s.segments
                 return (
                   <div key={s.politician_id} style={{
                     display: 'flex', alignItems: 'center', padding: '20px 0',
@@ -88,11 +98,11 @@ export async function GET(req: Request) {
                         {s.chamber === 'senate' ? 'SENAT' : 'CAMERĂ'}
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                      {from && <Pill abbr={from.abbreviation} color={from.color} />}
-                      {/* inline SVG arrow — "→" is not in the Plex subset */}
-                      <svg width="26" height="16" viewBox="0 0 26 16"><path d="M0 8h22M16 2l7 6-7 6" stroke="#4A505A" strokeWidth="2.2" fill="none" /></svg>
-                      {to && <Pill abbr={to.abbreviation} color={to.color} />}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      {path.flatMap((seg, k) => [
+                        ...(k > 0 ? [<Arrow key={`a${k}`} />] : []),
+                        <Step key={`s${k}`} abbr={seg.abbreviation} color={seg.color} since={k > 0 ? monthYear(seg.from_date) : null} />,
+                      ])}
                     </div>
                   </div>
                 )
