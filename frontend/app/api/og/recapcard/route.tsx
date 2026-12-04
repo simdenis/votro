@@ -1,3 +1,4 @@
+import { shortLawTitle } from '@/lib/utils'
 import { ArgsCard, type ProContra } from '@/components/cards/args-card'
 import { ImageResponse } from 'next/og'
 import { RecapCard, type RecapCardData } from '@/components/cards/recap-card'
@@ -104,7 +105,7 @@ async function render(request: Request): Promise<Response> {
     lawCode: String(law.code).replace(/^([A-Z]+)/, '$1 '),
     category: law.law_category,
     headline: ex?.titlu ?? law.headline ?? null,
-    lawTitle: capFirst(law.title),
+    lawTitle: capFirst(shortLawTitle(law)),
     summary,
     event,
     nextLine: next,

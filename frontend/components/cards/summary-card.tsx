@@ -75,7 +75,6 @@ export function SummaryCard({ data }: { data: SummaryCardData }) {
                 large wrapping text collapses to ~0 height in satori and the next
                 line overlaps it. */}
             <div style={{ fontFamily: SERIF, fontSize: headlineFont(headline.length), lineHeight: 1.12, color: C.text }}>{headline}</div>
-            <div style={{ fontSize: 24, lineHeight: 1.3, color: C.text, opacity: 0.5, marginTop: 16 }}>{title}</div>
           </div>
         ) : (
           /* fallback (no AI headline yet): official title quiet, summary is hero */
@@ -92,7 +91,7 @@ export function SummaryCard({ data }: { data: SummaryCardData }) {
         <div style={{ display: 'flex', flexGrow: 1.6, minHeight: 24 }} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 22, marginBottom: data.initiatorLine ? 14 : 34 }}>
-          <div style={{ display: 'flex', background: data.statusColor, color: '#fff', fontSize: 24, fontWeight: 600, letterSpacing: 4, textTransform: 'uppercase', padding: '11px 30px', borderRadius: 3 }}>
+          <div style={{ display: 'flex', color: data.statusColor, fontSize: 26, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase' }}>
             {data.statusLabel}
           </div>
           {data.dateLine && <div style={{ display: 'flex', fontSize: 24, color: C.text, opacity: 0.8 }}>{data.dateLine}</div>}

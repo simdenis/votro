@@ -1,5 +1,5 @@
 import { computeArcDots, type PartyVote } from './vote-card'
-import { C, F, T, Lockup, clip, partyLines, seat } from './kit'
+import { C, F, T, Lockup, clip, partyLines, seat, voteLabel } from './kit'
 
 // 1080×1920 story for one final vote — designed for 9:16 instead of a 4:5 card
 // shrunk into a frame. Read top to bottom in three seconds: what the law does
@@ -52,7 +52,7 @@ export function VoteStory({ data }: { data: VoteStoryData }) {
   const tally = [
     { n: data.votesFor, label: data.rejection ? 'pentru respingere' : 'pentru', color: C.forDark },
     { n: data.votesAgainst, label: data.rejection ? 'împotriva respingerii' : 'împotrivă', color: C.againstDark },
-    { n: data.votesAbstain, label: 'abțineri', color: C.abstainDark },
+    { n: data.votesAbstain, label: voteLabel('abstain', data.votesAbstain), color: C.abstainDark },
   ]
 
   return (

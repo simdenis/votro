@@ -3,8 +3,8 @@
 import type { PartyVote } from './vote-card'
 import { computeArcDots } from './vote-card'
 import { categoryColor } from '@/lib/category-colors'
-import { textOnColor } from '@/lib/utils'
-import { CardHeader, CardFooter, clip, seat, BAR_TRACK } from './kit'
+import { inkOnWhite } from '@/lib/utils'
+import { CardHeader, CardFooter, clip, seat, BAR_TRACK, voteLabel } from './kit'
 
 /** outcome is null when the chamber hasn't voted yet OR its vote comes later
  *  in the carousel than the displayed slide (revealed chronologically). */
@@ -68,7 +68,7 @@ export function LawCard({ data }: { data: LawCardData }) {
         <div style={{ fontFamily: SERIF, fontSize: titleFont(clip(data.lawTitle, 200).length), lineHeight: 1.14, color: C.text, marginBottom: 28 }}>{clip(data.lawTitle, 200)}</div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-          <div style={{ display: 'flex', background: data.statusColor, color: '#fff', fontSize: 24, fontWeight: 600, letterSpacing: 4, textTransform: 'uppercase', padding: '11px 30px', borderRadius: 3 }}>
+          <div style={{ display: 'flex', color: data.statusColor, fontSize: 26, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase' }}>
             {data.statusLabel}
           </div>
           {data.dateLine && <div style={{ display: 'flex', fontSize: 24, color: C.text, opacity: 0.8 }}>{data.dateLine}</div>}
@@ -114,10 +114,10 @@ export function LawCard({ data }: { data: LawCardData }) {
                 {([
                   [data.votesFor, 'pentru', C.for],
                   [data.votesAgainst, 'împotrivă', C.against],
-                  [data.votesAbstain, data.votesAbstain === 1 ? 'abținere' : 'abțineri', C.abstain],
+                  [data.votesAbstain, voteLabel('abstain', data.votesAbstain ?? 0, true), C.abstain],
                   [
                     data.parties.reduce((s, p) => s + p.absent, 0) || null,
-                    data.parties.reduce((s, p) => s + p.absent, 0) === 1 ? 'absent' : 'absenți',
+                    voteLabel('absent', data.parties.reduce((s, p) => s + p.absent, 0), true),
                     C.absentDot,
                   ],
                 ] as const).map(([count, label, color]) =>
@@ -139,8 +139,8 @@ export function LawCard({ data }: { data: LawCardData }) {
                 return (
                   <div key={p.name} style={{ display: 'flex', alignItems: 'center', height: rowH }}>
                     <div style={{ display: 'flex', width: 92, justifyContent: 'flex-end', paddingRight: 12, flexShrink: 0 }}>
-                      {/* the party in its own colour; the bar keeps the vote colours */}
-                      <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 0.5, padding: '3px 7px', borderRadius: 2, background: p.color || '#9e9e9e', color: textOnColor(p.color || '#9e9e9e') }}>{p.name}</div>
+                      {/* the party name in its own colour; the bar keeps the vote colours */}
+                      <div style={{ display: 'flex', fontSize: 22, fontWeight: 700, letterSpacing: 0.3, color: inkOnWhite(p.color || '#6E7480') }}>{p.name}</div>
                     </div>
                     <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', ...BAR_TRACK }}>
                       {seg(p.for, C.for)}

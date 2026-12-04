@@ -427,7 +427,7 @@ def post_carousel(cfg: Config, image_urls: list[str], caption: str) -> str:
 # Bump after card design changes — og images are CDN-cached immutable per URL.
 # KEEP IN SYNC with frontend/lib/ig-carousel.ts (admin page derives the same
 # slide manifest + static hashes from it).
-CARD_V = "21"
+CARD_V = "22"
 
 
 def _initiator_line(cfg: Config, law_id: str) -> str | None:
@@ -545,9 +545,10 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
         "promulgat": "Promulgată.", "retrimis": "Retrimisă în Parlament de Președinte.",
         "sesizat_ccr": "Trimisă la Curtea Constituțională.",
     }.get(law.get("presidential_status") or "", "")
-    lines = [f"{law['code']} · {(law.get('title') or '').strip()}"]
-    if hook:
-        lines = [hook.strip(), ""] + lines
+    # The short title leads; the official «Propunere legislativă pentru…» only
+    # when there is nothing else (owner, 2026-12-04).
+    short = (hook or lrow.get("headline") or "").strip()
+    lines = [short, "", law["code"]] if short else [f"{law['code']} · {(law.get('title') or '').strip()}"]
     body = explainer.get("rezumat") or law.get("summary")
     if body:
         lines += ["", body.strip()]

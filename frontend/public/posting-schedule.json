@@ -18,7 +18,9 @@
     "Format mix follows the account's own numbers (Jul–Sep 2026): explainers and contested-vote carousels reach 900+, plain single-law summaries stay under 250. One explainer a week is the growth slot.",
     "Every ranking that names people (absence stories, monthly card) keeps the three guards: seated the whole window, no context_note, ≥ 5 votes held (≥ 30 per chamber for a weekly story).",
     "Since 2026-12-03: at most ONE feed post a day, chosen at the 20:05 run by priority (trecute azi de Parlament > Președinte > explainer > respinse > tacit > backlog); the rest of the day's feed slots are skipped, not backfilled. Per-law carousels (law-finished-1) dropped: they repeated laws already in the day's carousel and reached the least. Stories from one-chamber votes: the 2 highest-interest per day.",
-    "Since 2026-12-03: no more «Pe cale să treacă tacit» posts; tacit bills stay on the site (/tacite, homepage)."
+    "Since 2026-12-03: no more «Pe cale să treacă tacit» posts; tacit bills stay on the site (/tacite, homepage).",
+    "Since 2026-12-04: no feed posts for laws passed by both chambers («Trecute azi de Parlament») or rejected for good («Respinse definitiv»): the owner dropped both. One-chamber votes stay as stories.",
+    "Since 2026-12-04 (later the same day): laws get ONE carousel each (law-finished-1, 1 a day, top of the feed priority) instead of the «Trecute azi de Parlament» list."
   ],
   "slots": [
     {
@@ -40,10 +42,10 @@
       "why": "Rulează zilnic la 20:05. Cele mai importante 2 legi votate de o singură cameră: cum s-a votat și ce face legea. Votul care termină o lege merge în feed, nu în story."
     },
     {
-      "id": "parliament-today",
-      "title": "Trecute azi de Parlament (ambele camere)",
+      "id": "law-finished-1",
+      "title": "Carusel pe lege: cea mai importantă lege terminată (1 pe zi)",
       "format": "feed",
-      "time": "după ședință",
+      "time": "20:00",
       "weekday": [
         1,
         2,
@@ -53,10 +55,9 @@
         6,
         7
       ],
-      "in_recess": "keep",
+      "in_recess": "replace:backlog",
       "section": "sect-promulgate",
-      "card": "og/weekcover?kind=parlament",
-      "why": "În ziua în care o lege trece de a doua cameră. Peste 9 legi: mai multe postări, împărțite egal. Se sare singur când nu e nimic."
+      "why": "Un carusel pe lege, nu o listă: coperta C1, pro/contra, voturile. Legea cu cel mai mare scor de interes (≥ 50) care și-a terminat drumul prin Parlament sau la Președinte și n-a fost postată. Una pe zi; restul așteaptă."
     },
     {
       "id": "president-today",
@@ -76,17 +77,6 @@
       "section": "sect-promulgate",
       "card": "og/weekcover?kind=presedinte",
       "why": "În ziua în care apar decretele. Postare separată de cea a Parlamentului. Se sare singur când nu e nimic."
-    },
-    {
-      "id": "rejected-week",
-      "title": "Respinse definitiv săptămâna asta",
-      "format": "feed",
-      "time": "18:00",
-      "weekday": 5,
-      "in_recess": "skip",
-      "section": "sect-week",
-      "card": "og/weekcover?kind=respinse",
-      "why": "O dată pe săptămână, vinerea: legile respinse de a doua cameră. Peste 9: mai multe postări, împărțite egal."
     },
     {
       "id": "story-switch",

@@ -68,15 +68,22 @@ export function toneColor(t: Tone): string {
 }
 
 export function StatusChip({ label, tone, size = 'm' }: { label: string; tone: Tone; size?: 'm' | 'l' }) {
-  const t = TONE[tone]
+  // plain coloured text, no box (owner, 2026-12-04)
   const big = size === 'l'
   return (
-    <div style={{
-      display: 'flex', background: t.bg, color: t.ink, fontFamily: F.sans, fontWeight: 600,
-      fontSize: big ? 30 : 24, letterSpacing: big ? 4 : 3, textTransform: 'uppercase',
-      padding: big ? '16px 34px' : '12px 26px', borderRadius: 4,
-    }}>{label}</div>
+    <div style={{ display: 'flex', color: toneColor(tone), fontFamily: F.sans, fontWeight: 700,
+      fontSize: big ? 32 : 26, letterSpacing: big ? 4 : 3, textTransform: 'uppercase' }}>{label}</div>
   )
+}
+
+/** Vote-count labels with Romanian agreement: 1 abținere / 2 abțineri,
+ *  1 nu a votat / 3 n-au votat, 1 absent / 81 absenți. `inline` adds «de»
+ *  where the number needs it (20 de abțineri) for running text. */
+export function voteLabel(kind: 'abstain' | 'notVoted' | 'absent', n: number, inline = false): string {
+  const [one, many] = kind === 'abstain' ? ['abținere', 'abțineri'] : kind === 'notVoted' ? ['nu a votat', 'n-au votat'] : ['absent', 'absenți']
+  if (n === 1) return one
+  const r = Math.abs(n) % 100
+  return inline && kind !== 'notVoted' && n !== 0 && (r === 0 || r >= 20) ? `de ${many}` : many
 }
 
 export function Glyph({ size = 40 }: { size?: number }) {

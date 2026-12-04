@@ -1,6 +1,6 @@
-import { textOnColor } from '@/lib/utils'
+import { inkOnWhite } from '@/lib/utils'
 import { countNoun } from '@/lib/utils'
-import { CardHeader, CardFooter, clip, seat, BAR_TRACK } from './kit'
+import { CardHeader, CardFooter, clip, seat, BAR_TRACK, voteLabel } from './kit'
 
 // ── Data model (handoff) ──────────────────────────────────────────────────────
 export interface PartyVote {
@@ -104,7 +104,7 @@ export function VoteCard({ data }: { data: VoteCardData }) {
   const participants = data.votesFor + data.votesAgainst + data.votesAbstain + data.votesNotVoted
   // arc shows the full chamber when we know its size: participants + true absents
   const dots = computeArcDots(data.votesFor, data.votesAgainst, data.votesAbstain, data.votesNotVoted, data.votesAbsent)
-  const badgeBg = data.result === 'ADOPTAT' ? C.for : C.against
+  const badgeColor = data.result === 'ADOPTAT' ? '#1F7A51' : '#C25539'
 
   const presenceLine = data.seats
     ? `${participants} prezenți din ${data.seats} ${countNoun(data.seats, 'mandat', 'mandate')}`
@@ -113,10 +113,10 @@ export function VoteCard({ data }: { data: VoteCardData }) {
   const cols: { value: number; label: string; color: string }[] = [
     { value: data.votesFor, label: data.rejection ? 'pentru respingere' : 'pentru', color: C.for },
     { value: data.votesAgainst, label: data.rejection ? 'împotriva respingerii' : 'împotrivă', color: C.against },
-    { value: data.votesAbstain, label: 'abțineri', color: C.abstain },
+    { value: data.votesAbstain, label: voteLabel('abstain', data.votesAbstain), color: C.abstain },
     // present-but-not-voting only exists in Camera data
-    ...(data.votesNotVoted > 0 ? [{ value: data.votesNotVoted, label: 'n-au votat', color: C.absentNum }] : []),
-    ...(data.votesAbsent > 0 ? [{ value: data.votesAbsent, label: 'absenți', color: C.absentNum }] : []),
+    ...(data.votesNotVoted > 0 ? [{ value: data.votesNotVoted, label: voteLabel('notVoted', data.votesNotVoted), color: C.absentNum }] : []),
+    ...(data.votesAbsent > 0 ? [{ value: data.votesAbsent, label: voteLabel('absent', data.votesAbsent), color: C.absentNum }] : []),
   ]
 
   const seg = (count: number, color: string) =>
@@ -153,7 +153,7 @@ export function VoteCard({ data }: { data: VoteCardData }) {
 
         {/* Badge + total */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 22, marginBottom: 20 }}>
-          <div style={{ display: 'flex', background: badgeBg, color: '#fff', fontSize: 24, fontWeight: 600, letterSpacing: 4, textTransform: 'uppercase', padding: '11px 30px', borderRadius: 3 }}>
+          <div style={{ display: 'flex', color: badgeColor, fontSize: 26, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase' }}>
             {data.result}
           </div>
           <div style={{ display: 'flex', fontSize: 22, color: C.text, opacity: 0.8 }}>
@@ -209,7 +209,7 @@ export function VoteCard({ data }: { data: VoteCardData }) {
             return (
               <div key={p.name} style={{ display: 'flex', alignItems: 'center', height: rowH }}>
                 <div style={{ display: 'flex', width: 92, justifyContent: 'flex-end', paddingRight: 12, flexShrink: 0 }}>
-                  <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 0.5, padding: '3px 7px', borderRadius: 2, background: p.color || '#9e9e9e', color: textOnColor(p.color || '#9e9e9e') }}>{p.name}</div>
+                  <div style={{ display: 'flex', fontSize: 22, fontWeight: 700, letterSpacing: 0.3, color: inkOnWhite(p.color || '#6E7480') }}>{p.name}</div>
                 </div>
                 <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', ...BAR_TRACK }}>
                   {seg(p.for, C.for)}

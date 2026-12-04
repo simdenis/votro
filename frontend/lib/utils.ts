@@ -121,6 +121,20 @@ export function textOnColor(bgHex: string): string {
   return bgHex === '#ffdd00' ? '#000000' : '#ffffff'
 }
 
+/** A party colour usable as TEXT on white: unchanged when it already reads
+ *  (contrast ≥ 3:1, large bold text), else darkened step by step until it does
+ *  (AUR #ffdd00 → a dark ochre). */
+export function inkOnWhite(hex: string): string {
+  const rgb = (hex.replace('#', '').match(/../g) ?? ['9e', '9e', '9e']).map(h => parseInt(h, 16))
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map(v => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  let c = rgb
+  for (let i = 0; i < 20 && 1.05 / (lum(c) + 0.05) < 3; i++) c = c.map(v => Math.round(v * 0.88))
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('')
+}
+
 /** Romanian numerals take "de" before the noun when the last two digits are
  *  00 or ≥20: 4 devieri / 20 de devieri / 101 senatori / 120 de senatori. */
 export function needsDe(n: number): boolean {
@@ -229,3 +243,10 @@ export function formatRelativeTime(dateStr: string | null | undefined): string {
 /** JSON for an inline <script type="application/ld+json">: escapes `<` so a
  *  scraped title or AI text containing `</script>` can't close the tag. */
 export const jsonLd = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c')
+
+/** The title a reader sees: the short explainer/pro-contra/AI headline, never
+ *  the official «Propunere legislativă pentru modificarea…» unless nothing else
+ *  exists (owner, 2026-12-04: «titlul boring nu ar trebui să apară nicăieri»). */
+export function shortLawTitle(l: { title?: string | null; headline?: string | null; explainer?: { titlu?: string } | null; pro_contra?: { titlu?: string } | null } | null | undefined): string {
+  return (l?.explainer?.titlu || l?.pro_contra?.titlu || l?.headline || l?.title || '').trim()
+}

@@ -87,7 +87,7 @@ export function WeekCard({ data }: { data: WeekCardData }) {
               {h.lawTitle.length > 220 ? h.lawTitle.slice(0, 217) + '…' : h.lawTitle}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-              <div style={{ display: 'flex', background: h.outcome === 'ADOPTAT' ? C.for : C.against, color: '#fff', fontSize: 22, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', padding: '8px 20px', borderRadius: 3 }}>
+              <div style={{ display: 'flex', color: h.outcome === 'ADOPTAT' ? '#1F7A51' : '#C25539', fontSize: 22, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase' }}>
                 {h.outcome}
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>

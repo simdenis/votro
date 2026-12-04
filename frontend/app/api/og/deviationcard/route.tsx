@@ -1,3 +1,4 @@
+import { shortLawTitle } from '@/lib/utils'
 import { ImageResponse } from 'next/og'
 import { DeviationCard, type DeviationCardData } from '@/components/cards/deviation-card'
 import { getCardFonts } from '@/lib/og-fonts'
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
   let data = SAMPLE
   if (id) {
     const [voteRes, devRes] = await Promise.all([
-      fetch(`${U}/rest/v1/votes?id=eq.${id}&select=*,laws(code,title)&limit=1`, { headers: SB }),
+      fetch(`${U}/rest/v1/votes?id=eq.${id}&select=*,laws(code,title,headline,explainer)&limit=1`, { headers: SB }),
       fetch(
         `${U}/rest/v1/politician_votes?vote_id=eq.${id}&party_line_deviation=eq.true` +
           `&select=vote_choice,politicians(name,first_name,parties(abbreviation,color))`,
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
       const n = devs.length
       data = {
         lawCode: vote.laws?.code ?? 'VOT DE PLEN',
-        lawTitle: vote.laws?.title ?? vote.description ?? 'Vot fără lege asociată',
+        lawTitle: (vote.laws ? shortLawTitle(vote.laws) : vote.description) || 'Vot fără lege asociată',
         chamber: isDep ? 'CAMERĂ' : 'SENAT',
         year: vote.vote_date ? new Date(vote.vote_date).getFullYear() : 2026,
         memberNoun: isDep ? countNoun(n, 'deputat', 'deputați') : countNoun(n, 'senator', 'senatori'),

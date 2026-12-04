@@ -3,7 +3,7 @@ import type { VoteCardData, PartyVote } from '@/components/cards/vote-card'
 import type { SenatorCardData } from '@/components/cards/senator-card'
 import type { LawCardData, JourneyStep } from '@/components/cards/law-card'
 import { type PoliticianStats, type LawStatus } from '@/lib/types'
-import { formatDate, capFirst, isRejectionVote } from '@/lib/utils'
+import { formatDate, capFirst, isRejectionVote, shortLawTitle } from '@/lib/utils'
 import { lawRejected, passedParliament, tacitChambers, type LawStage } from '@/lib/law-stage'
 
 interface BreakdownRow { party_abbr: string; vote_choice: string; count: number; party_color?: string | null }
@@ -39,7 +39,7 @@ export function mapVoteToCard(vote: any, rows: BreakdownRow[], seats: number | n
   if (seats != null && participants > seats) seats = null
   return {
     lawCode: vote.laws?.code ?? 'VOT DE PLEN',
-    lawTitle: capFirst(vote.laws?.title ?? vote.description ?? '') || 'Vot fără lege asociată',
+    lawTitle: capFirst(vote.laws ? shortLawTitle(vote.laws) : (vote.description ?? '')) || 'Vot fără lege asociată',
     chamber: isDep ? 'CAMERĂ' : 'SENAT',
     result: vote.outcome === 'respins' ? 'RESPINS' : 'ADOPTAT',
     year: vote.vote_date ? new Date(vote.vote_date).getFullYear() : 2026,
@@ -226,4 +226,13 @@ export const SAMPLE_VOTE_CARD: VoteCardData = {
     { name: 'USR', for: 40, against: 2, abstain: 1, absent: 3 },
     { name: 'UDMR', for: 18, against: 1, abstain: 1, absent: 2 },
   ],
+}
+
+/** Short title for a law id (explainer → headline → official), for routes that
+ *  read law_status, which has no headline. */
+export async function fetchShortTitle(lawId: string): Promise<string | null> {
+  const U = process.env.NEXT_PUBLIC_SUPABASE_URL!, K = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  const r = await fetch(`${U}/rest/v1/laws?id=eq.${lawId}&select=title,headline,explainer`, { headers: { apikey: K, Authorization: `Bearer ${K}` } })
+  const row = r.ok ? (await r.json())?.[0] : null
+  return row ? capFirst(shortLawTitle(row)) : null
 }

@@ -64,9 +64,7 @@ export function RecapCard({ data }: { data: RecapCardData }) {
           <div style={{ display: 'flex', flexShrink: 0 }}>
             <div style={{ fontSize: summarySize(body.length), lineHeight: 1.38, color: C.slate }}>{body}</div>
           </div>
-        ) : (
-          <div style={{ fontSize: T.small, lineHeight: 1.4, color: C.muted, marginTop: 24 }}>{data.lawTitle}</div>
-        )}
+        ) : null}
 
         <div style={{ display: 'flex', flexGrow: 1.4, minHeight: 32 }} />
 

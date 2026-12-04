@@ -1,3 +1,4 @@
+import { shortLawTitle } from '@/lib/utils'
 import { ImageResponse } from 'next/og'
 import { WeekCard, type WeekCardData, type WeekHighlight } from '@/components/cards/week-card'
 import { getCardFonts } from '@/lib/og-fonts'
@@ -24,7 +25,7 @@ async function fetchRange(fromISO: string, toISO: string) {
   const [votesRes, devRes] = await Promise.all([
     fetch(
       `${U}/rest/v1/votes?vote_date=gte.${fromISO}&vote_date=lte.${toISO}` +
-        `&select=id,chamber,outcome,for_count,against_count,description,laws(code,title)`,
+        `&select=id,chamber,outcome,for_count,against_count,description,laws(code,title,headline,explainer)`,
       { headers: SB },
     ),
     fetch(
@@ -68,7 +69,7 @@ export async function GET(request: Request) {
   const closest: WeekHighlight | null = closestVote
     ? {
         lawCode: closestVote.laws?.code ?? 'VOT DE PLEN',
-        lawTitle: closestVote.laws?.title ?? closestVote.description ?? 'Vot fără lege asociată',
+        lawTitle: (closestVote.laws ? shortLawTitle(closestVote.laws) : closestVote.description) || 'Vot fără lege asociată',
         chamber: closestVote.chamber === 'deputies' ? 'CAMERĂ' : 'SENAT',
         outcome: closestVote.outcome === 'respins' ? 'RESPINS' : 'ADOPTAT',
         votesFor: closestVote.for_count ?? 0,

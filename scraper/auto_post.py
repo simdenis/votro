@@ -222,8 +222,7 @@ STORIES_PER_DAY = 2
 # One feed post a day at most (3 Dec 2026: ~11 a week was too much). Feed slots
 # wait for the 20:05 run and go in this order; the first that posts wins, the
 # rest of the day's feed slots are skipped, never backfilled.
-FEED_PRIORITY = ["parliament-today", "president-today", "explainer", "rejected-week",
-                 "passed-week", "backlog", "recap-week"]
+FEED_PRIORITY = ["law-finished-1", "president-today", "explainer", "passed-week", "backlog", "recap-week"]
 FEED_HOUR = 20
 
 
@@ -345,7 +344,7 @@ def ig_month(d: dt.date) -> str:
     return ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"][d.month - 1]
 
 
-LAWS_PER_DAY = 2  # every interesting finished law gets its own carousel; the rest wait their turn
+LAWS_PER_DAY = 1  # one law carousel a day (the feed cap); the rest wait their turn
 
 
 def do_law_finished(cfg, db, day, dry, rows):
@@ -669,10 +668,9 @@ HANDLERS = {
     "story-sitting": lambda c, d, day, dry, rows: do_story_sitting(c, d, day, dry),
     "story-switch": lambda c, d, day, dry, rows: do_story_switch(c, d, day, dry),
     "recap-week": lambda c, d, day, dry, rows: do_recap_week(c, d, day, dry),
-    "parliament-today": do_parliament_today,
     "president-today": do_president_today,
-    "rejected-week": do_rejected_week,
     "explainer": do_explainer,
+    "law-finished-1": do_law_finished,
     "backlog": do_law_finished,
     "passed-week": lambda c, d, day, dry, rows: do_passed_week(c, d, day, dry),
     "story-absents-week": lambda c, d, day, dry, rows: do_absents_week(c, d, day, dry),

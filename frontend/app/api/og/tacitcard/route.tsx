@@ -1,3 +1,4 @@
+import { fetchShortTitle } from '@/lib/votecard'
 import { ImageResponse } from 'next/og'
 import { TacitCard, type TacitCardData } from '@/components/cards/tacit-card'
 import { fetchLawStage, tacitChambers } from '@/lib/law-stage'
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
     const nextStep = chamber === 'senate' ? law.camera_vote_date : law.senate_vote_date
     data = {
       lawCode: law.code,
-      lawTitle: capFirst(law.title) || '—',
+      lawTitle: (await fetchShortTitle(law.law_id)) || capFirst(law.title) || '—',
       chamber: chamber === 'senate' ? 'SENAT' : 'CAMERA DEPUTAȚILOR',
       year: dateForYear ? new Date(dateForYear).getFullYear() : new Date().getFullYear(),
       seats: await activeSeats(chamber),

@@ -1,7 +1,7 @@
 // 1080×1350 (4:5) senator/deputy card — same brand language as VoteCard.
 
 import { countNoun } from '@/lib/utils'
-import { CardHeader, CardFooter, BAR_TRACK } from './kit'
+import { CardHeader, CardFooter, BAR_TRACK, voteLabel } from './kit'
 
 export interface RecentVoteRow {
   lawCode: string
@@ -55,7 +55,7 @@ export function SenatorCard({ data }: { data: SenatorCardData }) {
   const cols: { value: number; label: string; color: string }[] = [
     { value: data.votesFor, label: 'pentru', color: C.for },
     { value: data.votesAgainst, label: 'împotrivă', color: C.against },
-    { value: data.votesAbstain, label: 'abțineri', color: C.abstain },
+    { value: data.votesAbstain, label: voteLabel('abstain', data.votesAbstain), color: C.abstain },
     { value: data.votesAbsent, label: 'absent', color: C.absentNum },
   ]
   const seg = (count: number, color: string) =>
