@@ -54,7 +54,7 @@ def main() -> None:
     args = ap.parse_args()
     U, K = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_KEY"]
     H = {"apikey": K, "Authorization": f"Bearer {K}"}
-    q = {"select": "id,code", "code": "like.L*", "order": "created_at.desc", "limit": str(args.limit)}
+    q = {"select": "id,code", "code": "like.L*", "order": "scraped_at.desc.nullslast", "limit": str(args.limit)}
     if args.code:
         q["code"] = f"in.({','.join(args.code)})"
     else:
