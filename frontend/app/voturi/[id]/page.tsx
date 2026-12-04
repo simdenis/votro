@@ -204,7 +204,10 @@ export default async function VoteDetail({
             </div>
             <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground text-balance">{capFirst((vote.laws ? shortLawTitle(vote.laws) : '') || vote.description || '') || 'Vot fără lege asociată'}</h1>
             {vote.laws?.title && shortLawTitle(vote.laws) !== vote.laws.title.trim() && (
-              <p className="mt-2 text-[13px] leading-snug text-muted max-w-[80ch]">{capFirst(vote.laws.title)}</p>
+              <details className="mt-2 text-[13px] text-muted max-w-[80ch]">
+            <summary className="cursor-pointer select-none w-fit hover:text-foreground">Titlul oficial</summary>
+            <p className="mt-1.5 leading-snug">{capFirst(vote.laws.title)}</p>
+          </details>
             )}
           </div>
 

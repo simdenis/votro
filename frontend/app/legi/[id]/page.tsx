@@ -148,7 +148,10 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
         {/* the big line is the plain short title; the official title stays, small (owner, 2026-12-04) */}
         <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground text-balance">{capFirst(shortLawTitle({ title: law.title, ...lawRow }))}</h1>
         {shortLawTitle({ title: law.title, ...lawRow }) !== law.title.trim() && (
-          <p className="mt-2 text-[13px] leading-snug text-muted max-w-[80ch]">{capFirst(law.title)}</p>
+          <details className="mt-2 text-[13px] text-muted max-w-[80ch]">
+            <summary className="cursor-pointer select-none w-fit hover:text-foreground">Titlul oficial</summary>
+            <p className="mt-1.5 leading-snug">{capFirst(law.title)}</p>
+          </details>
         )}
 
         {lawRow?.explainer && (

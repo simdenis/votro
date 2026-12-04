@@ -2,4 +2,4 @@
 -- Decides the adoption threshold the vote slides show: an ordinary law needs a
 -- majority of those present, an organic law a majority of all members.
 alter table public.laws add column if not exists law_kind text
-  check (law_kind in ('ordinara', 'organica'));
+  check (law_kind in ('ordinara', 'organica'))
