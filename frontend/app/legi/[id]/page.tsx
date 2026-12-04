@@ -9,6 +9,8 @@ import { OutcomeBadge } from '@/components/outcome-badge'
 import { PartyBreakdown } from '@/components/party-breakdown'
 import { AiSummary } from '@/components/ai-summary'
 import { LawExplainer } from '@/components/law-explainer'
+import { LawProContra } from '@/components/law-pro-contra'
+import type { ProContra } from '@/components/cards/args-card'
 import { SeatArc } from '@/components/seat-arc'
 import { LawTimeline } from '@/components/law-timeline'
 import { BaseLawBadges } from '@/components/base-law-badge'
@@ -100,7 +102,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
     absentFor(law.camera_vote_id, 'deputies'),
     // law.law_id, NOT the route param — the param is usually a code slug
     // (L99-2026) and uuid columns reject it, silently hiding the initiators.
-    db.from('laws').select('initiator_type, explainer, explainer_source').eq('id', law.law_id).maybeSingle().then(r => r.data as { initiator_type: string | null; explainer: LawExplainerData | null; explainer_source: string | null } | null),
+    db.from('laws').select('initiator_type, explainer, explainer_source, pro_contra').eq('id', law.law_id).maybeSingle().then(r => r.data as { initiator_type: string | null; explainer: LawExplainerData | null; explainer_source: string | null; pro_contra: ProContra | null } | null),
     db.from('law_initiators')
       .select('name_raw, party_raw, role_raw, politician_id, politicians(chamber)')
       .eq('law_id', law.law_id)
@@ -151,6 +153,12 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
           </div>
         )}
 
+        {lawRow?.pro_contra?.pentru && (
+          <div className={lawRow.explainer ? '' : 'mt-5'}>
+            <LawProContra pc={lawRow.pro_contra} withExplainer={!!lawRow.explainer} code={law.code} />
+          </div>
+        )}
+
         {law.summary && (() => {
           const summary = (
             <AiSummary
@@ -166,7 +174,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
           // with an explainer of the final text on top, the draft's summary is
           // background — folded, so two summaries never contradict each other
           // in plain view (L470/2026: the draft postponed admission, the law doesn't)
-          return lawRow?.explainer ? (
+          return lawRow?.explainer || lawRow?.pro_contra?.pentru ? (
             <details className="mt-4">
               <summary className="cursor-pointer select-none text-[13px] text-muted hover:text-foreground w-fit">
                 Proiectul inițial și motivarea inițiatorilor

@@ -39,17 +39,6 @@ const SHORT: Record<string, string> = {
   'Guvernul': 'Guvernul',
 }
 
-/** The «împotrivă» block when no negative document was read: facts only. */
-export function contraFallback(pc: ProContra): string {
-  const neg = (pc.avize ?? []).filter(a => a.verdict === 'negativ').map(a => SHORT[a.organ] ?? a.organ)
-  if (neg.length) return `Aviz negativ: ${neg.join(', ')}.`
-  const against = (pc.voturi ?? []).filter(v => (v.impotriva ?? 0) > 0)
-  if (against.length) {
-    return against.map(v => `${v.camera}: ${v.impotriva} împotrivă${v.partide_contra.length ? ` (${v.partide_contra.join(', ')})` : ''}`).join('. ') + '.'
-  }
-  return 'Nicio obiecție în avizele oficiale și niciun vot împotrivă.'
-}
-
 function avizeLine(pc: ProContra): string | null {
   const named = (pc.avize ?? []).filter(a => a.verdict === 'favorabil' || a.verdict === 'negativ')
     .map(a => `${SHORT[a.organ] ?? a.organ} ${a.verdict}`)
@@ -77,7 +66,7 @@ function Block({ dot, label, text }: { dot: string; label: string; text: string 
 
 export function ArgsCard({ data }: { data: ArgsCardData }) {
   const { pc } = data
-  const contraLabel = pc.contra && pc.contra_sursa ? `Împotrivă · ${pc.contra_sursa}` : 'Împotrivă'
+  const contraLabel = pc.contra_sursa ? `Împotrivă · ${pc.contra_sursa}` : 'Împotrivă'
   const avize = avizeLine(pc)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: 1080, height: 1350, background: C.bg, fontFamily: F.sans }}>
@@ -87,7 +76,9 @@ export function ArgsCard({ data }: { data: ArgsCardData }) {
         <div style={{ display: 'flex', fontFamily: F.display, fontSize: TITLE, lineHeight: 1.08, letterSpacing: '-0.01em', color: C.ink, marginBottom: 26 }}>{pc.titlu}</div>
         <Block dot={C.ink} label="Ce face" text={pc.ce_face} />
         <Block dot={C.for} label="Pentru · inițiatorii" text={pc.pentru} />
-        <Block dot={C.against} label={contraLabel} text={pc.contra ?? contraFallback(pc)} />
+        {/* no negative document read → no «împotrivă» block at all; vote counts are not
+            an argument (owner, 2026-12-04) */}
+        {pc.contra ? <Block dot={C.against} label={contraLabel} text={pc.contra} /> : null}
         <Block dot={C.info} label="Pe cine afectează" text={pc.pe_cine} />
         <div style={{ display: 'flex', flexGrow: 1 }} />
         {avize ? <div style={{ display: 'flex', fontFamily: F.mono, fontSize: T.fine, color: C.muted, paddingBottom: 18 }}>{avize}</div> : null}
