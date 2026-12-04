@@ -17,7 +17,8 @@
     "Since 2026-10-10 the VPS autopilot (scraper/auto_post.py, 12:05/18:05/20:05 RO) PUBLISHES every slot except the Thursday explainer and the quarterly matrix, and emails/Telegrams the owner after each post. Before that date nothing auto-published.",
     "Format mix follows the account's own numbers (Jul–Sep 2026): explainers and contested-vote carousels reach 900+, plain single-law summaries stay under 250. One explainer a week is the growth slot.",
     "Every ranking that names people (absence stories, monthly card) keeps the three guards: seated the whole window, no context_note, ≥ 5 votes held (≥ 30 per chamber for a weekly story).",
-    "Since 2026-12-03: at most ONE feed post a day, chosen at the 20:05 run by priority (trecute azi de Parlament > Președinte > explainer > respinse > tacit > backlog); the rest of the day's feed slots are skipped, not backfilled. Per-law carousels (law-finished-1) dropped: they repeated laws already in the day's carousel and reached the least. Stories from one-chamber votes: the 2 highest-interest per day."
+    "Since 2026-12-03: at most ONE feed post a day, chosen at the 20:05 run by priority (trecute azi de Parlament > Președinte > explainer > respinse > tacit > backlog); the rest of the day's feed slots are skipped, not backfilled. Per-law carousels (law-finished-1) dropped: they repeated laws already in the day's carousel and reached the least. Stories from one-chamber votes: the 2 highest-interest per day.",
+    "Since 2026-12-03: no more «Pe cale să treacă tacit» posts; tacit bills stay on the site (/tacite, homepage)."
   ],
   "slots": [
     {
@@ -103,18 +104,6 @@
       "section": "sect-today",
       "event": "switch",
       "why": "Traseismul e evenimențial (două mutări pe 1 sept, una în iunie). Se postează în ziua anunțului, nu pe calendar."
-    },
-    {
-      "id": "tacit-countdown",
-      "title": "Pe cale să treacă tacit (≤ 7 zile)",
-      "format": "feed",
-      "time": "18:00",
-      "weekday": 3,
-      "in_recess": "skip",
-      "section": "sect-tacit",
-      "card": "og/tacitlist",
-      "min_score": 60,
-      "why": "Doar când există un proiect cu scor ≥ 60 care expiră în 7 zile. Altfel slotul rămâne gol — nu forța."
     },
     {
       "id": "explainer",

@@ -223,7 +223,7 @@ STORIES_PER_DAY = 2
 # wait for the 20:05 run and go in this order; the first that posts wins, the
 # rest of the day's feed slots are skipped, never backfilled.
 FEED_PRIORITY = ["parliament-today", "president-today", "explainer", "rejected-week",
-                 "passed-week", "tacit-countdown", "backlog", "recap-week"]
+                 "passed-week", "backlog", "recap-week"]
 FEED_HOUR = 20
 
 
@@ -666,7 +666,6 @@ HANDLERS = {
     "rejected-week": do_rejected_week,
     "explainer": do_explainer,
     "backlog": do_law_finished,
-    "tacit-countdown": lambda c, d, day, dry, rows: do_tacit(c, d, day, dry),
     "passed-week": lambda c, d, day, dry, rows: do_passed_week(c, d, day, dry),
     "story-absents-week": lambda c, d, day, dry, rows: do_absents_week(c, d, day, dry),
     "absents-month": lambda c, d, day, dry, rows: do_absents_month(c, d, day, dry),
