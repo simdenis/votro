@@ -148,7 +148,7 @@ def build_vote_caption(cfg: Config, vote: dict) -> str:
         "",
         f"Detalii și voturi individuale: {link}",
         "",
-        "#parlament #laButoane",
+        hashtags(),
     ]
     return "\n".join(lines)
 
@@ -427,7 +427,33 @@ def post_carousel(cfg: Config, image_urls: list[str], caption: str) -> str:
 # Bump after card design changes — og images are CDN-cached immutable per URL.
 # KEEP IN SYNC with frontend/lib/ig-carousel.ts (admin page derives the same
 # slide manifest + static hashes from it).
-CARD_V = "24"
+# Instagram allows 5 hashtags a post (Dec 2025). Two fixed + three on the law's
+# topic: specific tags reach people who follow the topic, generic ones drown
+# (owner OK'd 5 tags, 2026-12-04).
+TOPIC_TAGS = {
+    "Sănătate": ["#sanatate", "#pacienti", "#medici"],
+    "Educație": ["#educatie", "#scoala", "#elevi"],
+    "Justiție": ["#justitie", "#instanta", "#drepturi"],
+    "Economie": ["#economie", "#taxe", "#bani"],
+    "Social": ["#social", "#pensii", "#familie"],
+    "Mediu": ["#mediu", "#natura", "#reciclare"],
+    "Energie": ["#energie", "#carburanti", "#facturi"],
+    "Agricultură": ["#agricultura", "#fermieri", "#alimente"],
+    "Administrație": ["#administratie", "#primarii", "#romania"],
+    "Infrastructură": ["#infrastructura", "#autostrazi", "#constructii"],
+    "Transport": ["#transport", "#drumuri", "#soferi"],
+    "Tehnologie": ["#tehnologie", "#digital", "#online"],
+    "Apărare": ["#aparare", "#armata", "#securitate"],
+    "Electoral": ["#alegeri", "#vot", "#democratie"],
+}
+GENERAL_TAGS = ["#romania", "#politica", "#legi"]
+
+
+def hashtags(category: str | None = None) -> str:
+    return " ".join(["#laButoane", "#parlament"] + TOPIC_TAGS.get(category or "", GENERAL_TAGS))
+
+
+CARD_V = "25"
 
 
 def _initiator_line(cfg: Config, law_id: str) -> str | None:
@@ -577,7 +603,7 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
             else f"{dev_count} parlamentari au votat împotriva propriului partid (ultimul slide)."
         )]
     lines += ["", "Voturile individuale sunt pe site, link în bio.", "",
-              "#parlament #laButoane"]
+              hashtags(law.get("law_category"))]
     return suffixes, "\n".join(lines)
 
 
@@ -771,7 +797,7 @@ def _shame_interval(cfg: Config, dfrom: str, dto: str) -> tuple[str, str, list[s
     lines += ["", "Doar parlamentarii activi toată perioada, fără cei cu notă de context (concediu/delegație). "
               "Membrii Guvernului nu sunt incluși.",
               "", f"Toată lista: {cfg.site_url}", "",
-              "#parlament #laButoane"]
+              hashtags()]
     return image_url, "\n".join(lines), warnings
 
 
@@ -873,7 +899,7 @@ def post_shame(cfg: Config, dry_run: bool = False,
                   for i, (pct, name, party, chamber) in enumerate(top)]
         lines += ["", "Membrii Guvernului nu sunt incluși. Ei nu votează în plen.",
                   "", f"Toată lista: {cfg.site_url}", "",
-                  "#parlament #laButoane"]
+                  hashtags()]
         caption = "\n".join(lines)
         image_url = f"{cfg.site_url}/api/og/shamecard"
 

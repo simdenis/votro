@@ -5,6 +5,7 @@
 
 import { C, F, T, GUTTER, CardHeader, CardFooter } from './kit'
 import { inkOnWhite } from '@/lib/utils'
+import { coverColor } from '@/lib/category-colors'
 
 export interface InitiatorCardData {
   lawCode: string
@@ -30,7 +31,7 @@ export function InitiatorCard({ data }: { data: InitiatorCardData }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: 1080, height: 1350, background: C.bg, fontFamily: F.sans }}>
       <CardHeader kicker={`${data.lawCode}${data.category ? ` · ${data.category}` : ''}`} right="inițiată de" />
-      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', padding: `0 ${GUTTER}px` }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', margin: `48px ${GUTTER}px`, paddingLeft: 34, borderLeftWidth: 8, borderLeftStyle: 'solid', borderLeftColor: coverColor(data.category) }}>
         <div style={{ display: 'flex', fontFamily: F.display, fontSize: leadSize, lineHeight: 1.05, letterSpacing: '-0.01em', color: C.ink }}>{data.lead}</div>
         {data.sub ? <div style={{ display: 'flex', fontSize: T.body, lineHeight: 1.3, color: C.muted, marginTop: 20 }}>{data.sub}</div> : null}
 
@@ -39,8 +40,8 @@ export function InitiatorCard({ data }: { data: InitiatorCardData }) {
             {data.parties.slice(0, 8).map(p => (
               <div key={p.name} style={{ display: 'flex', alignItems: 'center' }}>
                 <div style={{ display: 'flex', width: 130, flexShrink: 0, fontSize: 30, fontWeight: 700, color: inkOnWhite(p.color) }}>{p.name}</div>
-                <div style={{ display: 'flex', width: 760, flexShrink: 0 }}>
-                  <div style={{ display: 'flex', width: Math.max(12, Math.round((p.count / top) * 740)), height: 16, borderRadius: 2, background: p.color }} />
+                <div style={{ display: 'flex', width: 700, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', width: Math.max(12, Math.round((p.count / top) * 680)), height: 16, borderRadius: 2, background: p.color }} />
                 </div>
                 <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: C.ink, marginLeft: 16 }}>{p.count}</div>
               </div>

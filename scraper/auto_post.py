@@ -33,7 +33,7 @@ import instagram_poster as ig
 import post_check
 from post_schedule import DB, WEEKDAYS_RO, contested_votes, due, finished_laws, load_schedule, tacit_soon
 
-HASHTAGS = "#parlament #laButoane"
+HASHTAGS = ig.hashtags()  # 5 general tags; law posts use ig.hashtags(category)
 LEDGER = Path(os.environ.get("VOTRO_LOG_DIR", "/var/log/votro")) / "ig_posts.jsonl"
 # the weekly absence story embeds a SIGNED shamecard in the story frame; that
 # needs the frame's URL re-encoding fix (og/story card.toString()) live, or the
@@ -599,7 +599,7 @@ def do_explainer(cfg, db, day, dry, rows):
             lines += [ex["rezumat"], ""]
         lines += [f"{chamber_ro(v['chamber'])}, {v['vote_date']}: {v['for_count']} pentru, {v['against_count']} împotrivă, "
                   f"{v['abstention_count'] or 0} abțineri. Pe ultimul slide, cine a votat altfel.", "",
-                  f"Lege: {meta['code']}. Detalii pe la-butoane.ro, link în bio.", "", HASHTAGS]
+                  f"Lege: {meta['code']}. Detalii pe la-butoane.ro, link în bio.", "", ig.hashtags(meta.get("law_category"))]
         caption = ig.fit_caption("\n".join(lines))
         title = f"vot contestat: {meta['code']} ({n} devieri)"
         vet(cfg, dry, "feed", slides, caption, title,
