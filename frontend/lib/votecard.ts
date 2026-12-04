@@ -160,9 +160,20 @@ export function mapLawToCard(
     ? `Vot în ${forChamber === 'senate' ? 'Senat' : 'Camera Deputaților'} · ${formatDate(chamberVoteDate)}`
     : promulgat && law.presidential_date
       ? `Promulgată · ${formatDate(law.presidential_date)}`
-      : cameraDone && law.camera_vote_date
-        ? `Adoptată · ${formatDate(law.camera_vote_date)}`
-        : null
+      : overviewDate()
+
+  // The overview line must agree with statusLabel: «Adoptată · <Camera date>»
+  // used to show on laws the Senate then rejected (L553/2026 cover, 2026-12-04).
+  function overviewDate(): string | null {
+    const votes = ([['senate', law.senate_outcome, law.senate_vote_date], ['camera', law.camera_outcome, law.camera_vote_date]] as const)
+      .filter(([, , d]) => d).sort((x, y) => String(x[2]).localeCompare(String(y[2])))
+    if (rejected) {
+      const last = [...votes].reverse().find(([, o]) => o === 'respins')
+      return last ? `Respinsă de ${last[0] === 'senate' ? 'Senat' : 'Camera Deputaților'} · ${formatDate(last[2]!)}` : null
+    }
+    if (statusLabel === 'ADOPTATĂ' && votes.length === 2) return `Adoptată de Parlament · ${formatDate(votes[1][2]!)}`
+    return null
+  }
 
   const dateForYear = law.presidential_date || law.camera_vote_date || law.senate_vote_date
   const decisive = forChamber
