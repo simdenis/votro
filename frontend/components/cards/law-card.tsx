@@ -20,6 +20,8 @@ export interface LawCardData {
   dateLine: string | null // e.g. "Promulgată · 24 mai 2026"
   /** «Prag pentru adoptare: 141 de voturi (majoritatea celor 280 de prezenți)», from laws.law_kind */
   threshold?: string | null
+  /** the bar behind it: votes for vs the base (present / all members), mark at the threshold */
+  thresholdBar?: { need: number; base: number; votesFor: number } | null
   journey: JourneyStep[]
   // Decisive plenary vote (Camera if voted there, else Senat) — optional
   voteChamber: 'CAMERA DEPUTAȚILOR' | 'SENAT' | null
@@ -76,6 +78,24 @@ export function LawCard({ data }: { data: LawCardData }) {
           {data.dateLine && <div style={{ display: 'flex', fontSize: 26, color: C.text }}>{data.dateLine}</div>}
         </div>
         {data.threshold ? <div style={{ display: 'flex', fontSize: 26, color: C.text, marginTop: 12 }}>{data.threshold}</div> : null}
+        {data.thresholdBar ? (() => {
+          // full width = the base; green = votes for; the black mark = the threshold
+          const W = 952, { need, base, votesFor } = data.thresholdBar
+          const fx = Math.min(W, Math.round((votesFor / base) * W))
+          const nx = Math.min(W - 2, Math.round((need / base) * W))
+          const passed = votesFor >= need
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', marginTop: 16 }}>
+              <div style={{ display: 'flex', position: 'relative', width: W, height: 22, borderWidth: 1, borderStyle: 'solid', borderColor: '#C3C8CF', borderRadius: 2 }}>
+                <div style={{ display: 'flex', width: fx, height: 20, background: passed ? C.for : C.against }} />
+                <div style={{ display: 'flex', position: 'absolute', left: nx, top: -8, width: 3, height: 36, background: C.text }} />
+              </div>
+              <div style={{ display: 'flex', position: 'relative', width: W, height: 26, marginTop: 6 }}>
+                <div style={{ display: 'flex', position: 'absolute', left: Math.max(0, Math.min(W - 160, nx - 80)), width: 160, justifyContent: 'center', fontSize: 22, color: C.text }}>{`prag ${need}`}</div>
+              </div>
+            </div>
+          )
+        })() : null}
 
         {/* Equal flexible spacers above/below keep the arc vertically centered
             between the status badge and the party section — tweak the two
@@ -89,7 +109,9 @@ export function LawCard({ data }: { data: LawCardData }) {
           const dots = computeArcDots(f, a, ab, 0, absent)
           const long = data.lawTitle.length > 140, many = data.parties.length > 6
           // both at once (an OUG approval voted by nine groups) leaves room for a smaller arc only
-          const arcH = long && many ? 250 : long || many ? 340 : 420
+          // the threshold bar takes ~90px: the arc gives them back
+          const bar = data.thresholdBar ? 90 : 0
+          const arcH = (long && many ? 250 : long || many ? 340 : 420) - bar
           const arcW = Math.round(952 * (arcH / 308))
           return (
             <div style={{ display: 'flex', width: '100%', height: arcH, justifyContent: 'center' }}>

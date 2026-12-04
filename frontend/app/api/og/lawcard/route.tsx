@@ -32,23 +32,24 @@ const SAMPLE: LawCardData = {
 /** The adoption bar for this chamber's vote. Ordinary law: majority of those
  *  present; organic law: majority of all members (art. 76 of the Constitution).
  *  Needs laws.law_kind (migration 063, scraper/law_kind.py); unknown kind → no line. */
-async function thresholdLine(lawId: string, voteId: string, chamber: 'camera' | 'senate', seatsByParty: Record<string, number> | null): Promise<string | null> {
+async function thresholdLine(lawId: string, voteId: string, chamber: 'camera' | 'senate', seatsByParty: Record<string, number> | null): Promise<{ text: string; bar: { need: number; base: number; votesFor: number } } | null> {
   const [k, v] = await Promise.all([
     fetch(`${U}/rest/v1/laws?id=eq.${lawId}&select=law_kind`, { headers: SB }).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch(`${U}/rest/v1/votes?id=eq.${voteId}&select=present_count`, { headers: SB }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(`${U}/rest/v1/votes?id=eq.${voteId}&select=present_count,for_count`, { headers: SB }).then(r => r.ok ? r.json() : null).catch(() => null),
   ])
   const kind = k?.[0]?.law_kind as string | undefined
   const present = v?.[0]?.present_count as number | null | undefined
+  const votesFor = (v?.[0]?.for_count as number | null | undefined) ?? 0
   const de = (n: number) => needsDe(n) ? 'de ' : ''
   if (kind === 'ordinara' && present) {
     const need = Math.floor(present / 2) + 1
-    return `Prag pentru adoptare: ${need} ${de(need)}voturi (majoritatea celor ${present} ${de(present)}prezenți)`
+    return { text: `Prag: ${need} ${de(need)}voturi din ${present} ${de(present)}prezenți · lege ordinară`, bar: { need, base: present, votesFor } }
   }
   if (kind === 'organica' && seatsByParty) {
     const seats = Object.values(seatsByParty).reduce((a, b) => a + b, 0)
     const need = Math.floor(seats / 2) + 1
     const who = chamber === 'senate' ? 'senatori' : 'deputați'
-    return `Prag pentru adoptare: ${need} ${de(need)}voturi (lege organică: majoritatea celor ${seats} ${de(seats)}${who})`
+    return { text: `Prag: ${need} ${de(need)}voturi din ${seats} ${de(seats)}${who} · lege organică`, bar: { need, base: seats, votesFor } }
   }
   return null
 }
@@ -97,7 +98,11 @@ export async function GET(request: Request) {
   const stage = law ? await fetchLawStage(law.law_id) : null
   const data = law ? mapLawToCard(law, breakdown, forChamber, seatsByParty, stage) : SAMPLE
   if (law) data.lawTitle = (await fetchShortTitle(law.law_id)) ?? data.lawTitle
-  if (law && decisive) data.threshold = await thresholdLine(law.law_id, decisive.voteId, decisive.chamber, seatsByParty)
+  if (law && decisive) {
+    const t = await thresholdLine(law.law_id, decisive.voteId, decisive.chamber, seatsByParty)
+    data.threshold = t?.text ?? null
+    data.thresholdBar = t?.bar ?? null
+  }
   const fonts = await getCardFonts()
   // Render at 2× (2160px) — a 1080px PNG looks soft on hi-dpi screens.
   return new ImageResponse(
