@@ -154,7 +154,7 @@ export function VoteCard({ data }: { data: VoteCardData }) {
         {/* Badge + total */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 22, marginBottom: 20 }}>
           <div style={{ display: 'flex', color: badgeColor, fontSize: 26, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase' }}>
-            {data.result}
+            {data.result === 'ADOPTAT' ? 'ADOPTATĂ' : 'RESPINSĂ'}
           </div>
           <div style={{ display: 'flex', fontSize: 22, color: C.text, opacity: 0.8 }}>
             {[data.dateLabel, presenceLine].filter(Boolean).join('  ·  ')}

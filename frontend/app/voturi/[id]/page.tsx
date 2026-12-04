@@ -237,7 +237,7 @@ export default async function VoteDetail({
           <div className="flex items-center gap-3 flex-wrap">
             <ShareButtons
               url={`${SITE_URL}/voturi/${vote.id}`}
-              tweet={`${vote.laws?.code ?? 'Vot de plen'} — ${(vote.laws?.title ?? vote.description ?? 'vot fără lege asociată').slice(0, 80)}. ${vote.outcome === 'adoptat' ? 'Adoptat' : vote.outcome === 'respins' ? 'Respins' : ''} cu ${vote.for_count ?? 0} ${rejection ? 'pentru respingere' : 'pentru'} și ${vote.against_count ?? 0} împotrivă. ${SITE_URL}/voturi/${vote.id}`}
+              tweet={`${vote.laws?.code ?? 'Vot de plen'} — ${(vote.laws?.title ?? vote.description ?? 'vot fără lege asociată').slice(0, 80)}. ${vote.outcome === 'adoptat' ? 'Adoptată' : vote.outcome === 'respins' ? 'Respinsă' : ''} cu ${vote.for_count ?? 0} ${rejection ? 'pentru respingere' : 'pentru'} și ${vote.against_count ?? 0} împotrivă. ${SITE_URL}/voturi/${vote.id}`}
             />
             {deviatorCount > 0 && (
               <CardDownload

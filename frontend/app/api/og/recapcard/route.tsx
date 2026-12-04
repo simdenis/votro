@@ -61,7 +61,7 @@ async function render(request: Request): Promise<Response> {
     const out = v.outcome === 'respins' ? 'respins' : 'adoptat'
     const where = ch === 'senate' ? 'Senat' : 'Cameră'
     event = {
-      label: `${out === 'adoptat' ? 'Adoptat' : 'Respins'} de ${where}`,
+      label: `${out === 'adoptat' ? 'Adoptată' : 'Respinsă'} de ${where}`,
       tone: (out === 'adoptat' ? 'for' : 'against') as Tone,
       tally: v.for_count != null && v.against_count != null ? `${v.for_count}–${v.against_count}` : null,
       date: shortDate(v.vote_date),

@@ -88,7 +88,7 @@ export function WeekCard({ data }: { data: WeekCardData }) {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
               <div style={{ display: 'flex', color: h.outcome === 'ADOPTAT' ? '#1F7A51' : '#C25539', fontSize: 22, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase' }}>
-                {h.outcome}
+                {h.outcome === 'ADOPTAT' ? 'ADOPTATĂ' : 'RESPINSĂ'}
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
                 <div style={{ display: 'flex', fontFamily: SERIF, fontSize: 40, color: C.for }}>{h.votesFor}</div>

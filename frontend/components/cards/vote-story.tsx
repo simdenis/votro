@@ -77,7 +77,7 @@ export function VoteStory({ data }: { data: VoteStoryData }) {
       {/* outcome */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexShrink: 0 }}>
         <div style={{ display: 'flex', fontFamily: F.display, fontSize: 132, lineHeight: 0.9, color: adopted ? C.forDark : C.againstDark }}>
-          {adopted ? 'Adoptat' : 'Respins'}
+          {adopted ? 'Adoptată' : 'Respinsă'}
         </div>
         <div style={{ display: 'flex', gap: 34, paddingBottom: 6 }}>
           {tally.map(t => (
