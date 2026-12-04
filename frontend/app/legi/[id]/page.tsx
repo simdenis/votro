@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { formatDate, capFirst, isUuid, lawSlug, plainSummary, slugToCode, jsonLd, isRejectionVote } from '@/lib/utils'
+import { formatDate, capFirst, shortLawTitle, isUuid, lawSlug, plainSummary, slugToCode, jsonLd, isRejectionVote } from '@/lib/utils'
 import { activeSeats } from '@/lib/seats'
 import { OutcomeBadge } from '@/components/outcome-badge'
 import { PartyBreakdown } from '@/components/party-breakdown'
@@ -102,7 +102,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
     absentFor(law.camera_vote_id, 'deputies'),
     // law.law_id, NOT the route param — the param is usually a code slug
     // (L99-2026) and uuid columns reject it, silently hiding the initiators.
-    db.from('laws').select('initiator_type, explainer, explainer_source, pro_contra').eq('id', law.law_id).maybeSingle().then(r => r.data as { initiator_type: string | null; explainer: LawExplainerData | null; explainer_source: string | null; pro_contra: ProContra | null } | null),
+    db.from('laws').select('initiator_type, explainer, explainer_source, pro_contra, headline').eq('id', law.law_id).maybeSingle().then(r => r.data as { initiator_type: string | null; explainer: LawExplainerData | null; explainer_source: string | null; pro_contra: ProContra | null; headline: string | null } | null),
     db.from('law_initiators')
       .select('name_raw, party_raw, role_raw, politician_id, politicians(chamber)')
       .eq('law_id', law.law_id)
@@ -145,11 +145,15 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
           {law.law_category && <CategoryBadge category={law.law_category} className="text-[10px]" />}
           <BaseLawBadges title={law.title} />
         </div>
-        <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground">{capFirst(law.title)}</h1>
+        {/* the big line is the plain short title; the official title stays, small (owner, 2026-12-04) */}
+        <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground text-balance">{capFirst(shortLawTitle({ title: law.title, ...lawRow }))}</h1>
+        {shortLawTitle({ title: law.title, ...lawRow }) !== law.title.trim() && (
+          <p className="mt-2 text-[13px] leading-snug text-muted max-w-[80ch]">{capFirst(law.title)}</p>
+        )}
 
         {lawRow?.explainer && (
           <div className="mt-5">
-            <LawExplainer data={lawRow.explainer} source={lawRow.explainer_source} code={law.code} />
+            <LawExplainer data={lawRow.explainer} source={lawRow.explainer_source} code={law.code} hideTitle />
           </div>
         )}
 

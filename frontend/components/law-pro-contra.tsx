@@ -29,8 +29,7 @@ export function LawProContra({ pc, withExplainer, code }: { pc: ProContra; withE
 
       {!withExplainer && (
         <>
-          <p className="font-serif text-[21px] leading-snug text-foreground text-balance">{pc.titlu}</p>
-          <p className="mt-2.5 text-[16px] leading-relaxed text-foreground max-w-[65ch]">{pc.ce_face}</p>
+          <p className="text-[16px] leading-relaxed text-foreground max-w-[65ch]">{pc.ce_face}</p>
         </>
       )}
 

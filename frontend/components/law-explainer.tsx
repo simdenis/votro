@@ -23,13 +23,14 @@ function senatPdf(code: string, form: string): string | null {
   return `https://www.senat.ro/legis/PDF/${year}/${String(year % 100).padStart(2, '0')}L${String(num).padStart(3, '0')}${suffix}.PDF`
 }
 
-export function LawExplainer({ data, source, code }: { data: LawExplainerData; source: string | null; code: string }) {
+export function LawExplainer({ data, source, code, hideTitle = false }: { data: LawExplainerData; source: string | null; code: string; hideTitle?: boolean }) {
   const form = (source ?? '').split('+')[0]
   const pdf = senatPdf(code, form)
   const reportHref =
     `mailto:siminiucdenis@gmail.com?subject=${encodeURIComponent(`Eroare explicație — ${code}`)}` +
     `&body=${encodeURIComponent(`Explicația afișată:\n„${data.titlu}"\n\nCe e greșit / imprecis:\n`)}`
   const details = data.ce_se_schimba.length > 0 || data.neclar
+  // «acum» only: the before-state is background nobody asked for (owner, 2026-12-04)
 
   return (
     <section aria-labelledby="pe-scurt" className="border-t border-rim py-5">
@@ -43,8 +44,8 @@ export function LawExplainer({ data, source, code }: { data: LawExplainerData; s
         </span>
       </div>
 
-      <p className="font-serif text-[21px] leading-snug text-foreground text-balance">{data.titlu}</p>
-      {data.rezumat && <p className="mt-2.5 text-[16px] leading-relaxed text-foreground max-w-[65ch]">{data.rezumat}</p>}
+      {!hideTitle && <p className="font-serif text-[21px] leading-snug text-foreground text-balance">{data.titlu}</p>}
+      {data.rezumat && <p className={`${hideTitle ? '' : 'mt-2.5 '}text-[16px] leading-relaxed text-foreground max-w-[65ch]`}>{data.rezumat}</p>}
 
       <p className="mt-3 text-[13px] text-muted max-w-[65ch]">
         <span className="font-semibold text-foreground">Afectează:</span> {data.pe_cine_afecteaza}
@@ -59,13 +60,12 @@ export function LawExplainer({ data, source, code }: { data: LawExplainerData; s
       {details && (
         <details className="mt-3 group">
           <summary className="cursor-pointer select-none text-[13px] text-muted hover:text-foreground w-fit">
-            Detalii: ce era înainte și ce e acum
+            Detalii: ce se schimbă
           </summary>
-          <ul className="mt-3 space-y-3">
+          <ul className="mt-3 space-y-2 list-disc pl-5 marker:text-faint">
             {data.ce_se_schimba.map((c, i) => (
               <li key={i} className="text-[14px] leading-relaxed">
-                {c.inainte && <p className="text-muted"><span className="font-semibold">Înainte:</span> {c.inainte}</p>}
-                <p className="text-foreground"><span className="font-semibold">Acum:</span> {c.acum}</p>
+                <p className="text-foreground">{c.acum}</p>
               </li>
             ))}
           </ul>

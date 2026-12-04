@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { partyOf } from '@/lib/party'
-import { formatDate, choiceLabel, choiceColor, countNoun, capFirst, lawSlug, personSlug, CHAMBER_SEATS, isRejectionVote } from '@/lib/utils'
+import { formatDate, shortLawTitle, choiceLabel, choiceColor, countNoun, capFirst, lawSlug, personSlug, CHAMBER_SEATS, isRejectionVote } from '@/lib/utils'
 import { PartyBadge } from '@/components/party-badge'
 import { AiSummary } from '@/components/ai-summary'
 import { PartyBreakdown } from '@/components/party-breakdown'
@@ -202,7 +202,10 @@ export default async function VoteDetail({
               )}
               <span className="text-xs text-muted">{formatDate(vote.vote_date)}</span>
             </div>
-            <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground">{capFirst(vote.laws?.title ?? vote.description ?? '') || 'Vot fără lege asociată'}</h1>
+            <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground text-balance">{capFirst((vote.laws ? shortLawTitle(vote.laws) : '') || vote.description || '') || 'Vot fără lege asociată'}</h1>
+            {vote.laws?.title && shortLawTitle(vote.laws) !== vote.laws.title.trim() && (
+              <p className="mt-2 text-[13px] leading-snug text-muted max-w-[80ch]">{capFirst(vote.laws.title)}</p>
+            )}
           </div>
 
           {/* Vote counts — boxed full-width row on small screens so long
