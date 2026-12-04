@@ -218,6 +218,19 @@ def week_final_votes(db: DB, monday: dt.date, sunday: dt.date) -> list[dict]:
     return [r for r in rows if r.get("laws")]
 
 
+STORIES_PER_DAY = 2
+# One feed post a day at most (3 Dec 2026: ~11 a week was too much). Feed slots
+# wait for the 20:05 run and go in this order; the first that posts wins, the
+# rest of the day's feed slots are skipped, never backfilled.
+FEED_PRIORITY = ["parliament-today", "president-today", "explainer", "rejected-week",
+                 "passed-week", "tacit-countdown", "backlog", "recap-week"]
+FEED_HOUR = 20
+
+
+def rows_today(day: str) -> list[dict]:
+    return [r for r in ledger_rows() if r["date"] == day]
+
+
 # ── slot handlers (each returns (media_id, kind, title, key) or None) ───────
 def do_story_sitting(cfg, db, day, dry):
     votes = db.get("votes", select="id,chamber,for_count,against_count,outcome,laws(id,code,headline,interest_score)",
@@ -230,8 +243,11 @@ def do_story_sitting(cfg, db, day, dry):
     if not votes:
         return []
     votes.sort(key=lambda v: -((v["laws"].get("interest_score") or 0)))
+    # the 2 highest-interest votes of the day (5 a day was too much, 3 Dec 2026);
+    # 20:05 runs once, so a later run can't add more for the same day
+    done = {r.get("key") for r in rows_today(day) if r.get("slot") == "story-sitting"}
     out = []
-    for v in votes[:5]:
+    for v in [v for v in votes if v["id"] not in done][:max(0, STORIES_PER_DAY - len(done))]:
         url = f"{cfg.site_url}/api/og/votestory?vote={v['id']}&v={ig.CARD_V}"
         title = f"story vot: {v['laws']['code']} · {chamber_ro(v['chamber'])} {tally(v)} {v['outcome']}"
         try:
@@ -649,7 +665,6 @@ HANDLERS = {
     "president-today": do_president_today,
     "rejected-week": do_rejected_week,
     "explainer": do_explainer,
-    "law-finished-1": do_law_finished,
     "backlog": do_law_finished,
     "tacit-countdown": lambda c, d, day, dry, rows: do_tacit(c, d, day, dry),
     "passed-week": lambda c, d, day, dry, rows: do_passed_week(c, d, day, dry),
@@ -681,6 +696,9 @@ def main() -> None:
     rows = ledger_rows()
 
     slots = due(d, schedule)
+    # feed slots by priority (FEED_PRIORITY); stories keep the schedule order
+    rank = {sid: i for i, sid in enumerate(FEED_PRIORITY)}
+    slots = sorted(slots, key=lambda s: (s.get("format") == "feed", rank.get(s["id"], 99)))
     switches = db.get("politician_party_history", select="politician_id", from_date=f"eq.{day}", limit="1")
     if switches:
         slots = [s for s in schedule["slots"] if s.get("event") == "switch"] + slots
@@ -697,6 +715,11 @@ def main() -> None:
             print(f"- {sid}: not before {s['time']}"); continue
         if already(rows, day, sid) and sid != "story-sitting":
             print(f"- {sid}: already posted today"); continue
+        if s.get("format") == "feed":
+            if any(r["date"] == day and r.get("kind") == "feed" for r in rows):
+                print(f"- {sid}: today's one feed post is already out — skipped"); continue
+            if not args.force and not args.date and now.hour < FEED_HOUR:
+                print(f"- {sid}: feed waits for the {FEED_HOUR}:05 run (one post a day, by priority)"); continue
         print(f"- {sid}: {s['title']}")
         try:
             results = HANDLERS[sid](cfg, db, day, args.dry_run, rows)
@@ -714,7 +737,7 @@ def main() -> None:
             if already(rows, day, sid, key):
                 continue
             record(day, sid, key, mid, kind, title)
-            rows.append({"date": day, "slot": sid, "key": key})
+            rows.append({"date": day, "slot": sid, "key": key, "kind": kind})
             link = permalink(cfg, mid) if kind == "feed" else "story (24 h) — vezi în app"
             notify(f"[LaButoane] ✓ postat: {title}"[:120], f"{kind} · {s['title']}\n{link}", cfg)
             posted += 1
