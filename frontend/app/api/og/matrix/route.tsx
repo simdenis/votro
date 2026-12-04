@@ -92,11 +92,11 @@ export async function GET(request: Request) {
           </svg>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ fontSize: 46, fontWeight: 700, color: '#171A1F', fontFamily: 'Plex Display' }}>Cine votează cu cine</div>
-            <div style={{ fontSize: 22, color: '#6E7480' }}>{`Acord pe voturile disputate · ${rangeLabel}`}</div>
+            <div style={{ fontSize: 22, color: '#4A505A' }}>{`Acord pe voturile disputate · ${rangeLabel}`}</div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', fontSize: 22, color: '#8A8F98', marginTop: 18, lineHeight: 1.35 }}>
+        <div style={{ display: 'flex', fontSize: 22, color: '#5A606A', marginTop: 18, lineHeight: 1.35 }}>
           {'O celulă X% = din voturile disputate, de câte ori majoritățile celor două partide au ales la fel.'}
         </div>
 
@@ -129,7 +129,7 @@ export async function GET(request: Request) {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', fontSize: 20, color: '#8A8F98' }}>
+          <div style={{ display: 'flex', fontSize: 20, color: '#5A606A' }}>
             {contestedTotal > 0
               ? `${contestedTotal} voturi disputate · Senat ${contested.senate} · Cameră ${contested.deputies}`
               : 'Nuanță închisă = acord mare'}

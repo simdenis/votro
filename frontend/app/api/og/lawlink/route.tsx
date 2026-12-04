@@ -12,7 +12,7 @@ import type { LawStatus } from '@/lib/types'
 const U = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const K = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 const SB = { apikey: K, Authorization: `Bearer ${K}` }
-const C = { text: '#171A1F', navy: '#171A1F', faint: '#6E7480', hair: '#E7E9EC' }
+const C = { text: '#171A1F', navy: '#171A1F', faint: '#4A505A', hair: '#E7E9EC' }
 
 export async function GET(req: Request) {
   const id = isUuid(new URL(req.url).searchParams.get('id')) ? new URL(req.url).searchParams.get('id') : null

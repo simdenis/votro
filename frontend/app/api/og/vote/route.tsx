@@ -54,7 +54,7 @@ export async function GET(request: Request) {
         </div>
 
         {/* Law title */}
-        <div style={{ fontSize: 28, color: '#6E7480', lineHeight: 1.35, marginBottom: 40 }}>
+        <div style={{ fontSize: 28, color: '#4A505A', lineHeight: 1.35, marginBottom: 40 }}>
           {short}
         </div>
 
@@ -62,15 +62,15 @@ export async function GET(request: Request) {
         <div style={{ display: 'flex', gap: 48, alignItems: 'flex-end' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontSize: 48, fontWeight: 700, color: '#2EA871' }}>{forC}</span>
-            <span style={{ fontSize: 14, color: '#8A8F98', textTransform: 'uppercase', letterSpacing: 2 }}>{rejection ? 'PENTRU RESPINGERE' : 'PENTRU'}</span>
+            <span style={{ fontSize: 14, color: '#5A606A', textTransform: 'uppercase', letterSpacing: 2 }}>{rejection ? 'PENTRU RESPINGERE' : 'PENTRU'}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontSize: 48, fontWeight: 700, color: '#C25539' }}>{agaC}</span>
-            <span style={{ fontSize: 14, color: '#8A8F98', textTransform: 'uppercase', letterSpacing: 2 }}>{rejection ? 'ÎMPOTRIVA RESPINGERII' : 'ÎMPOTRIVĂ'}</span>
+            <span style={{ fontSize: 14, color: '#5A606A', textTransform: 'uppercase', letterSpacing: 2 }}>{rejection ? 'ÎMPOTRIVA RESPINGERII' : 'ÎMPOTRIVĂ'}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontSize: 48, fontWeight: 700, color: '#B27A24' }}>{absC}</span>
-            <span style={{ fontSize: 14, color: '#8A8F98', textTransform: 'uppercase', letterSpacing: 2 }}>ABȚINERI</span>
+            <span style={{ fontSize: 14, color: '#5A606A', textTransform: 'uppercase', letterSpacing: 2 }}>ABȚINERI</span>
           </div>
           {outcome && (
             <div

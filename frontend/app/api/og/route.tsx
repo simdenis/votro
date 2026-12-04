@@ -28,7 +28,7 @@ export async function GET() {
           <span style={{ fontWeight: 400 }}>La</span>
           <span style={{ fontWeight: 700 }}>Butoane</span>
         </div>
-        <div style={{ display: 'flex', fontSize: 26, color: '#6E7480', marginTop: 14 }}>
+        <div style={{ display: 'flex', fontSize: 26, color: '#4A505A', marginTop: 14 }}>
           Cum votează Parlamentul României
         </div>
       </div>

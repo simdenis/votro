@@ -73,14 +73,14 @@ export async function GET(request: Request) {
         <div style={{ display: 'flex', gap: 56, alignItems: 'flex-end' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontSize: 48, fontWeight: 700, color: '#171A1F' }}>{totalV}</span>
-            <span style={{ fontSize: 14, color: '#8A8F98', textTransform: 'uppercase', letterSpacing: 2 }}>VOTURI</span>
+            <span style={{ fontSize: 14, color: '#5A606A', textTransform: 'uppercase', letterSpacing: 2 }}>VOTURI</span>
           </div>
           {devPct != null && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 48, fontWeight: 700, color: isHighDev ? '#E3A23C' : '#171A1F' }}>
                 {devPct.toFixed(1)}%
               </span>
-              <span style={{ fontSize: 14, color: '#8A8F98', textTransform: 'uppercase', letterSpacing: 2 }}>DEVIERE</span>
+              <span style={{ fontSize: 14, color: '#5A606A', textTransform: 'uppercase', letterSpacing: 2 }}>DEVIERE</span>
             </div>
           )}
           <div style={{ marginLeft: 'auto', fontSize: 22, color: '#B0B4BA', fontWeight: 700, letterSpacing: 1 }}>

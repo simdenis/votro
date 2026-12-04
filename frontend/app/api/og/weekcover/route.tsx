@@ -14,7 +14,7 @@ const SB = { apikey: K, Authorization: `Bearer ${K}` }
 // a bill that just cleared a final vote is NOT law yet, the cover must not
 // claim it is.
 
-const C = { bg: '#FFFFFF', text: '#171A1F', for: '#2EA871', hair: '#E7E9EC', faint: '#6E7480' }
+const C = { bg: '#FFFFFF', text: '#171A1F', for: '#2EA871', hair: '#E7E9EC', faint: '#4A505A' }
 const SERIF = 'Plex Display'
 const SANS = 'IBM Plex Sans'
 const MONO = 'IBM Plex Mono'

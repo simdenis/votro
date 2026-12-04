@@ -4,7 +4,7 @@
 // Amber = the brand's tacit hue; colors stay functional.
 
 import { computeArcDots } from './vote-card'
-import { CardHeader, CardFooter } from './kit'
+import { CardHeader, CardFooter, seat } from './kit'
 
 export interface EduCardData {
   slide: number
@@ -21,7 +21,7 @@ const C = {
   amberDark: '#B27A24',
   info: '#4E86D8',
   hair: '#E7E9EC',
-  gray500: '#6E7480',
+  gray500: '#4A505A',
   gray400: '#9AA0AA',
   raised: '#F5F6F8',
 }
@@ -214,7 +214,7 @@ export function EduCard({ data }: { data: EduCardData }) {
         <div style={{ display: 'flex', width: '100%', height: 195, justifyContent: 'center', marginTop: 26 }}>
           <svg width={603} height={195} viewBox="0 0 952 308">
             {dots.map((d, i) => (
-              <circle key={i} cx={d.x} cy={d.y} r={6} fill="#D8DBE0" />
+              seat({ ...d, color: '#D8DBE0' }, 6, i)
             ))}
           </svg>
         </div>

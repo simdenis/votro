@@ -8,14 +8,14 @@
 // senat.ro tallies, frozen on purpose (the post is about that sitting).
 
 import { computeArcDots } from './vote-card'
-import { CardHeader, CardFooter } from './kit'
+import { CardHeader, CardFooter, seat } from './kit'
 
 export interface MajorityCardData { slide: number }
 
 const C = {
   bg: '#FFFFFF', text: '#171A1F', for: '#2EA871', against: '#EE7B5E',
   amber: '#E3A23C', amberDark: '#B27A24', hair: '#E7E9EC',
-  gray500: '#6E7480', gray400: '#9AA0AA', raised: '#F5F6F8',
+  gray500: '#4A505A', gray400: '#9AA0AA', raised: '#F5F6F8',
 }
 const SERIF = 'Plex Display'
 const SANS = 'IBM Plex Sans'
@@ -112,7 +112,7 @@ export function MajorityCard({ data }: { data: MajorityCardData }) {
           </div>
           <div style={{ display: 'flex', width: '100%', height: 220, justifyContent: 'center', marginTop: 40 }}>
             <svg width={680} height={220} viewBox="0 0 952 308">
-              {dots.map((d, i) => <circle key={i} cx={Math.round(d.x * 100) / 100} cy={Math.round(d.y * 100) / 100} r={7} fill={d.color} />)}
+              {dots.map((d, i) => seat({ x: Math.round(d.x * 100) / 100, y: Math.round(d.y * 100) / 100, color: d.color }, 7, i))}
             </svg>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 26, fontFamily: MONO, fontSize: 22, letterSpacing: 1.5, marginTop: 6 }}>

@@ -11,7 +11,7 @@ import { CardHeader, CardFooter } from '@/components/cards/kit'
 const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie',
                    'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie']
 
-const C = { bg: '#FFFFFF', text: '#171A1F', accent: '#4E86D8', hair: '#E7E9EC', faint: '#6E7480' }
+const C = { bg: '#FFFFFF', text: '#171A1F', accent: '#4E86D8', hair: '#E7E9EC', faint: '#4A505A' }
 const SERIF = 'Plex Display'
 const SANS = 'IBM Plex Sans'
 
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                       {from && <Pill abbr={from.abbreviation} color={from.color} />}
                       {/* inline SVG arrow — "→" is not in the Plex subset */}
-                      <svg width="26" height="16" viewBox="0 0 26 16"><path d="M0 8h22M16 2l7 6-7 6" stroke="#6E7480" strokeWidth="2.2" fill="none" /></svg>
+                      <svg width="26" height="16" viewBox="0 0 26 16"><path d="M0 8h22M16 2l7 6-7 6" stroke="#4A505A" strokeWidth="2.2" fill="none" /></svg>
                       {to && <Pill abbr={to.abbreviation} color={to.color} />}
                     </div>
                   </div>

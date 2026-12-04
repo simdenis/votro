@@ -1,6 +1,6 @@
 import { textOnColor } from '@/lib/utils'
 import { countNoun } from '@/lib/utils'
-import { CardHeader, CardFooter, clip } from './kit'
+import { CardHeader, CardFooter, clip, seat, BAR_TRACK } from './kit'
 
 // ── Data model (handoff) ──────────────────────────────────────────────────────
 export interface PartyVote {
@@ -46,7 +46,7 @@ const C = {
   abstain: '#E3A23C',
   notVotedDot: '#9AA0AA', // present, didn't vote — darker than true absents
   absentDot: '#D8DBE0',
-  absentNum: '#6E7480',
+  absentNum: '#4A505A',
   hair: '#E7E9EC', // hex hairline — Satori rejects rgba in border shorthands
 }
 const SERIF = 'Plex Display'   // IBM Plex Sans 700 (see og-fonts)
@@ -144,7 +144,7 @@ export function VoteCard({ data }: { data: VoteCardData }) {
             <div style={{ display: 'flex', width: '100%', height: arcH, justifyContent: 'center', marginBottom: 36 }}>
               <svg width={arcW} height={arcH} viewBox="0 0 952 308">
                 {dots.map((d, i) => (
-                  <circle key={i} cx={d.x} cy={d.y} r={6} fill={d.color} />
+                  seat(d, 6, i)
                 ))}
               </svg>
             </div>
@@ -192,7 +192,7 @@ export function VoteCard({ data }: { data: VoteCardData }) {
               {([[data.rejection ? 'Pentru respingere' : 'Pentru', C.for], [data.rejection ? 'Împotriva respingerii' : 'Împotrivă', C.against], ['Abțineri', C.abstain], ['Absenți', C.absentDot]] as const).map(([label, color]) => (
                 <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ display: 'flex', width: 12, height: 12, borderRadius: 6, background: color }} />
-                  <div style={{ display: 'flex', fontSize: 24, color: '#6E7480' }}>{label}</div>
+                  <div style={{ display: 'flex', fontSize: 24, color: '#4A505A' }}>{label}</div>
                 </div>
               ))}
             </div>
@@ -211,11 +211,11 @@ export function VoteCard({ data }: { data: VoteCardData }) {
                 <div style={{ display: 'flex', width: 92, justifyContent: 'flex-end', paddingRight: 12, flexShrink: 0 }}>
                   <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 0.5, padding: '3px 7px', borderRadius: 2, background: p.color || '#9e9e9e', color: textOnColor(p.color || '#9e9e9e') }}>{p.name}</div>
                 </div>
-                <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', background: C.hair }}>
+                <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', ...BAR_TRACK }}>
                   {seg(p.for, C.for)}
                   {seg(p.against, C.against)}
                   {seg(p.abstain, C.abstain)}
-                  {seg(p.absent, C.absentDot)}
+                  {seg(p.absent, 'transparent')}
                 </div>
                 <div style={{ display: 'flex', width: 46, fontSize: 22, color: C.text, opacity: 0.8, paddingLeft: 8 }}>{t}</div>
               </div>

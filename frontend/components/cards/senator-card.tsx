@@ -1,7 +1,7 @@
 // 1080×1350 (4:5) senator/deputy card — same brand language as VoteCard.
 
 import { countNoun } from '@/lib/utils'
-import { CardHeader, CardFooter } from './kit'
+import { CardHeader, CardFooter, BAR_TRACK } from './kit'
 
 export interface RecentVoteRow {
   lawCode: string
@@ -39,7 +39,7 @@ const C = {
   against: '#EE7B5E',
   abstain: '#E3A23C',
   absentDot: '#D8DBE0',
-  absentNum: '#6E7480',
+  absentNum: '#4A505A',
   hair: '#E7E9EC',
 }
 const SERIF = 'Plex Display'   // IBM Plex Sans 700 (see og-fonts)
@@ -87,11 +87,11 @@ export function SenatorCard({ data }: { data: SenatorCardData }) {
         )}
 
         {/* Behavior bar */}
-        <div style={{ display: 'flex', height: 22, borderRadius: 11, overflow: 'hidden', background: C.hair, marginBottom: 26 }}>
+        <div style={{ display: 'flex', height: 22, borderRadius: 11, overflow: 'hidden', ...BAR_TRACK, marginBottom: 26 }}>
           {seg(data.votesFor, C.for)}
           {seg(data.votesAgainst, C.against)}
           {seg(data.votesAbstain, C.abstain)}
-          {seg(data.votesAbsent, C.absentDot)}
+          {seg(data.votesAbsent, 'transparent')}
         </div>
 
         {/* 4-col breakdown */}

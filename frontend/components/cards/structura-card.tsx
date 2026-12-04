@@ -1,4 +1,4 @@
-import { CardHeader, CardFooter } from './kit'
+import { CardHeader, CardFooter, seat } from './kit'
 // 1080×1350 (4:5) structure carousel (post #3) — how each chamber is
 // composed, party by party. The hero visual is the hemicycle colored in
 // party wedges (left → right, largest party first), like the classic
@@ -23,7 +23,7 @@ const C = {
   text: '#171A1F',
   amberDark: '#B27A24',
   hair: '#E7E9EC',
-  gray500: '#6E7480',
+  gray500: '#4A505A',
   gray400: '#9AA0AA',
   raised: '#F5F6F8',
 }
@@ -96,7 +96,7 @@ function ChamberSlide({ title, parties, note }: { title: string; parties: PartyS
       <div style={{ display: 'flex', width: '100%', height: 300, justifyContent: 'center', marginTop: 30 }}>
         <svg width={927} height={300} viewBox="0 0 952 308">
           {dots.map((d, i) => (
-            <circle key={i} cx={d.x} cy={d.y} r={6} fill={d.color} />
+            seat(d, 6, i)
           ))}
         </svg>
       </div>
@@ -151,7 +151,7 @@ export function StructuraCard({ data }: { data: StructuraCardData }) {
           <div style={{ display: 'flex', width: '100%', height: 320, justifyContent: 'center', marginTop: 46 }}>
             <svg width={927} height={300} viewBox="0 0 952 308">
               {dots.map((d, i) => (
-                <circle key={i} cx={d.x} cy={d.y} r={6} fill={d.color} />
+                seat(d, 6, i)
               ))}
             </svg>
           </div>

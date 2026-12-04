@@ -28,7 +28,7 @@ const C = {
   navy: '#171A1F',
   against: '#EE7B5E',
   hair: '#E7E9EC',
-  faint: '#6E7480',
+  faint: '#4A505A',
 }
 const SERIF = 'Plex Display'   // IBM Plex Sans 700 (see og-fonts)
 const SANS = 'IBM Plex Sans'

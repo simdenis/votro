@@ -4,7 +4,7 @@ import type { PartyVote } from './vote-card'
 import { computeArcDots } from './vote-card'
 import { categoryColor } from '@/lib/category-colors'
 import { textOnColor } from '@/lib/utils'
-import { CardHeader, CardFooter, clip } from './kit'
+import { CardHeader, CardFooter, clip, seat, BAR_TRACK } from './kit'
 
 /** outcome is null when the chamber hasn't voted yet OR its vote comes later
  *  in the carousel than the displayed slide (revealed chronologically). */
@@ -62,7 +62,7 @@ export function LawCard({ data }: { data: LawCardData }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
           <div style={{ display: 'flex', fontSize: 22, fontWeight: 500, color: C.navy, letterSpacing: 4, textTransform: 'uppercase' }}>{data.lawCode}</div>
           {data.category && (
-            <div style={{ display: 'flex', fontSize: 22, fontWeight: 600, color: categoryColor(data.category) ?? '#6E7480', textTransform: 'uppercase', letterSpacing: 1.5 }}>{data.category}</div>
+            <div style={{ display: 'flex', fontSize: 22, fontWeight: 600, color: categoryColor(data.category) ?? '#4A505A', textTransform: 'uppercase', letterSpacing: 1.5 }}>{data.category}</div>
           )}
         </div>
         <div style={{ fontFamily: SERIF, fontSize: titleFont(clip(data.lawTitle, 200).length), lineHeight: 1.14, color: C.text, marginBottom: 28 }}>{clip(data.lawTitle, 200)}</div>
@@ -92,7 +92,7 @@ export function LawCard({ data }: { data: LawCardData }) {
             <div style={{ display: 'flex', width: '100%', height: arcH, justifyContent: 'center' }}>
               <svg width={arcW} height={arcH} viewBox="0 0 952 308">
                 {dots.map((d, i) => (
-                  <circle key={i} cx={d.x} cy={d.y} r={6} fill={d.color} />
+                  seat(d, 6, i)
                 ))}
               </svg>
             </div>
@@ -124,7 +124,7 @@ export function LawCard({ data }: { data: LawCardData }) {
                   count != null ? (
                     <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <div style={{ display: 'flex', width: 12, height: 12, borderRadius: 6, background: color }} />
-                      <div style={{ display: 'flex', fontSize: 24, color: '#6E7480' }}>{`${count} ${label}`}</div>
+                      <div style={{ display: 'flex', fontSize: 24, color: '#4A505A' }}>{`${count} ${label}`}</div>
                     </div>
                   ) : null,
                 )}
@@ -142,11 +142,11 @@ export function LawCard({ data }: { data: LawCardData }) {
                       {/* the party in its own colour; the bar keeps the vote colours */}
                       <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 0.5, padding: '3px 7px', borderRadius: 2, background: p.color || '#9e9e9e', color: textOnColor(p.color || '#9e9e9e') }}>{p.name}</div>
                     </div>
-                    <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', background: C.hair }}>
+                    <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, height: barH, borderRadius: 2, overflow: 'hidden', ...BAR_TRACK }}>
                       {seg(p.for, C.for)}
                       {seg(p.against, C.against)}
                       {seg(p.abstain, C.abstain)}
-                      {seg(p.absent, C.absentDot)}
+                      {seg(p.absent, 'transparent')}
                     </div>
                     <div style={{ display: 'flex', width: 46, fontSize: 22, color: C.text, opacity: 0.8, paddingLeft: 8 }}>{t}</div>
                   </div>

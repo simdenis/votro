@@ -71,7 +71,7 @@ export function RecapCard({ data }: { data: RecapCardData }) {
         <div style={{ display: 'flex', flexGrow: 1.4, minHeight: 32 }} />
 
         {/* what happened this week — the same panel, same place, on every slide */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22, background: C.paper, borderRadius: 12, padding: '30px 34px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair, padding: '30px 0 0', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
             <StatusChip label={data.event.label} tone={data.event.tone} />
             {data.event.tally ? <div style={{ display: 'flex', fontFamily: F.display, fontSize: 40, color: C.ink }}>{data.event.tally}</div> : null}

@@ -1,5 +1,5 @@
 import { computeArcDots, type PartyVote } from './vote-card'
-import { C, F, T, Lockup, clip, partyLines } from './kit'
+import { C, F, T, Lockup, clip, partyLines, seat } from './kit'
 
 // 1080×1920 story for one final vote — designed for 9:16 instead of a 4:5 card
 // shrunk into a frame. Read top to bottom in three seconds: what the law does
@@ -96,7 +96,7 @@ export function VoteStory({ data }: { data: VoteStoryData }) {
       <div style={{ display: 'flex', justifyContent: 'center', marginTop: data.thresholdLine ? 28 : 44, flexShrink: 0 }}>
         {/* the threshold line costs ~120px; the arc gives it back */}
         <svg width={data.thresholdLine ? 580 : data.summary ? 760 : 936} height={data.thresholdLine ? 188 : data.summary ? 246 : 303} viewBox="0 0 952 308">
-          {dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={6.5} fill={d.color} />)}
+          {dots.map((d, i) => seat(d, 6.5, i))}
         </svg>
       </div>
 
@@ -116,7 +116,7 @@ export function VoteStory({ data }: { data: VoteStoryData }) {
       <div style={{ display: 'flex', flexGrow: 1, minHeight: 40 }} />
 
       {data.nextLine ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 22, background: C.paper, borderRadius: 12, padding: '28px 34px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 22, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair, padding: '30px 0 0', flexShrink: 0 }}>
           <svg width="34" height="22" viewBox="0 0 26 16" style={{ flexShrink: 0 }}><path d="M0 8h22M16 2l7 6-7 6" stroke={C.ink} strokeWidth="2.4" fill="none" /></svg>
           <div style={{ display: 'flex', fontSize: T.lead, lineHeight: 1.3, color: C.ink }}>{data.nextLine}</div>
         </div>

@@ -38,7 +38,7 @@ const CHOICE_LABEL: Record<string, string> = {
 }
 const CHOICE_COLOR: Record<string, string> = {
   for: C.for, against: C.against, abstention: C.abstain,
-  not_voted: '#6E7480', absent: '#6E7480',
+  not_voted: '#4A505A', absent: '#4A505A',
 }
 
 function textOn(bg: string) {

@@ -5,7 +5,7 @@
 // down to sit with the law it labels.
 
 import { computeArcDots } from './vote-card'
-import { C, F, T, CardHeader, CardFooter, StatusChip, clip } from './kit'
+import { C, F, T, CardHeader, CardFooter, StatusChip, clip, seat } from './kit'
 
 export interface TacitCardData {
   lawCode: string
@@ -46,7 +46,7 @@ export function TacitCard({ data }: { data: TacitCardData }) {
         {/* The vote that never happened — a full arc of absent-gray seats */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 34, flexShrink: 0 }}>
           <svg width={840} height={272} viewBox="0 0 952 308">
-            {dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={6} fill={C.absent} />)}
+            {dots.map((d, i) => seat({ ...d, color: '#D8DBE0' }, 6, i))}
           </svg>
           <div style={{ display: 'flex', fontFamily: F.mono, fontSize: T.fine, letterSpacing: 2, color: C.muted, marginTop: 10 }}>
             {`${data.seats} DE MANDATE · 0 VOTURI`}

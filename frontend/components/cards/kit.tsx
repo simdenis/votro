@@ -11,7 +11,7 @@ export const C = {
   bg: '#FFFFFF',
   ink: '#171A1F',
   slate: '#3D4759',
-  muted: '#6E7480',
+  muted: '#4A505A',
   hair: '#E7E9EC',
   paper: '#F5F6F8',
   for: '#2EA871',
@@ -25,6 +25,20 @@ export const C = {
   absent: '#D8DBE0',
   storyGround: '#EDEFF1',
 }
+
+// Absent seats are drawn as outlines, not gray fills (3 Dec 2026: «nu-mi place griul»).
+const ABSENT_FILLS = new Set(['#D8DBE0', '#D9DCE1'])
+export const SEAT_OUTLINE = '#C3C8CF'
+
+/** One hemicycle seat: party/vote colour filled, absent as an empty ring. */
+export function seat(d: { x: number; y: number; color: string }, r: number, key: number) {
+  return ABSENT_FILLS.has(d.color.toUpperCase())
+    ? <circle key={key} cx={d.x} cy={d.y} r={r - 0.9} fill="none" stroke={SEAT_OUTLINE} strokeWidth={1.8} />
+    : <circle key={key} cx={d.x} cy={d.y} r={r} fill={d.color} />
+}
+
+/** Bar track: white with a thin outline, so the absent share reads as empty. */
+export const BAR_TRACK = { background: '#FFFFFF', borderWidth: 1, borderStyle: 'solid', borderColor: SEAT_OUTLINE } as const
 
 export const F = { display: 'Plex Display', sans: 'IBM Plex Sans', mono: 'IBM Plex Mono' }
 
@@ -41,12 +55,12 @@ export const GUTTER = 64
 
 export type Tone = 'for' | 'against' | 'neutral' | 'tacit'
 
-const TONE: Record<Tone, { bg: string; ink: string; key: string }> = {
+const TONE: Record<Tone, { bg: string; ink: string }> = {
   // dark fills so white text holds 4.5:1; tacit amber takes ink text instead
-  for: { bg: C.forDark, ink: '#FFFFFF', key: '#145238' },
-  against: { bg: C.againstDark, ink: '#FFFFFF', key: '#8E3D29' },
-  neutral: { bg: C.ink, ink: '#FFFFFF', key: '#000000' },
-  tacit: { bg: C.abstain, ink: C.ink, key: C.abstainDark },
+  for: { bg: C.forDark, ink: '#FFFFFF' },
+  against: { bg: C.againstDark, ink: '#FFFFFF' },
+  neutral: { bg: C.ink, ink: '#FFFFFF' },
+  tacit: { bg: C.abstain, ink: C.ink },
 }
 
 export function toneColor(t: Tone): string {
@@ -60,7 +74,7 @@ export function StatusChip({ label, tone, size = 'm' }: { label: string; tone: T
     <div style={{
       display: 'flex', background: t.bg, color: t.ink, fontFamily: F.sans, fontWeight: 600,
       fontSize: big ? 30 : 24, letterSpacing: big ? 4 : 3, textTransform: 'uppercase',
-      padding: big ? '16px 34px' : '12px 26px', borderRadius: 4, boxShadow: `0 5px 0 ${t.key}`,
+      padding: big ? '16px 34px' : '12px 26px', borderRadius: 4,
     }}>{label}</div>
   )
 }
