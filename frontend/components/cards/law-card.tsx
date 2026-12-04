@@ -62,7 +62,7 @@ export function LawCard({ data }: { data: LawCardData }) {
 
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: '40px 64px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-          <div style={{ display: 'flex', fontSize: 22, fontWeight: 500, color: C.navy, letterSpacing: 4, textTransform: 'uppercase' }}>{data.lawCode}</div>
+          <div style={{ display: 'flex', fontSize: 22, fontWeight: 500, color: C.text, letterSpacing: 4, textTransform: 'uppercase' }}>{data.lawCode}</div>
           {data.category && (
             <div style={{ display: 'flex', fontSize: 22, fontWeight: 600, color: categoryColor(data.category) ?? '#4A505A', textTransform: 'uppercase', letterSpacing: 1.5 }}>{data.category}</div>
           )}
@@ -73,9 +73,9 @@ export function LawCard({ data }: { data: LawCardData }) {
           <div style={{ display: 'flex', color: data.statusColor, fontSize: 26, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase' }}>
             {data.statusLabel}
           </div>
-          {data.dateLine && <div style={{ display: 'flex', fontSize: 24, color: C.text, opacity: 0.8 }}>{data.dateLine}</div>}
+          {data.dateLine && <div style={{ display: 'flex', fontSize: 26, color: C.text }}>{data.dateLine}</div>}
         </div>
-        {data.threshold ? <div style={{ display: 'flex', fontSize: 24, color: C.text, marginTop: 12 }}>{data.threshold}</div> : null}
+        {data.threshold ? <div style={{ display: 'flex', fontSize: 26, color: C.text, marginTop: 12 }}>{data.threshold}</div> : null}
 
         {/* Equal flexible spacers above/below keep the arc vertically centered
             between the status badge and the party section — tweak the two
@@ -109,7 +109,7 @@ export function LawCard({ data }: { data: LawCardData }) {
           <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 24 }}>
             <div style={{ display: 'flex', height: 1, background: C.hair, marginBottom: 14 }} />
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
-              <div style={{ display: 'flex', fontSize: 22, fontWeight: 600, color: C.navy, letterSpacing: 4, textTransform: 'uppercase', opacity: 0.85 }}>
+              <div style={{ display: 'flex', fontSize: 22, fontWeight: 600, color: C.text, letterSpacing: 4, textTransform: 'uppercase' }}>
                 {`Vot pe partide${data.voteChamber ? ` · ${data.voteChamber}` : ''}`}
               </div>
               {/* colored-dot legend with counts — the color key for arc + bars */}
@@ -127,7 +127,7 @@ export function LawCard({ data }: { data: LawCardData }) {
                   count != null ? (
                     <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <div style={{ display: 'flex', width: 12, height: 12, borderRadius: 6, background: color }} />
-                      <div style={{ display: 'flex', fontSize: 24, color: '#4A505A' }}>{`${count} ${label}`}</div>
+                      <div style={{ display: 'flex', fontSize: 26, color: C.text }}>{`${count} ${label}`}</div>
                     </div>
                   ) : null,
                 )}
@@ -151,7 +151,7 @@ export function LawCard({ data }: { data: LawCardData }) {
                       {seg(p.abstain, C.abstain)}
                       {seg(p.absent, 'transparent')}
                     </div>
-                    <div style={{ display: 'flex', width: 46, fontSize: 22, color: C.text, opacity: 0.8, paddingLeft: 8 }}>{t}</div>
+                    <div style={{ display: 'flex', width: 46, fontSize: 22, color: C.text, paddingLeft: 8 }}>{t}</div>
                   </div>
                 )
               })
@@ -170,7 +170,7 @@ export function LawCard({ data }: { data: LawCardData }) {
               : '#9AA0AA'
             return (
               <div key={s.label} style={{ display: 'flex', alignItems: 'center', flexGrow: i === data.journey.length - 1 ? 0 : 1, flexShrink: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 24, fontWeight: s.active ? 700 : 600, letterSpacing: 1.5, textTransform: 'uppercase', color }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 26, fontWeight: s.active ? 700 : 600, letterSpacing: 1.5, textTransform: 'uppercase', color }}>
                   {s.label}
                   {s.outcome === 'adoptat' ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
