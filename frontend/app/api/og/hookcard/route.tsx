@@ -40,6 +40,7 @@ async function render(req: Request): Promise<Response> {
     category: law.law_category,
     statusLabel: mapped.statusLabel,
     statusColor: mapped.statusColor,
+    dateLine: mapped.dateLine,
   }
 
   const fonts = await getCardFonts()

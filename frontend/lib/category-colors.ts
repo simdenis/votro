@@ -1,25 +1,33 @@
-// One hue per law category — used by the og cards (summary accent bar +
-// category label) so the feed stops feeling monochrome. Functional color:
-// the hue MEANS the topic. Deliberately avoids the exact vote hues
-// (#2EA871 pentru / #EE7B5E împotrivă / #E3A23C abțineri).
+// One hue per law category, on the site and the cards (labels, accents).
+// Functional colour: the hue MEANS the topic.
 export const CATEGORY_COLORS: Record<string, string> = {
-  'Economie': '#B27A24',
-  'Administrație': '#64748B',
-  'Social': '#C2517E',
-  'Justiție': '#7C5CD6',
-  'Educație': '#4E86D8',
-  'Transport': '#0F9BA8',
-  'Infrastructură': '#9A6B4F',
-  'Sănătate': '#C0392B',
-  'Agricultură': '#6B8E23',
-  'Mediu': '#1E8449',
-  'Energie': '#E67E22',
-  'Tehnologie': '#2C3E75',
-  'Apărare': '#37474F',
-  // plum — the only unused hue region left; not a party colour, not a vote hue
-  'Electoral': '#8E4585',
+  // owner's palette, 2026-12-04 — same as the carousel covers (COVER_COLORS)
+  'Sănătate': '#0E7C7B',
+  'Educație': '#C2410C',
+  'Justiție': '#000000',
+  'Economie': '#173FAB',
+  'Social': '#BC387F',
+  'Mediu': '#15803D',
+  'Energie': '#9521B5',
+  'Agricultură': '#5F3A17',
+  // no colour of their own: the owner's one-colour pick
+  'Administrație': '#525252',
+  'Infrastructură': '#525252',
+  'Transport': '#525252',
+  'Tehnologie': '#525252',
+  'Apărare': '#525252',
+  'Electoral': '#525252',
 }
 
 export function categoryColor(category: string | null | undefined): string | null {
   return category ? CATEGORY_COLORS[category] ?? null : null
+}
+
+// Full-bleed carousel covers (og/hookcard) use the same palette; a law with
+// no category gets COVER_DEFAULT.
+export const COVER_COLORS: Record<string, string> = CATEGORY_COLORS
+export const COVER_DEFAULT = '#525252'
+
+export function coverColor(category: string | null | undefined): string {
+  return (category && COVER_COLORS[category]) || COVER_DEFAULT
 }

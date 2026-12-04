@@ -1,8 +1,10 @@
-// 1080×1350 (4:5) carousel COVER — the short catchy headline, huge, to stop
-// the scroll. Slide 1 of a law carousel; the summary card (slide 2) explains.
+// 1080×1350 (4:5) carousel COVER (option C1, picked 2026-12-04): the whole card
+// in the topic's cover colour, the short headline huge in white. Slide 1 of a
+// law carousel; slide 2 (pro/contra or summary) explains. Only white text:
+// status as plain words, never a red/green chip on a coloured ground.
 
-import { categoryColor } from '@/lib/category-colors'
-import { CardFooter } from './kit'
+import { coverColor } from '@/lib/category-colors'
+import { F, Glyph } from './kit'
 
 export interface HookCardData {
   headline: string
@@ -10,52 +12,45 @@ export interface HookCardData {
   category: string | null
   statusLabel: string
   statusColor: string
+  dateLine?: string | null
 }
 
-const C = { bg: '#FFFFFF', text: '#171A1F', navy: '#171A1F', hair: '#E7E9EC', faint: '#6E7480' }
-const SERIF = 'Plex Display'
-const SANS = 'IBM Plex Sans'
-const MONO = 'IBM Plex Mono'
+const W = '#FFFFFF'
 
-/** Giant cover headline, sized to fit 1080×~700 of vertical space. */
+/** Giant cover headline, sized to fit 1080×~760 of vertical space. */
 function hookFont(len: number): number {
-  if (len <= 24) return 118
-  if (len <= 40) return 96
-  if (len <= 60) return 78
-  if (len <= 84) return 64
-  if (len <= 110) return 54
-  return 46
+  if (len <= 24) return 128
+  if (len <= 40) return 108
+  if (len <= 60) return 90
+  if (len <= 84) return 74
+  if (len <= 110) return 62
+  return 52
 }
 
 export function HookCard({ data }: { data: HookCardData }) {
-  const accent = categoryColor(data.category) ?? C.navy
+  const bg = coverColor(data.category)
+  const status = data.dateLine || data.statusLabel
   return (
-    <div style={{ width: 1080, height: 1350, display: 'flex', flexDirection: 'column', background: C.bg, color: C.text, fontFamily: SANS }}>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '54px 72px 0' }}>
-        <div style={{ display: 'flex', fontFamily: MONO, fontSize: 24, letterSpacing: 3, textTransform: 'uppercase', color: C.faint }}>Pe scurt</div>
-        {data.category && (
-          <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: accent, textTransform: 'uppercase', letterSpacing: 2 }}>{data.category}</div>
-        )}
+    <div style={{ width: 1080, height: 1350, display: 'flex', flexDirection: 'column', background: bg, color: W, fontFamily: F.sans, padding: '64px 72px 56px' }}>
+      <div style={{ display: 'flex', fontFamily: F.mono, fontSize: 24, letterSpacing: 3, textTransform: 'uppercase' }}>
+        {data.category ? `${data.category} · ${data.lawCode}` : data.lawCode}
       </div>
 
-      {/* the hook, vertically centered; the category colour lives on its label, not a side bar */}
-      <div style={{ display: 'flex', flex: 1, alignItems: 'center', padding: '0 72px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-          <div style={{ fontFamily: SERIF, fontSize: hookFont(data.headline.length), lineHeight: 1.04, color: C.text }}>{data.headline}</div>
-        </div>
+      <div style={{ display: 'flex', flex: 1, alignItems: 'flex-end', paddingBottom: 40 }}>
+        <div style={{ display: 'flex', fontFamily: F.display, fontSize: hookFont(data.headline.length), lineHeight: 1.02, letterSpacing: '-0.02em' }}>{data.headline}</div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 72px 22px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <div style={{ display: 'flex', fontFamily: MONO, fontSize: 24, fontWeight: 500, color: C.navy, letterSpacing: 2 }}>{data.lawCode}</div>
-          <div style={{ display: 'flex', background: data.statusColor, color: '#fff', fontSize: 22, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', padding: '8px 20px', borderRadius: 3 }}>
-            {data.statusLabel}
+      {status ? <div style={{ display: 'flex', fontSize: 34, lineHeight: 1.3, marginBottom: 56 }}>{status}</div> : null}
+
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Glyph size={40} />
+          <div style={{ display: 'flex', alignItems: 'baseline', fontSize: 32 }}>
+            <span style={{ fontWeight: 400 }}>La</span><span style={{ fontWeight: 700 }}>Butoane</span>
           </div>
         </div>
+        <div style={{ display: 'flex', fontSize: 28, fontWeight: 600 }}>Glisează →</div>
       </div>
-
-      <CardFooter source={null} />
     </div>
   )
 }
