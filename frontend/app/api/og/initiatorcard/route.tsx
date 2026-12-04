@@ -47,13 +47,6 @@ async function render(req: Request): Promise<Response> {
       : itype === 'cetateni' ? 'Propusă de cetățeni, cu cel puțin 100.000 de semnături.'
       : null,
     parties: [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count, color: color.get(name) ?? '#6E7480' })),
-    names: itype === 'parlamentari' ? list.map(r => (r.name_raw ?? '').trim()).filter(Boolean) : [],
-    people: itype === 'parlamentari' ? list.filter(r => (r.name_raw ?? '').trim()).map(r => {
-      const party = r.party_raw ? norm(r.party_raw) : 'IND'
-      return { name: (r.name_raw ?? '').trim(), party, color: color.get(party) ?? '#6E7480',
-               chamber: r.role_raw === 'senator' ? 'S' as const : r.role_raw === 'deputat' ? 'D' as const : null }
-    }) : [],
-    variant: (['a', 'b'] as const).find(x => x === new URL(req.url).searchParams.get('style')) ?? null,
   }
 
   const fonts = await getCardFonts()

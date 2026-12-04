@@ -453,7 +453,7 @@ def hashtags(category: str | None = None) -> str:
     return " ".join(["#laButoane", "#parlament"] + TOPIC_TAGS.get(category or "", GENERAL_TAGS))
 
 
-CARD_V = "27"
+CARD_V = "28"
 
 
 def _initiator_line(cfg: Config, law_id: str) -> str | None:
