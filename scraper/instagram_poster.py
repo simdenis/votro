@@ -494,7 +494,7 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
     # A catchy headline (laws.headline) → a hook COVER slide first, and the
     # summary card drops the headline (nohl) so it isn't repeated. Must match
     # frontend/lib/ig-carousel.ts lawSlides() suffix-for-suffix (shared hashes).
-    lrow = _sb_get(cfg, "laws", {"id": f"eq.{law_id}", "select": "headline,explainer", "limit": "1"})[0]
+    lrow = _sb_get(cfg, "laws", {"id": f"eq.{law_id}", "select": "headline,explainer,pro_contra", "limit": "1"})[0]
     explainer = lrow.get("explainer") or {}
     # the final-text explainer (law_explainer.py) beats the draft-based headline
     has_headline = bool(explainer.get("titlu") or lrow.get("headline"))
@@ -549,9 +549,17 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
     # when there is nothing else (owner, 2026-12-04).
     short = (hook or lrow.get("headline") or "").strip()
     lines = [short, "", law["code"]] if short else [f"{law['code']} · {(law.get('title') or '').strip()}"]
-    body = explainer.get("rezumat") or law.get("summary")
-    if body:
-        lines += ["", body.strip()]
+    # pro/contra (slide 2) is the caption body when it exists: what the law
+    # does, the sponsors' argument, the objection, each attributed
+    pc = lrow.get("pro_contra") or {}
+    if pc.get("ce_face") and pc.get("pentru"):
+        lines += ["", pc["ce_face"].strip(), "", f"Pentru: {pc['pentru'].strip()}"]
+        if pc.get("contra"):
+            lines += ["", f"Împotrivă: {pc['contra'].strip()}"]
+    else:
+        body = explainer.get("rezumat") or law.get("summary")
+        if body:
+            lines += ["", body.strip()]
     ini = _initiator_line(cfg, law_id)
     if ini:
         lines += ["", ini]
