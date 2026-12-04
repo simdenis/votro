@@ -9,7 +9,7 @@ import type { LawStatus } from '@/lib/types'
 import { tacitChambers, type LawStage } from '@/lib/law-stage'
 
 /** Mirror of CARD_V in scraper/instagram_poster.py — bump both together. */
-export const CARD_V = '22'
+export const CARD_V = '23'
 
 /** Deterministic static filename for an og-card suffix (poster contract). */
 export function slideName(suffix: string): string {
@@ -23,7 +23,7 @@ export type Slide = { suffix: string; static: string; label: string }
  *  devVote = the chamber vote with the most deviations, or null.
  *  hasHeadline → prepend the catchy cover slide and drop the headline from the
  *  summary card (nohl) so the phrase isn't repeated. */
-export function lawSlides(law: LawStatus, devVote: string | null, hasHeadline = false, stage: LawStage | null = null): Slide[] {
+export function lawSlides(law: LawStatus, devVote: string | null, hasHeadline = false, stage: LawStage | null = null, hasInitiator = false): Slide[] {
   const v = `&v=${CARD_V}`
   const slides: Slide[] = []
   if (hasHeadline) {
@@ -33,6 +33,8 @@ export function lawSlides(law: LawStatus, devVote: string | null, hasHeadline = 
     suffix: `og/summarycard?id=${law.law_id}${hasHeadline ? '&nohl=1' : ''}${v}`,
     static: '', label: 'rezumat',
   })
+  // «Inițiată de» after pro/contra when laws.initiator_type is set (mirrors Python)
+  if (hasInitiator) slides.push({ suffix: `og/initiatorcard?id=${law.law_id}${v}`, static: '', label: 'inițiată de' })
   // tacit chambers (art. 75) — registry stage aware, see lib/law-stage
   const tacit = tacitChambers(law, stage)
   for (const key of ['senate', 'camera'] as const) {

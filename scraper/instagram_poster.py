@@ -427,7 +427,7 @@ def post_carousel(cfg: Config, image_urls: list[str], caption: str) -> str:
 # Bump after card design changes — og images are CDN-cached immutable per URL.
 # KEEP IN SYNC with frontend/lib/ig-carousel.ts (admin page derives the same
 # slide manifest + static hashes from it).
-CARD_V = "22"
+CARD_V = "23"
 
 
 def _initiator_line(cfg: Config, law_id: str) -> str | None:
@@ -494,7 +494,7 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
     # A catchy headline (laws.headline) → a hook COVER slide first, and the
     # summary card drops the headline (nohl) so it isn't repeated. Must match
     # frontend/lib/ig-carousel.ts lawSlides() suffix-for-suffix (shared hashes).
-    lrow = _sb_get(cfg, "laws", {"id": f"eq.{law_id}", "select": "headline,explainer,pro_contra", "limit": "1"})[0]
+    lrow = _sb_get(cfg, "laws", {"id": f"eq.{law_id}", "select": "headline,explainer,pro_contra,initiator_type", "limit": "1"})[0]
     explainer = lrow.get("explainer") or {}
     # the final-text explainer (law_explainer.py) beats the draft-based headline
     has_headline = bool(explainer.get("titlu") or lrow.get("headline"))
@@ -504,6 +504,9 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
         suffixes.append(f"og/hookcard?id={law_id}&v={CARD_V}")
     suffixes.append(f"og/summarycard?id={law_id}"
                     + ("&nohl=1" if has_headline else "") + f"&v={CARD_V}")
+    # «Inițiată de» right after pro/contra, whenever the initiator type is known
+    if lrow.get("initiator_type"):
+        suffixes.append(f"og/initiatorcard?id={law_id}&v={CARD_V}")
     # Tacit slide right after the summary: a chamber the law passed without a
     # plenary vote gets the "nimeni nu a votat" card. Mirrors
     # frontend/lib/law-stage.ts tacitChambers(): the registry stage (initiatives)

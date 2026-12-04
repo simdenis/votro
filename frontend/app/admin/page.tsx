@@ -124,7 +124,7 @@ async function fetchCandidates() {
       (initiators ?? []).filter(r => r.law_id === l.id))
     return {
       ...l,
-      slides: status ? lawSlides(status, devVote, Boolean(l.explainer?.titlu || l.headline), stageByLaw.get(l.id) ?? null) : ([] as Slide[]),
+      slides: status ? lawSlides(status, devVote, Boolean(l.explainer?.titlu || l.headline), stageByLaw.get(l.id) ?? null, Boolean(l.initiator_type)) : ([] as Slide[]),
       carouselCaption: status ? lawCarouselCaption(status, { initiator, devCount, headline: l.explainer?.titlu ?? l.headline, body: l.explainer?.rezumat }) : null,
     }
   })
