@@ -11,7 +11,7 @@ import { CardHeader, CardFooter } from '@/components/cards/kit'
 const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie',
                    'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie']
 
-const C = { bg: '#FFFFFF', text: '#171A1F', accent: '#4E86D8', hair: '#E7E9EC', faint: '#4A505A' }
+const C = { bg: '#FFFFFF', text: '#171A1F', ink: '#171A1F', accent: '#4E86D8', hair: '#E7E9EC', faint: '#4A505A' }
 const SERIF = 'Plex Display'
 const SANS = 'IBM Plex Sans'
 
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
 
   // all-mode paginates (8/slide) so a carousel can cover everyone; sorted by
   // number of hops so the juiciest journeys lead.
-  const PER = 8
+  const PER = 6
   const page = Math.max(0, parseInt(sp.get('page') ?? '0', 10) || 0)
   const pages = Math.max(1, Math.ceil(total / PER))
   const from0 = page * PER
@@ -60,7 +60,7 @@ export async function GET(req: Request) {
     : everyone.filter(s => {
         const last = s.segments[s.segments.length - 1]
         return last && (last.from_date ?? '').startsWith(month)
-      }).slice(0, 8)
+      }).slice(0, PER)
   const isLastPage = page >= pages - 1
 
   const fonts = await getCardFonts()
@@ -70,11 +70,11 @@ export async function GET(req: Request) {
         <div style={{ width: 1080, height: 1350, display: 'flex', flexDirection: 'column', background: C.bg, color: C.text, fontFamily: SANS }}>
           <CardHeader kicker={all ? 'Legislatura 2024–2028' : `${RO_MONTHS[m - 1]} ${y}`} />
 
-          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center', padding: '20px 64px' }}>
-            <div style={{ fontFamily: SERIF, fontSize: 58, lineHeight: 1.05, color: C.accent }}>
+          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: '36px 64px 20px' }}>
+            <div style={{ display: 'flex', fontFamily: SERIF, fontSize: 50, lineHeight: 1.08, color: C.ink }}>
               {all ? `${total} ${chamberNoun} și-au schimbat partidul` : 'Cine a schimbat partidul'}
             </div>
-            <div style={{ display: 'flex', fontSize: 24, opacity: 0.55, marginTop: 10, marginBottom: 34 }}>
+            <div style={{ display: 'flex', fontSize: 24, color: C.faint, marginTop: 12, marginBottom: 26 }}>
               {all
                 ? (pages > 1 ? `de la alegeri · ${from0 + 1}–${from0 + switchers.length} din ${total} (tot parcursul)` : 'de la alegeri, în această legislatură (tot parcursul)')
                 : `parlamentari care au trecut la alt partid în ${RO_MONTHS[m - 1]} ${y}`}
@@ -115,7 +115,8 @@ export async function GET(req: Request) {
               </div>
             )}
 
-            <div style={{ display: 'flex', fontSize: 24, opacity: 0.7, marginTop: 30 }}>
+            <div style={{ display: 'flex', flexGrow: 1 }} />
+            <div style={{ display: 'flex', fontSize: 22, color: C.faint, marginTop: 20 }}>
               Doar schimbări confirmate de listele oficiale de membri, nu grupări de o zi din erori de vot.
             </div>
           </div>
