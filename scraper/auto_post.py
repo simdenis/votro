@@ -453,7 +453,7 @@ def laws_by_id(db: DB, ids: list[str]) -> dict[str, dict]:
 
 
 def post_law_carousels(cfg, db, day, dry, slot: str, laws: list[dict], kind: str, header: str, footer: str,
-                       line, slide_q=lambda l: "") -> list:
+                       line, slide_q=lambda l: "", lead: str = "") -> list:
     """One carousel per ≤9 laws (split evenly): a cover listing them + one recap slide each."""
     out = []
     parts = chunks(laws)
@@ -463,7 +463,7 @@ def post_law_carousels(cfg, db, day, dry, slot: str, laws: list[dict], kind: str
         slides = [f"{cfg.site_url}/api/og/weekcover?kind={kind}&n={len(part)}&ids={','.join(ids)}&v={ig.CARD_V}{day}"] + \
                  [f"{cfg.site_url}/api/og/recapcard?id={l['id']}&kind={kind}&pos={i}/{len(part) + 1}{slide_q(l)}&v={ig.CARD_V}"
                   for i, l in enumerate(part, 2)]
-        lines = [header + tag, ""] + [line(l) for l in part] + ["", footer, "", HASHTAGS]
+        lines = [header + tag, ""] + ([lead] if lead else []) + [line(l) for l in part] + ["", footer, "", HASHTAGS]
         caption = ig.fit_caption("\n".join(lines))
         title = f"{header.lower()}{tag}: {len(part)} legi"
         try:
@@ -548,11 +548,20 @@ def do_rejected_week(cfg, db, day, dry, rows):
     meta = laws_by_id(db, list(final))
     laws = sorted(meta.values(), key=lambda l: -(l.get("interest_score") or 0))
     q = lambda l: f"&vote={final[l['id']]['id']}"
+
+    def line(l: dict) -> str:
+        # The headline says what the bill PROPOSED ("… vor avea alte drepturi");
+        # under «Ce propuneau:» it can't read as something that will happen.
+        v = final[l["id"]]
+        who = "Senatul" if v["chamber"] == "senate" else "Camera Deputaților"
+        return (f"• {law_line(l)} ({l['code']}). {who} a respins-o: "
+                f"{v['for_count']} pentru, {v['against_count']} împotrivă.")
+
     return post_law_carousels(cfg, db, day, dry, "rejected-week", laws, "respinse",
-                              "Respinse definitiv de Parlament săptămâna asta",
-                              "Respinse de a doua cameră, după votul primei camere: nu mai pot deveni lege în forma asta. Detalii pe la-butoane.ro, link în bio.",
-                              lambda l: f"• {law_line(l)} ({l['code']}, {chamber_ro(final[l['id']]['chamber'])} {final[l['id']]['for_count']}–{final[l['id']]['against_count']})",
-                              q)
+                              "Respinse definitiv de Parlament săptămâna aceasta",
+                              "Le-a respins a doua cameră, după ce prima votase. În această formă nu mai pot deveni lege. "
+                              "Detalii pe la-butoane.ro (link în bio).",
+                              line, q, lead="Ce propuneau:")
 
 
 EVERGREEN = [

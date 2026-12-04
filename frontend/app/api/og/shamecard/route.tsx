@@ -34,20 +34,23 @@ async function verifySig(d: string, sig: string | null, secret: string | undefin
   return diff === 0
 }
 
-async function fetchWorst(view: string, chamber: ShameEntry['chamber']): Promise<ShameEntry[]> {
-  const r = await fetch(
-    `${SUPABASE_URL}/rest/v1/${view}?select=name,first_name,party_abbr,party_color,presence_pct` +
-      `&active=eq.true&gov_role=is.null&context_note=is.null&order=presence_pct.asc&limit=5`,
-    { headers: SB, cache: 'no-store' },
-  )
-  const rows: any[] = (await r.json()) ?? []
-  return rows.map(s => ({
+// All-time ranking from scrape_meta.absence_top (scraper/absence_top.py, daily):
+// sorting the stats views live times out under the anon key (the 500s on this
+// card). That row already applies the guards: active, no gov_role, no context_note.
+async function fetchWorst(): Promise<ShameEntry[]> {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/scrape_meta?select=value&key=eq.absence_top`,
+    { headers: SB, cache: 'no-store' })
+  const rows = await r.json()
+  if (!r.ok || !Array.isArray(rows) || !rows[0]) throw new Error('absence_top unavailable')
+  const v = JSON.parse(rows[0].value) as Record<'senators' | 'deputies', any[]>
+  const pick = (list: any[], chamber: ShameEntry['chamber']): ShameEntry[] => list.slice(0, 5).map(s => ({
     name: `${s.first_name} ${s.name}`,
     partyAbbr: s.party_abbr,
     partyColor: s.party_color || '#9e9e9e',
     chamber,
     absencePct: Math.round(100 - (s.presence_pct ?? 100)),
   }))
+  return [...pick(v.senators, 'SENAT'), ...pick(v.deputies, 'CAMERĂ')]
 }
 
 export async function GET(req: Request) {
@@ -139,15 +142,12 @@ async function renderCard(req: Request): Promise<Response> {
       entries,
     }
   } else {
-    const [senators, deputies] = await Promise.all([
-      fetchWorst('senator_stats', 'SENAT'),
-      fetchWorst('deputy_stats', 'CAMERĂ'),
-    ])
+    const worst = await fetchWorst()
     // cumulative since mandate start — NOT the current month (that read as
     // "this month's absences" when it's the whole mandate)
     data = {
       dateLabel: 'dec. 2024 – prezent',
-      entries: [...senators, ...deputies].sort((a, b) => b.absencePct - a.absencePct).slice(0, 5),
+      entries: worst.sort((a, b) => b.absencePct - a.absencePct).slice(0, 5),
     }
   }
 
