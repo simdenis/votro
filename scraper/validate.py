@@ -171,6 +171,35 @@ def main() -> None:
                    and "respinger" not in (v.get("vote_type") or "")), "FAIL",
               f"vote {v['id'][:8]} ({v['chamber']}): adoptat with {v.get('for_count')} for of {present} present")
 
+    # 5b) roll calls (last 60 days): a vote on a law with a present count must
+    #     have its politician_votes rows, and their «pentru» count must match the
+    #     official tally. A missing or partial roll call lowers everyone's
+    #     presence and drops the vote from profiles (75 empty + 15 partial found
+    #     3 Dec 2026). Joint sittings (>350 present) carry no deputy roll call.
+    #     WARN, not FAIL: camera --fill-missing retries them, and a vote the
+    #     source won't serve must not pin rc=1.
+    since = (datetime.date.today() - datetime.timedelta(days=60)).isoformat()
+    recent = fetch_all(lambda: db.table("votes").select("id,chamber,vote_date,law_id,for_count,present_count")
+                       .gte("vote_date", since))
+    recent = [v for v in recent if v.get("law_id") and 0 < (v.get("present_count") or 0) <= 350]
+    for i in range(0, len(recent), 40):
+        chunk = recent[i:i + 40]
+        rows = fetch_all(lambda: db.table("politician_votes").select("vote_id,vote_choice")
+                         .in_("vote_id", [v["id"] for v in chunk]))
+        n_rows: dict[str, int] = {}
+        n_for: dict[str, int] = {}
+        for r in rows:
+            n_rows[r["vote_id"]] = n_rows.get(r["vote_id"], 0) + 1
+            if r["vote_choice"] == "for":
+                n_for[r["vote_id"]] = n_for.get(r["vote_id"], 0) + 1
+        for v in chunk:
+            check(n_rows.get(v["id"], 0) > 0, "WARN",
+                  f"vote {v['id'][:8]} ({v['chamber']} {v['vote_date']}): no roll call stored")
+            if n_rows.get(v["id"]) and v.get("for_count") is not None:
+                check(abs(n_for.get(v["id"], 0) - v["for_count"]) <= 3, "WARN",
+                      f"vote {v['id'][:8]} ({v['chamber']} {v['vote_date']}): roll call has "
+                      f"{n_for.get(v['id'], 0)} «pentru», official tally {v['for_count']}")
+
     # 6) initiatives (057): clocks sane; a promulgated/adopted initiative whose
     #    code matches a law we hold votes for must carry the law link — without
     #    it the title never links to the vote record.

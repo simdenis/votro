@@ -94,16 +94,24 @@ class Data:
             if len(vids) < MIN_HELD:
                 continue
             participated: dict[str, int] = {}
+            # held = votes that have a roll call (same rule as migration 061):
+            # cdep attendance tests and Senate secret ballots have none, and
+            # nobody can be "present" at them in our data
+            with_rollcall: set[str] = set()
             # Paged: a chunk of 60 votes is ~20k politician_votes rows, and an
             # unpaged read stops at 1000 — roughly three votes' worth. Every
             # participation past that went missing, so the ranking named
             # whoever happened to sit outside the truncation.
             for i in range(0, len(vids), 60):
                 for r in rest_all(self.get, "politician_votes",
-                                  select="politician_id,vote_choice",
+                                  select="politician_id,vote_id,vote_choice",
                                   vote_id=f"in.({','.join(vids[i:i + 60])})"):
+                    with_rollcall.add(r["vote_id"])
                     if r["vote_choice"] != "absent":
                         participated[r["politician_id"]] = participated.get(r["politician_id"], 0) + 1
+            held = len(with_rollcall)
+            if held < MIN_HELD:
+                continue
             members = rest_all(self.get, "politicians",
                                select="id,name,first_name,gov_role,mandate_start,context_note,"
                                       "parties(abbreviation)",
@@ -120,13 +128,13 @@ class Data:
                     continue
                 if (m.get("mandate_start") or "2000-01-01")[:10] > cutoff:
                     continue
-                missed = len(vids) - participated.get(m["id"], 0)
+                missed = held - participated.get(m["id"], 0)
                 if missed > 0:
                     absents.append({
                         "name": f"{m.get('first_name') or ''} {m.get('name') or ''}".strip(),
                         "party": (m.get("parties") or {}).get("abbreviation") or "IND",
                         "chamber": "Senat" if chamber == "senate" else "Cameră",
-                        "missed": missed, "total": len(vids),
+                        "missed": missed, "total": held,
                     })
         absents.sort(key=lambda a: (-a["missed"] / a["total"], -a["missed"]))
 

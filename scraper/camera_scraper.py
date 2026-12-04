@@ -726,8 +726,43 @@ class CameraScraper:
     # ── already-scraped check ──────────────────────────────────
 
     def already_scraped(self, idv: int) -> bool:
-        res = self.db.table("votes").select("id").eq("cdep_vote_id", idv).execute()
-        return bool(res.data)
+        """Done only when the vote row AND its roll call are stored. The vote row
+        is written first; when the politician_votes upsert then failed, the old
+        row-only check skipped the vote forever (23 final votes of 6-20 May 2026
+        had no roll call until 3 Dec). Joint sittings (>350 present) and no-law
+        cdep attendance tests («Prezență - Vot test», «Proba») have no deputy
+        roll call by design."""
+        res = (self.db.table("votes").select("id,present_count,law_id,vote_type")
+               .eq("cdep_vote_id", idv).execute())
+        if not res.data:
+            return False
+        v = res.data[0]
+        if (v.get("present_count") or 0) > 350 or (not v.get("law_id") and not v.get("vote_type")):
+            return True
+        pv = (self.db.table("politician_votes").select("id").eq("vote_id", v["id"])
+              .limit(1).execute())
+        return bool(pv.data)
+
+    def fill_missing(self, days: int) -> None:
+        """Re-scrape Camera votes from the last `days` days that are stored without
+        a roll call (see already_scraped). Runs daily from run_daily.sh."""
+        since = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
+        votes = (self.db.table("votes").select("cdep_vote_id")
+                 .eq("chamber", "deputies").gte("vote_date", since)
+                 .not_.is_("cdep_vote_id", "null").order("id").limit(1000).execute().data)
+        missing = [v["cdep_vote_id"] for v in votes if not self.already_scraped(v["cdep_vote_id"])]
+        log.info("fill-missing: %d of %d Camera votes since %s lack a roll call", len(missing), len(votes), since)
+        for idv in missing:
+            self._delay()
+            detail = self.fetch_and_parse_detail(idv)
+            if not detail or not detail.deputy_votes:
+                log.warning("fill-missing: idv=%d still has no roll call", idv)
+                self._stats["errors"] += 1
+                continue
+            if self.store_detail(detail):
+                self._stats["votes_scraped"] += 1
+            else:
+                self._stats["errors"] += 1
 
     # ── DB helpers ─────────────────────────────────────────────
 
@@ -1048,6 +1083,8 @@ def main() -> None:
     )
     parser.add_argument("--date", help="Scrape a single date YYYY-MM-DD")
     parser.add_argument("--idv", type=int, help="Re-scrape a single vote by its idv integer")
+    parser.add_argument("--fill-missing", type=int, metavar="DAYS",
+                        help="Re-scrape votes from the last DAYS days stored without a roll call")
     args = parser.parse_args()
 
     url = os.environ.get("SUPABASE_URL", "")
@@ -1068,6 +1105,10 @@ def main() -> None:
             sys.exit(1)
         ok = scraper.store_detail(detail)
         scraper._stats["votes_scraped" if ok else "errors"] += 1
+        scraper.print_summary()
+    elif args.fill_missing:
+        # never fails the run: a vote cdep won't serve stays a validate.py WARN
+        scraper.fill_missing(args.fill_missing)
         scraper.print_summary()
     elif args.date:
         scraper.scrape_date(datetime.date.fromisoformat(args.date))

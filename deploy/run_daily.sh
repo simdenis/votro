@@ -130,6 +130,13 @@ for TARGET in "${DATES[@]}"; do
   "$PY" scraper/senat_scraper.py --date "$TARGET" >>"$LOG" 2>&1 || chamber_failed "Senat ($TARGET)"
 done
 
+# Camera votes stored without their roll call (the politician_votes write failed
+# after the vote row landed) lower everyone's presence until re-scraped.
+if [ "$FAST" != 1 ] && [ "$CDEP_OK" = 1 ]; then
+  log "=== Camera roll-call gaps (60 days) ==="
+  "$PY" scraper/camera_scraper.py --fill-missing 60 >>"$LOG" 2>&1 || log "WARN: Camera fill-missing failed"
+fi
+
 # Merge Camera-registry duplicates (PLx…) into their Senate L laws. Needs
 # cdep.ro (project fisa), so it must run here on the EU VPS — the senat.ro
 # PLX search the old resolver used returns zero results.

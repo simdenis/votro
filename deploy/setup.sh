@@ -10,6 +10,12 @@ echo "==> Installing system packages"
 apt-get update
 apt-get install -y python3 python3-venv python3-pip git netcat-openbsd
 
+# The scrape units point REQUESTS_CA_BUNDLE at the system store. Debian's
+# ca-certificates still ships the emSign roots (compromised intermediates,
+# GHSA-6q48-6c7w-9gw2), so distrust them; none of our hosts chain to emSign.
+sed -i -E 's#^(mozilla/emSign[^!]*)#!\1#' /etc/ca-certificates.conf
+update-ca-certificates
+
 echo "==> Creating service user 'votro'"
 id votro &>/dev/null || useradd --system --create-home --shell /usr/sbin/nologin votro
 

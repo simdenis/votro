@@ -1,4 +1,8 @@
-requests==2.32.3
+requests==2.34.2
+# security floors: certifi < 2026.10.18 still trusts the compromised emSign roots;
+# urllib3 2.8.0 fixes the proxy-TLS and chunk-size advisories
+certifi>=2026.11.20
+urllib3>=2.8.0
 beautifulsoup4==4.12.3
 lxml==5.2.2
 python-dotenv==1.0.1

@@ -5,7 +5,7 @@ import { withEdgeCache } from '@/lib/og-edge-cache'
 
 // 1080×1350 (4:5) Instagram shame-corner card — top absentees.
 //   /api/og/shamecard                          → all-time (cumulative) ranking, from the stats views
-//   /api/og/shamecard?d=<b64url>&label=…&sig=…  → interval ranking, precomputed by the poster
+//   /api/og/shamecard?d=<b64url>&label=…&exp=…&sig=…  → interval ranking, precomputed by the poster
 //
 // Interval mode renders ONLY passed data (no DB work → stays under the CPU cap),
 // but the payload is HMAC-signed with CARD_SIGN_SECRET so this public route can't
@@ -17,6 +17,10 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 const SB = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
 
 
+// The MAC covers everything the card prints from the URL: the payload, the
+// label (drawn twice on the card) and the expiry. v2 = "v2|d|label|exp"; the
+// old d-only signature let anyone holding one real URL append any &label=.
+// Must match instagram_poster._sign_card.
 async function verifySig(d: string, sig: string | null, secret: string | undefined): Promise<boolean> {
   if (!secret || !sig) return false
   const key = await crypto.subtle.importKey(
@@ -33,7 +37,7 @@ async function verifySig(d: string, sig: string | null, secret: string | undefin
 async function fetchWorst(view: string, chamber: ShameEntry['chamber']): Promise<ShameEntry[]> {
   const r = await fetch(
     `${SUPABASE_URL}/rest/v1/${view}?select=name,first_name,party_abbr,party_color,presence_pct` +
-      `&active=eq.true&gov_role=is.null&order=presence_pct.asc&limit=5`,
+      `&active=eq.true&gov_role=is.null&context_note=is.null&order=presence_pct.asc&limit=5`,
     { headers: SB, cache: 'no-store' },
   )
   const rows: any[] = (await r.json()) ?? []
@@ -87,7 +91,11 @@ async function renderCard(req: Request): Promise<Response> {
   const month = sp.get('month')
   let data: ShameCardData
 
-  if (month && /^\d{4}-\d{2}$/.test(month)) {
+  const thisMonth = new Date().toISOString().slice(0, 7)
+  if (month && !(/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= '2024-12' && month <= thisMonth)) {
+    return new Response('bad month', { status: 400 })
+  }
+  if (month &&/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= '2024-12' && month <= thisMonth) {
     const [y, m] = month.split('-').map(Number)
     const label = `${RO_MONTHS[m - 1]} ${y}`
     data = {
@@ -95,11 +103,15 @@ async function renderCard(req: Request): Promise<Response> {
       subtitle: `absențe la voturile din plen · ${label} · Senat + Cameră`,
       entries: await monthEntries(month),
     }
-  } else if (d && !(await verifySig(d, sp.get('sig'), process.env.CARD_SIGN_SECRET))) {
+  } else if (d && !(await verifySig(`v2|${d}|${sp.get('label') ?? ''}|${sp.get('exp') ?? ''}`, sp.get('sig'), process.env.CARD_SIGN_SECRET))) {
     // A payload with a bad/missing signature must FAIL, never fall back to the
     // all-time card: the story frame once mangled a signed URL and the fallback
     // (a brand-new deputy at 100% of 14 votes) went out as a story (2026-10-07).
     return new Response('bad signature', { status: 403 })
+  } else if (d && !(Number(sp.get('exp')) > Date.now() / 1000)) {
+    // signed URLs live 30 days (approval email → publish); after that a leaked
+    // URL can't keep re-rendering an old ranking
+    return new Response('expired', { status: 410 })
   } else if (d) {
     // interval mode: render the poster's precomputed, signed ranking. `d` is
     // base64url (NOT percent-encoded JSON): URL normalization decodes %23 → '#'

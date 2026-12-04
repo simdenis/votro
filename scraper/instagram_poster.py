@@ -651,37 +651,35 @@ def _interval_absences(cfg: Config, dfrom: str, dto: str, top: int = 5) -> tuple
     ranked: list[dict] = []
     warnings: list[str] = []
     for view, chamber_key, label in (("senator_stats", "senate", "SENAT"), ("deputy_stats", "deputies", "CAMERĂ")):
-        # Paged, not limit=5000: Supabase clamps any limit to 1000, so a wide
-        # --from/--to would undercount the denominator every ranking divides by.
-        held = 0
-        for off in range(0, 200000, 1000):
-            page = _sb_rows(cfg, "votes", [
-                ("select", "id"), ("vote_date", f"gte.{dfrom}"), ("vote_date", f"lte.{dto}"),
-                ("chamber", f"eq.{chamber_key}"), ("order", "id"),
-                ("limit", "1000"), ("offset", str(off))])
-            held += len(page)
-            if len(page) < 1000:
+        # One paged read of the window's roll-call rows gives both numbers:
+        # participations per member, and "held" = the votes that HAVE a roll
+        # call. Counting every votes row instead charged members for cdep
+        # attendance tests, Senate secret ballots and roll calls that failed to
+        # store (same rule as migration 061 for the site's stats views). Senate
+        # rows marked 'absent' are not participations. order=id: offset paging
+        # over an unordered result can hand back the same row twice and never
+        # show another.
+        present: dict[str, int] = {}
+        vote_ids: set[str] = set()
+        PAGE = 1000
+        for off in range(0, 400000, PAGE):
+            batch = _sb_rows(cfg, "politician_votes", [
+                ("select", "politician_id,vote_id,vote_choice,votes!inner(vote_date,chamber)"),
+                ("votes.vote_date", f"gte.{dfrom}"), ("votes.vote_date", f"lte.{dto}"),
+                ("votes.chamber", f"eq.{chamber_key}"),
+                ("order", "id"), ("limit", str(PAGE)), ("offset", str(off))])
+            for row in batch:
+                vote_ids.add(row["vote_id"])
+                if row["vote_choice"] != "absent":
+                    present[row["politician_id"]] = present.get(row["politician_id"], 0) + 1
+            if len(batch) < PAGE:
                 break
+        held = len(vote_ids)
         if held == 0:
             continue
         if held < _MIN_HELD:
             warnings.append(f"{label}: doar {held} voturi în plen în perioadă — camera exclusă (prea puține pentru un clasament)")
             continue
-        present: dict[str, int] = {}
-        PAGE = 1000
-        for off in range(0, 200000, PAGE):
-            # order=id: offset paging over an unordered result can hand back the
-            # same row twice and never show another, which here would silently
-            # credit one member's participations to nobody.
-            batch = _sb_rows(cfg, "politician_votes", [
-                ("select", "politician_id,votes!inner(vote_date,chamber)"),
-                ("votes.vote_date", f"gte.{dfrom}"), ("votes.vote_date", f"lte.{dto}"),
-                ("votes.chamber", f"eq.{chamber_key}"), ("order", "id"),
-                ("limit", str(PAGE)), ("offset", str(off))])
-            for row in batch:
-                present[row["politician_id"]] = present.get(row["politician_id"], 0) + 1
-            if len(batch) < PAGE:
-                break
         excluded = 0
         for m in _sb_get(cfg, view, {
             "select": "politician_id,name,first_name,party_abbr,party_color,presence_pct,context_note",
@@ -719,14 +717,20 @@ def _interval_absences(cfg: Config, dfrom: str, dto: str, top: int = 5) -> tuple
     return ranked, warnings
 
 
-def _sign_card(d: str) -> str:
+_CARD_TTL = 30 * 86400  # approval email → publish window; the route 410s after
+
+
+def _sign_card(d: str, label: str, exp: int) -> str:
     """HMAC signature the shamecard route verifies before rendering passed data —
-    keeps the public route from minting arbitrary branded absence cards."""
+    keeps the public route from minting arbitrary branded absence cards. Covers
+    the payload, the label (printed on the card) and the expiry: "v2|d|label|exp",
+    same string as verifySig in frontend/app/api/og/shamecard/route.tsx."""
     secret = os.environ.get("CARD_SIGN_SECRET", "")
     if not secret:
         sys.exit("ERROR: CARD_SIGN_SECRET must be set (same value in the frontend env) "
                  "to post interval absence cards.")
-    return _hmac.new(secret.encode(), d.encode(), hashlib.sha256).hexdigest()[:32]
+    msg = f"v2|{d}|{label}|{exp}"
+    return _hmac.new(secret.encode(), msg.encode(), hashlib.sha256).hexdigest()[:32]
 
 
 def _shame_interval(cfg: Config, dfrom: str, dto: str) -> tuple[str, str, list[str]]:
@@ -745,7 +749,9 @@ def _shame_interval(cfg: Config, dfrom: str, dto: str) -> tuple[str, str, list[s
     # and the route decodes %23 → '#', turning the tail of the query into a
     # fragment and silently dropping &sig. b64url survives every decode layer.
     payload = _b64.urlsafe_b64encode(d.encode()).decode().rstrip("=")
-    image_url = f"{cfg.site_url}/api/og/shamecard?d={payload}&label={_quote(label)}&sig={_sign_card(payload)}"
+    exp = int(time.time()) + _CARD_TTL
+    image_url = (f"{cfg.site_url}/api/og/shamecard?d={payload}&label={_quote(label)}"
+                 f"&exp={exp}&sig={_sign_card(payload, label, exp)}")
     lines = [f"Cei mai absenți parlamentari în {label}", "",
              f"Absențe la voturile din plen în {label}:", ""]
     lines += [f"{i+1}. {e['name']} ({e['party']}, {e['chamber']}), {e['pct']}% absențe ({e['absent']}/{e['held']} voturi)"
