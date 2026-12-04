@@ -1,3 +1,4 @@
+import { inkOnWhite } from '@/lib/utils'
 import { CardHeader, CardFooter, clip } from './kit'
 // 1080×1350 (4:5) deviation card — who broke party line on a vote, by name.
 // Same brand language as VoteCard.
@@ -89,7 +90,7 @@ export function DeviationCard({ data }: { data: DeviationCardData }) {
             <div key={i} style={{ display: 'flex', alignItems: 'center', height: rowH, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: C.hair }}>
               <div style={{ display: 'flex', width: 8, height: 8, borderRadius: 4, background: C.deviation, marginRight: 16 }} />
               <div style={{ display: 'flex', fontSize: nameSize, fontWeight: 500, flexGrow: 1, flexShrink: 1 }}>{d.name}</div>
-              <div style={{ display: 'flex', background: d.partyColor, color: textOn(d.partyColor), fontSize: 22, fontWeight: 600, padding: '4px 12px', borderRadius: 4, marginRight: 18 }}>{d.partyAbbr}</div>
+              <div style={{ display: 'flex', color: inkOnWhite(d.partyColor), fontSize: 24, fontWeight: 700, marginRight: 22 }}>{d.partyAbbr}</div>
               <div style={{ display: 'flex', width: 150, justifyContent: 'flex-end', fontSize: 24, fontWeight: 700, letterSpacing: 1.5, color: CHOICE_COLOR[d.choice] ?? C.text }}>
                 {CHOICE_LABEL[d.choice] ?? d.choice}
               </div>

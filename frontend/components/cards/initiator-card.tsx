@@ -23,33 +23,35 @@ export function InitiatorCard({ data }: { data: InitiatorCardData }) {
   const top = Math.max(1, ...data.parties.map(p => p.count))
   const shown = data.names.slice(0, MAX_NAMES)
   const more = data.names.length - shown.length
-  const leadSize = data.lead.length <= 22 ? 76 : data.lead.length <= 36 ? 64 : 54
+  const leadSize = data.lead.length <= 22 ? 84 : data.lead.length <= 36 ? 68 : 56
+  // bars only compare parties; a single party gets its name in colour, no bar
+  const bars = data.parties.length >= 2
+  const nameSize = shown.length > 30 ? 22 : shown.length > 12 ? 26 : 32
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: 1080, height: 1350, background: C.bg, fontFamily: F.sans }}>
       <CardHeader kicker={`${data.lawCode}${data.category ? ` · ${data.category}` : ''}`} right="inițiată de" />
-      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, padding: `48px ${GUTTER}px 0` }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', padding: `0 ${GUTTER}px` }}>
         <div style={{ display: 'flex', fontFamily: F.display, fontSize: leadSize, lineHeight: 1.05, letterSpacing: '-0.01em', color: C.ink }}>{data.lead}</div>
-        {data.sub ? <div style={{ display: 'flex', fontSize: T.body, lineHeight: 1.3, color: C.muted, marginTop: 18 }}>{data.sub}</div> : null}
+        {data.sub ? <div style={{ display: 'flex', fontSize: T.body, lineHeight: 1.3, color: C.muted, marginTop: 20 }}>{data.sub}</div> : null}
 
-        {data.parties.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 44 }}>
+        {bars && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 56 }}>
             {data.parties.slice(0, 8).map(p => (
-              <div key={p.name} style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                <div style={{ display: 'flex', width: 150, justifyContent: 'flex-end', fontSize: 30, fontWeight: 700, color: inkOnWhite(p.color) }}>{p.name}</div>
-                <div style={{ display: 'flex', flexGrow: 1, height: 14 }}>
-                  <div style={{ display: 'flex', width: `${Math.max(2, (p.count / top) * 100)}%`, height: 14, borderRadius: 2, background: p.color }} />
+              <div key={p.name} style={{ display: 'flex', alignItems: 'center' }}>
+                <div style={{ display: 'flex', width: 130, flexShrink: 0, fontSize: 30, fontWeight: 700, color: inkOnWhite(p.color) }}>{p.name}</div>
+                <div style={{ display: 'flex', width: 760, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', width: Math.max(12, Math.round((p.count / top) * 740)), height: 16, borderRadius: 2, background: p.color }} />
                 </div>
-                <div style={{ display: 'flex', width: 70, fontSize: 30, fontWeight: 700, color: C.ink }}>{p.count}</div>
+                <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: C.ink, marginLeft: 16 }}>{p.count}</div>
               </div>
             ))}
           </div>
         )}
 
-        <div style={{ display: 'flex', flexGrow: 1, minHeight: 30 }} />
         {shown.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 22, paddingBottom: 26, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 64, paddingTop: 26, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair }}>
             <div style={{ display: 'flex', fontFamily: F.mono, fontSize: T.kicker, letterSpacing: 2, textTransform: 'uppercase', color: C.muted }}>Au semnat</div>
-            <div style={{ display: 'flex', fontSize: shown.length > 30 ? 21 : 24, lineHeight: 1.4, color: C.ink }}>
+            <div style={{ display: 'flex', fontSize: nameSize, lineHeight: 1.4, color: C.ink }}>
               {shown.join(' · ') + (more > 0 ? ` · și încă ${more}` : '')}
             </div>
           </div>
