@@ -202,6 +202,13 @@ log "=== Interest scores (Gemini) ==="
 log "=== Law explainers (new promulgations) ==="
 "$PY" scraper/law_explainer.py --limit 15 >>"$LOG" 2>&1 || log "WARN: law explainer failed"
 
+# Pro/contra (slide 2 of every law carousel, laws.pro_contra, migration 062) for
+# laws both chambers decided in the last 30 days: text + expunere de motive +
+# negative opinions from the senat.ro fișă (Sonnet, ~0.1 $/law). Needs cdep for
+# opinions hosted there, so it runs here on the VPS.
+log "=== Pro/contra (laws decided in the last 30 days) ==="
+"$PY" scraper/law_procon.py --days 30 --limit 15 >>"$LOG" 2>&1 || log "WARN: law pro/contra failed"
+
 # Active mandates + electoral county from the official member lists. Never
 # mass-deactivates on a broken parse (sanity floors inside).
 log "=== Roster (active mandates + county) ==="

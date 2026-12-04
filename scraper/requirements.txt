@@ -9,3 +9,4 @@ python-dotenv==1.0.1
 supabase==2.5.0
 postgrest==0.16.11
 anthropic==0.116.0
+pypdf>=5.1

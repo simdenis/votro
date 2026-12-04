@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { SummaryCard, type SummaryCardData } from '@/components/cards/summary-card'
+import { ArgsCard, type ProContra } from '@/components/cards/args-card'
 import { mapLawToCard } from '@/lib/votecard'
 import { fetchLawStage } from '@/lib/law-stage'
 import { getCardFonts } from '@/lib/og-fonts'
@@ -52,6 +53,26 @@ async function renderCard(request: Request): Promise<Response> {
   // such card got published to Instagram). Unknown id → loud 404; SAMPLE is
   // only the no-id design preview.
   if (id && !law) return new Response('Not found', { status: 404 })
+
+  // Slide 2 is the pro/contra card whenever scraper/law_procon.py has written
+  // one (laws.pro_contra); the summary below stays the fallback. Same slide
+  // address, so the Python and TS carousel manifests need no change.
+  if (law) {
+    const pcRow = await fetch(`${U}/rest/v1/laws?id=eq.${law.law_id}&select=pro_contra`, { headers: SB })
+      .then(r => r.ok ? r.json() : null).then(rows => rows?.[0]?.pro_contra as ProContra | null | undefined).catch(() => null)
+    if (pcRow?.titlu && pcRow.ce_face && pcRow.pentru && pcRow.pe_cine) {
+      const fonts = await getCardFonts()
+      const code = mapLawToCard(law, [], null, null, null).lawCode
+      return new ImageResponse(
+        (
+          <div style={{ display: 'flex', width: 1080, height: 1350 }}>
+            <ArgsCard data={{ lawCode: code, category: law.law_category, pc: pcRow }} />
+          </div>
+        ),
+        { width: 1080, height: 1350, fonts },
+      )
+    }
+  }
 
   let data = SAMPLE
   if (law) {
