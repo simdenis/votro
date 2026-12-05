@@ -51,8 +51,9 @@ export function ShareButtons({ url, tweet, title, card }: ShareButtonsProps) {
       const blob = await fetch(card.src).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.blob() })
       const file = new File([blob], card.filename, { type: blob.type || 'image/png' })
       if (native && navigator.canShare?.({ files: [file] })) {
-        // the link rides in the text: some apps drop files when `url` is set
-        await navigator.share({ files: [file], title, text: `${text} ${url}` }).catch(() => {})
+        // the link rides in the text: some apps drop files when `url` is set.
+        // No `title`: many apps paste title and text one after the other (double text)
+        await navigator.share({ files: [file], text: `${text} ${url}` }).catch(() => {})
       } else {
         download(blob)
       }
@@ -79,7 +80,7 @@ export function ShareButtons({ url, tweet, title, card }: ShareButtonsProps) {
         </button>
       )}
       {native && (
-        <button onClick={() => navigator.share({ title, text, url }).catch(() => {})} className={card ? BTN : MAIN}>
+        <button onClick={() => navigator.share({ text, url }).catch(() => {})} className={card ? BTN : MAIN}>
           Distribuie link
         </button>
       )}
