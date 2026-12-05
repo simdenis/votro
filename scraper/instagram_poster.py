@@ -456,7 +456,7 @@ def hashtags(category: str | None = None) -> str:
     return " ".join(POPULAR_TAGS + (TOPIC_TAGS.get(category or "") or GENERAL_TAGS)[:2])
 
 
-CARD_V = "32"
+CARD_V = "33"
 
 
 def _initiator_line(cfg: Config, law_id: str) -> str | None:

@@ -6,10 +6,11 @@ import { countNoun, isUuid, plainSummary } from '@/lib/utils'
 import { activeSeats, activeSeatsByParty } from '@/lib/seats'
 import { withEdgeCache } from '@/lib/og-edge-cache'
 import { nextAfterVote } from '@/lib/next-step'
+import { voteThreshold } from '@/lib/threshold'
 
 // 1080×1920 native story for one final vote: /api/og/votestory?vote=<vote_id>.
 // Designed for 9:16 (not a 4:5 card in the story frame), so auto_post posts it
-// as-is. Headline = the final-text explainer's title, else the AI headline.
+// as-is. Headline = the short AI headline, else the final-text explainer's title.
 
 const U = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const K = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -43,11 +44,12 @@ async function render(request: Request): Promise<Response> {
   if (!vote?.laws) return new Response('Not found', { status: 404 })
 
   const chamber = vote.chamber as 'senate' | 'deputies'
-  const [breakdown, seats, seatsByParty, lawStatus] = await Promise.all([
+  const [breakdown, seats, seatsByParty, lawStatus, threshold] = await Promise.all([
     get(`party_vote_breakdown?vote_id=eq.${id}&select=party_abbr,vote_choice,count`),
     activeSeats(chamber),
     activeSeatsByParty(chamber),
     get(`law_status?law_id=eq.${vote.law_id}&select=presidential_status,senate_outcome,camera_outcome&limit=1`),
+    activeSeatsByParty(chamber).then(sp => voteThreshold(vote.law_id, id, chamber === 'senate' ? 'senate' : 'camera', sp)),
   ])
   const card = mapVoteToCard(vote, breakdown ?? [], seats, seatsByParty)
   const law = vote.laws as { headline: string | null; summary: string | null; explainer: { titlu?: string; rezumat?: string } | null }
@@ -55,7 +57,7 @@ async function render(request: Request): Promise<Response> {
     chamberName: chamber === 'senate' ? 'Senat' : 'Camera Deputaților',
     dateLabel: card.dateLabel ?? '',
     lawCode: card.lawCode,
-    headline: law.explainer?.titlu ?? law.headline ?? null,
+    headline: law.headline ?? law.explainer?.titlu ?? null,
     lawTitle: card.lawTitle,
     summary: law.explainer?.rezumat ?? (law.summary ? plainSummary(law.summary) : null),
     result: card.result,
@@ -68,6 +70,7 @@ async function render(request: Request): Promise<Response> {
     rejection: card.rejection,
     thresholdLine: thresholdLine(vote, card.rejection, seats),
     nextLine: nextAfterVote(vote, lawStatus?.[0] ?? null, card.lawCode),
+    threshold,
   }
 
   const fonts = await getCardFonts()

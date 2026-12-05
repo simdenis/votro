@@ -1,10 +1,10 @@
 import { computeArcDots, type PartyVote } from './vote-card'
-import { C, F, T, Lockup, clip, partyLines, seat, voteLabel } from './kit'
+import { C, F, Lockup, clip, seat, voteLabel } from './kit'
 
-// 1080×1920 story for one final vote — designed for 9:16 instead of a 4:5 card
-// shrunk into a frame. Read top to bottom in three seconds: what the law does
-// (the AI headline, not the official title), what happened (big outcome +
-// tally), who voted how (parties by majority), what comes next.
+// 1080×1920 story for one final vote, design 08-A (owner pick 2026-12-04):
+// the feed vote slide's language on a white story. Short title, a large
+// hemicycle, the outcome with all three counts, then the adoption threshold
+// as a bar (votes for vs the base, black mark at the threshold).
 
 export interface VoteStoryData {
   /** «Senat» / «Camera Deputaților» */
@@ -29,6 +29,8 @@ export interface VoteStoryData {
   thresholdLine?: string | null
   /** one plain sentence: «Urmează Camera Deputaților.» / «Merge la Președinte pentru promulgare.» */
   nextLine?: string | null
+  /** «Prag: 68 de voturi din 134 de senatori · lege organică» + its bar; null when law_kind is unknown */
+  threshold?: { text: string; bar: { need: number; base: number; votesFor: number } } | null
 }
 
 function headlineSize(len: number): number {
@@ -38,92 +40,81 @@ function headlineSize(len: number): number {
   return 58
 }
 
-const ROWS = [
-  { key: 'for', label: 'Pentru', color: C.for },
-  { key: 'against', label: 'Împotrivă', color: C.against },
-  { key: 'abstain', label: 'Abținere', color: C.abstain },
-] as const
-
 export function VoteStory({ data }: { data: VoteStoryData }) {
   const adopted = data.result === 'ADOPTAT'
   const headline = data.headline?.trim() || clip(data.lawTitle, 90)
   const dots = computeArcDots(data.votesFor, data.votesAgainst, data.votesAbstain, data.votesNotVoted, data.votesAbsent)
-  const lines = partyLines(data.parties)
   const tally = [
     { n: data.votesFor, label: data.rejection ? 'pentru respingere' : 'pentru', color: C.forDark },
     { n: data.votesAgainst, label: data.rejection ? 'împotriva respingerii' : 'împotrivă', color: C.againstDark },
     { n: data.votesAbstain, label: voteLabel('abstain', data.votesAbstain), color: C.abstainDark },
+    // the rest of the chamber too (owner, 2026-12-05): who didn't vote and who wasn't there
+    ...(data.votesNotVoted > 0 ? [{ n: data.votesNotVoted, label: voteLabel('notVoted', data.votesNotVoted), color: C.ink }] : []),
+    { n: data.votesAbsent, label: voteLabel('absent', data.votesAbsent), color: C.ink },
   ]
+  const big = tally.length <= 4 ? 76 : 64
+  // a vote on a rejection report inverts «pentru»: no adoption bar there
+  const th = data.rejection ? null : data.threshold ?? null
+  const W = 936
 
   return (
     <div style={{ width: 1080, height: 1920, display: 'flex', flexDirection: 'column', background: C.bg, color: C.ink, fontFamily: F.sans, padding: '96px 72px 90px' }}>
       <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}><Lockup size={44} /></div>
 
-      <div style={{ display: 'flex', fontFamily: F.mono, fontSize: 28, letterSpacing: 3, textTransform: 'uppercase', color: C.muted, marginTop: 84 }}>
-        {`Vot final · ${data.chamberName} · ${data.dateLabel}`}
+      <div style={{ display: 'flex', fontFamily: F.mono, fontSize: 30, color: C.ink, marginTop: 110 }}>
+        {`${data.lawCode} · ${data.chamberName} · ${data.dateLabel}`}
       </div>
-      <div style={{ fontFamily: F.display, fontSize: headlineSize(headline.length), lineHeight: 1.06, color: C.ink, marginTop: 26, flexShrink: 0 }}>{headline}</div>
-      {data.summary ? (
-        // never clipped (3 in 4 explainer summaries ran past the old 260-char
-        // cut); long ones step the font down instead
-        <div style={{ fontSize: data.summary.length > 340 ? 29 : data.summary.length > 260 ? 31 : 34, lineHeight: 1.36, color: C.slate, marginTop: 26, flexShrink: 0 }}>{data.summary}</div>
-      ) : null}
-      <div style={{ display: 'flex', fontSize: T.small, lineHeight: 1.35, color: C.muted, marginTop: 22 }}>
-        {data.summary ? data.lawCode : `${data.lawCode} · ${clip(data.lawTitle, 110)}`}
-      </div>
+      <div style={{ fontFamily: F.display, fontSize: headlineSize(headline.length), lineHeight: 1.06, color: C.ink, marginTop: 24, flexShrink: 0 }}>{headline}</div>
 
       <div style={{ display: 'flex', flexGrow: 1, minHeight: 40 }} />
 
-      {/* outcome */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexShrink: 0 }}>
-        <div style={{ display: 'flex', fontFamily: F.display, fontSize: 132, lineHeight: 0.9, color: adopted ? C.forDark : C.againstDark }}>
-          {adopted ? 'Adoptată' : 'Respinsă'}
-        </div>
-        <div style={{ display: 'flex', gap: 34, paddingBottom: 6 }}>
-          {tally.map(t => (
-            <div key={t.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-              <div style={{ display: 'flex', fontFamily: F.display, fontSize: 64, lineHeight: 1, color: t.color }}>{`${t.n}`}</div>
-              <div style={{ display: 'flex', fontSize: 24, color: C.slate, marginTop: 6 }}>{t.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {data.thresholdLine ? (
-        <div style={{ display: 'flex', fontSize: 28, lineHeight: 1.35, color: C.slate, marginTop: 20, flexShrink: 0 }}>{data.thresholdLine}</div>
-      ) : null}
-
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: data.thresholdLine ? 28 : 44, flexShrink: 0 }}>
-        {/* the threshold line costs ~120px; the arc gives it back */}
-        <svg width={data.thresholdLine ? 580 : data.summary ? 760 : 936} height={data.thresholdLine ? 188 : data.summary ? 246 : 303} viewBox="0 0 952 308">
+      <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+        <svg width={W} height={Math.round(W * 308 / 952)} viewBox="0 0 952 308">
           {dots.map((d, i) => seat(d, 6.5, i))}
         </svg>
       </div>
 
-      {/* parties, by how most of their present members voted */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 44, flexShrink: 0 }}>
-        {ROWS.filter(r => lines[r.key].length > 0).map(r => (
-          <div key={r.key} style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <div style={{ display: 'flex', width: 22, height: 22, borderRadius: 11, background: r.color, flexShrink: 0 }} />
-            <div style={{ display: 'flex', width: data.rejection ? 340 : 200, fontSize: 32, fontWeight: 600, flexShrink: 0 }}>
-              {data.rejection && r.key === 'for' ? 'Pentru respingere' : data.rejection && r.key === 'against' ? 'Contra respingerii' : r.label}
-            </div>
-            <div style={{ display: 'flex', fontSize: 32, color: C.slate }}>{lines[r.key].join(', ')}</div>
+      <div style={{ display: 'flex', fontFamily: F.display, fontSize: 120, lineHeight: 0.95, color: adopted ? C.forDark : C.againstDark, marginTop: 56, flexShrink: 0 }}>
+        {adopted ? 'Adoptată' : 'Respinsă'}
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 34, flexShrink: 0 }}>
+        {tally.map(t => (
+          <div key={t.label} style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', fontFamily: F.display, fontSize: big, lineHeight: 1, color: t.color }}>{`${t.n}`}</div>
+            <div style={{ display: 'flex', fontSize: 28, color: C.ink, marginTop: 8, maxWidth: 220 }}>{t.label}</div>
           </div>
         ))}
       </div>
 
+      {th ? (() => {
+        const { need, base, votesFor } = th.bar
+        const IN = W - 6 // inside the 3px border
+        const fx = Math.min(IN, Math.round((votesFor / base) * IN))
+        const nx = Math.min(W - 4, Math.round((need / base) * W))
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 56, flexShrink: 0 }}>
+            <div style={{ display: 'flex', position: 'relative', width: W, height: 34, borderWidth: 3, borderStyle: 'solid', borderColor: C.ink }}>
+              <div style={{ display: 'flex', width: fx, height: 28, background: votesFor >= need ? C.for : C.against }} />
+              <div style={{ display: 'flex', position: 'absolute', left: nx, top: -18, width: 6, height: 64, background: C.ink }} />
+            </div>
+            <div style={{ display: 'flex', fontSize: 32, color: C.ink, marginTop: 26 }}>{th.text}</div>
+          </div>
+        )
+      })() : null}
+
+      {data.thresholdLine ? (
+        <div style={{ display: 'flex', fontSize: 30, lineHeight: 1.35, color: C.ink, marginTop: 18, flexShrink: 0 }}>{data.thresholdLine}</div>
+      ) : null}
+
       <div style={{ display: 'flex', flexGrow: 1, minHeight: 40 }} />
 
       {data.nextLine ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 22, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair, padding: '30px 0 0', flexShrink: 0 }}>
-          <svg width="34" height="22" viewBox="0 0 26 16" style={{ flexShrink: 0 }}><path d="M0 8h22M16 2l7 6-7 6" stroke={C.ink} strokeWidth="2.4" fill="none" /></svg>
-          <div style={{ display: 'flex', fontSize: T.lead, lineHeight: 1.3, color: C.ink }}>{data.nextLine}</div>
-        </div>
+        <div style={{ display: 'flex', fontSize: 34, lineHeight: 1.3, color: C.ink, flexShrink: 0 }}>{data.nextLine}</div>
       ) : null}
 
-      <div style={{ display: 'flex', justifyContent: 'center', fontFamily: F.mono, fontSize: 26, color: C.muted, letterSpacing: 1, marginTop: 44, flexShrink: 0 }}>
-        detalii pe la-butoane.ro
+      <div style={{ display: 'flex', justifyContent: 'center', fontFamily: F.mono, fontSize: 28, color: C.ink, marginTop: 44, flexShrink: 0 }}>
+        la-butoane.ro
       </div>
     </div>
   )
