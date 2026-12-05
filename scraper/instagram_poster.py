@@ -427,7 +427,7 @@ def post_carousel(cfg: Config, image_urls: list[str], caption: str) -> str:
 # Bump after card design changes — og images are CDN-cached immutable per URL.
 # KEEP IN SYNC with frontend/lib/ig-carousel.ts (admin page derives the same
 # slide manifest + static hashes from it).
-# Instagram allows 5 hashtags a post (Dec 2025). Two fixed + three on the law's
+# Instagram allows 5 hashtags a post (Dec 2025). Three popular + two on the law's
 # topic: specific tags reach people who follow the topic, generic ones drown
 # (owner OK'd 5 tags, 2026-12-04).
 TOPIC_TAGS = {
@@ -446,11 +446,14 @@ TOPIC_TAGS = {
     "Apărare": ["#aparare", "#armata", "#securitate"],
     "Electoral": ["#alegeri", "#vot", "#democratie"],
 }
-GENERAL_TAGS = ["#romania", "#politica", "#legi"]
+# Every post carries the three broad Romanian tags (owner 2026-12-04: «all of
+# them should have the popular ones»), then two on the law's topic.
+POPULAR_TAGS = ["#romania", "#politica", "#stiri"]
+GENERAL_TAGS = ["#parlament", "#legi"]
 
 
 def hashtags(category: str | None = None) -> str:
-    return " ".join(["#laButoane", "#parlament"] + TOPIC_TAGS.get(category or "", GENERAL_TAGS))
+    return " ".join(POPULAR_TAGS + (TOPIC_TAGS.get(category or "") or GENERAL_TAGS)[:2])
 
 
 CARD_V = "32"

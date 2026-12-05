@@ -1,5 +1,5 @@
 // KEEP IN SYNC with scraper/instagram_poster.py hashtags(). Instagram allows 5
-// hashtags a post: two fixed plus three on the law's topic (owner OK'd 5 tags,
+// hashtags a post: three popular plus two on the law's topic (owner OK'd 5 tags,
 // 2026-12-04).
 const TOPIC_TAGS: Record<string, string[]> = {
   'Sănătate': ['#sanatate', '#pacienti', '#medici'],
@@ -17,8 +17,10 @@ const TOPIC_TAGS: Record<string, string[]> = {
   'Apărare': ['#aparare', '#armata', '#securitate'],
   'Electoral': ['#alegeri', '#vot', '#democratie'],
 }
-const GENERAL_TAGS = ['#romania', '#politica', '#legi']
+// Every post carries the three broad Romanian tags, then two on the topic.
+const POPULAR_TAGS = ['#romania', '#politica', '#stiri']
+const GENERAL_TAGS = ['#parlament', '#legi']
 
 export function hashtags(category?: string | null): string {
-  return ['#laButoane', '#parlament', ...(TOPIC_TAGS[category ?? ''] ?? GENERAL_TAGS)].join(' ')
+  return [...POPULAR_TAGS, ...(TOPIC_TAGS[category ?? ''] ?? GENERAL_TAGS).slice(0, 2)].join(' ')
 }
