@@ -18,6 +18,14 @@ export interface InitiatorCardData {
   /** one sentence under the lead (Government, citizens) */
   sub: string | null
   parties: { name: string; color: string; count: number }[]
+  /** short law title on top, so the card stands alone when shared from the site */
+  title?: string | null
+  /** the law's road so far, one line per step, at the bottom (fills the card) */
+  journey?: { label: string; text: string; right?: string; color: string }[]
+  /** the signatories by name (site share version) */
+  people?: string[]
+  /** what the law does, one or two sentences (site share, Government/citizens) */
+  about?: string | null
 }
 
 const LINE = 40
@@ -39,29 +47,62 @@ function parlamentari(n: number): string {
 
 export function InitiatorCard({ data }: { data: InitiatorCardData }) {
   const total = data.parties.reduce((a, p) => a + p.count, 0)
-  const { font, pad } = sizes(data.parties.length)
+  const journey = data.journey ?? []
+  const extra = (data.title ? 1 : 0) + (journey.length ? 1 : 0)
+  const base = sizes(data.parties.length)
+  // title + road take ~400px: the party rows shrink to keep everything on the card
+  const k = extra === 2 ? 0.7 : extra === 1 ? 0.85 : 1
+  const font = Math.round(base.font * k), pad = Math.round(base.pad * k)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: 1080, height: 1350, background: C.bg, fontFamily: F.sans }}>
       <CardHeader kicker={`${data.lawCode}${data.category ? ` · ${data.category}` : ''}`} right="inițiată de" />
-      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', margin: `44px ${GUTTER}px`, paddingLeft: 34, borderLeftWidth: 8, borderLeftStyle: 'solid', borderLeftColor: coverColor(data.category) }}>
+      {data.title ? (
+        <div style={{ display: 'flex', fontFamily: F.display, fontSize: data.title.length > 80 ? 44 : 52, lineHeight: 1.1, color: C.ink, margin: `36px ${GUTTER}px 0` }}>{data.title}</div>
+      ) : null}
+      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', margin: `${data.title ? 32 : 44}px ${GUTTER}px`, paddingLeft: 34, borderLeftWidth: 8, borderLeftStyle: 'solid', borderLeftColor: coverColor(data.category) }}>
         {data.parties.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', fontSize: LINE, color: C.ink }}>Propusă de</div>
             <div style={{ display: 'flex', fontFamily: F.display, fontSize: 96, lineHeight: 1.02, color: C.ink, marginTop: 10 }}>{data.lead}</div>
             {data.sub ? <div style={{ display: 'flex', fontSize: LINE, lineHeight: 1.3, color: C.ink, marginTop: 24 }}>{data.sub}</div> : null}
+            {data.about ? (
+              <div style={{ display: 'flex', flexDirection: 'column', marginTop: 40, paddingTop: 26, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair }}>
+                <div style={{ display: 'flex', fontSize: 28, fontWeight: 700, color: C.ink }}>Ce face legea</div>
+                <div style={{ display: 'flex', fontSize: 32, lineHeight: 1.35, color: C.ink, marginTop: 10 }}>{data.about}</div>
+              </div>
+            ) : null}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', fontSize: LINE, color: C.ink, marginBottom: 30 }}>{`Propusă de ${parlamentari(total)}`}</div>
-            {data.parties.map(p => (
+            {(data.people?.length ? data.parties.slice(0, 6) : data.parties).map(p => (
               <div key={p.name} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', paddingTop: pad, paddingBottom: pad, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair }}>
                 <div style={{ display: 'flex', fontFamily: F.display, fontSize: font, lineHeight: 1, color: inkOnWhite(p.color) }}>{p.name}</div>
                 <div style={{ display: 'flex', fontFamily: F.display, fontSize: font, lineHeight: 1, color: inkOnWhite(p.color) }}>{p.count}</div>
               </div>
             ))}
+            {data.people?.length ? (() => {
+              const shown = data.people.slice(0, 36), rest = data.people.length - shown.length
+              return (
+                <div style={{ display: 'flex', flexWrap: 'wrap', fontSize: data.people.length > 20 ? 24 : 28, lineHeight: 1.4, color: C.ink, marginTop: 18 }}>
+                  {`${shown.join(', ')}${rest > 0 ? ` și încă ${rest}` : ''}`}
+                </div>
+              )
+            })() : null}
           </div>
         )}
       </div>
+      {journey.length ? (
+        <div style={{ display: 'flex', flexDirection: 'column', margin: `0 ${GUTTER}px 28px` }}>
+          {journey.map(j => (
+            <div key={j.label} style={{ display: 'flex', alignItems: 'baseline', paddingTop: 10, paddingBottom: 10, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: C.hair, fontSize: 28 }}>
+              <div style={{ display: 'flex', width: 210, flexShrink: 0, fontWeight: 700, color: C.ink }}>{j.label}</div>
+              <div style={{ display: 'flex', flexGrow: 1, fontWeight: 600, color: j.color }}>{j.text}</div>
+              {j.right ? <div style={{ display: 'flex', flexShrink: 0, color: C.ink }}>{j.right}</div> : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
       <CardFooter />
     </div>
   )

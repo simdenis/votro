@@ -136,7 +136,11 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
             // next to «Urmărește» (owner, 2026-12-05)
             const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://la-butoane.ro'}/legi/${lawSlug(law.code).toLowerCase()}`
             const short = capFirst(shortLawTitle({ title: law.title, ...lawRow }))
-            return <ShareButtons compact url={url} tweet={`${short} (${law.code}) ${url}`} card={{ src: `/api/og/hookcard?id=${law.law_id}`, filename: `labutoane-${lawSlug(law.code).toLowerCase()}.png` }} />
+            return <ShareButtons compact url={url} tweet={`${short} (${law.code}) ${url}`} cards={[
+              { label: 'Pe scurt', src: `/api/og/hookcard?id=${law.law_id}`, filename: `labutoane-${lawSlug(law.code).toLowerCase()}.png` },
+              ...(law.senate_vote_id || law.camera_vote_id ? [{ label: 'Cum au votat camerele', src: `/api/og/chambercard?id=${law.law_id}`, filename: `labutoane-${lawSlug(law.code).toLowerCase()}-voturi.png` }] : []),
+              ...(lawRow?.initiator_type ? [{ label: 'Cine a propus-o', src: `/api/og/initiatorcard?id=${law.law_id}&full=1`, filename: `labutoane-${lawSlug(law.code).toLowerCase()}-initiatori.png` }] : []),
+            ]} />
           })()}
           <FollowButton targetType="law" targetId={law.law_id} what="această lege" />
           <ReportMistake context={{ lege: law.code, pagina: '/legi/' + law.law_id }} variant="button" />
