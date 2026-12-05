@@ -3,14 +3,15 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { formatDate, capFirst, shortLawTitle, isUuid, lawSlug, plainSummary, slugToCode, jsonLd, isRejectionVote } from '@/lib/utils'
-import { activeSeats } from '@/lib/seats'
-import { OutcomeBadge } from '@/components/outcome-badge'
+import { capFirst, shortLawTitle, isUuid, lawSlug, plainSummary, slugToCode, jsonLd, isRejectionVote } from '@/lib/utils'
+import { activeSeats, activeSeatsByParty } from '@/lib/seats'
+import { fetchLawStage, passedParliament, lawRejected, tacitChambers } from '@/lib/law-stage'
+import { LawTiles, type PresidentState } from '@/components/law-tiles'
+import { LawPartyVotes } from '@/components/law-party-votes'
 import { AiSummary } from '@/components/ai-summary'
 import { LawExplainer } from '@/components/law-explainer'
 import { ShareButtons } from '@/components/share-buttons'
 import type { ProContra } from '@/components/cards/args-card'
-import { SeatArc } from '@/components/seat-arc'
 import { LawTimeline } from '@/components/law-timeline'
 import { BaseLawBadges } from '@/components/base-law-badge'
 import { CategoryBadge } from '@/components/category-badge'
@@ -90,7 +91,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
   }
 
   // Fetch party breakdowns + absentees for both chambers in parallel
-  const [senateBreakdown, cameraBreakdown, senateAbsent, cameraAbsent, lawRow, initiators] = await Promise.all([
+  const [senateBreakdown, cameraBreakdown, senateAbsent, cameraAbsent, lawRow, initiators, stage, senateSeats, cameraSeats] = await Promise.all([
     law.senate_vote_id
       ? db.from('party_vote_breakdown').select('*').eq('vote_id', law.senate_vote_id).then(r => r.data as PartyVoteBreakdown[] | null)
       : Promise.resolve(null),
@@ -107,7 +108,24 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
       .eq('law_id', law.law_id)
       .order('name_raw')
       .then(r => (r.data ?? []) as unknown as { name_raw: string; party_raw: string | null; role_raw: string | null; politician_id: string | null; politicians: { chamber: string } | null }[]),
+    fetchLawStage(law.law_id),
+    law.senate_vote_id ? activeSeatsByParty('senate') : Promise.resolve(null),
+    law.camera_vote_id ? activeSeatsByParty('deputies') : Promise.resolve(null),
   ])
+  const tacit = tacitChambers(law, stage)
+  const president: PresidentState =
+    law.presidential_status === 'promulgat' || stage?.stage === 'promulgat' ? 'promulgat'
+    : law.presidential_status === 'retrimis' ? 'retrimis'
+    : law.presidential_status === 'sesizat_ccr' || stage?.stage === 'la_ccr' ? 'sesizat_ccr'
+    : lawRejected(law, stage) ? 'nu_ajunge'
+    : passedParliament(law, stage) ? 'asteapta'
+    : 'inca_nu'
+  const chambers = [
+    { label: 'Senat', voteId: law.senate_vote_id, date: law.senate_vote_date, outcome: law.senate_outcome, forCount: law.senate_for, againstCount: law.senate_against, rejection: senateAbsent?.rejection ?? false, tacit: tacit.senate, breakdown: senateBreakdown, seats: senateSeats },
+    { label: 'Camera Deputaților', voteId: law.camera_vote_id, date: law.camera_vote_date, outcome: law.camera_outcome, forCount: law.camera_for, againstCount: law.camera_against, rejection: cameraAbsent?.rejection ?? false, tacit: tacit.camera, breakdown: cameraBreakdown, seats: cameraSeats },
+  ]
+  // the chamber that voted first comes first
+  if (stage?.chamber_first === 'deputies') chambers.reverse()
   const initiatorType = lawRow?.initiator_type ?? null
 
   const lawLd = {
@@ -163,45 +181,26 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
           </details>
         )}
 
+        <div className="mt-6">
+          <LawTiles
+            chambers={chambers}
+            president={{ status: president, date: law.presidential_date ?? null }}
+            initiators={{ type: initiatorType, count: initiators.length }}
+          />
+        </div>
+
         {lawRow?.explainer && (
-          <div className="mt-5">
+          <div className="mt-8">
             <LawExplainer data={lawRow.explainer} source={lawRow.explainer_source} code={law.code} hideTitle />
           </div>
         )}
+      </div>
 
-        {/* the two chamber votes sit right under «Pe scurt», where pro/contra was (owner, 2026-12-05) */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 max-w-[720px]">
-        <ChamberSection
-          chamber="Senat"
-          voteId={law.senate_vote_id}
-          date={law.senate_vote_date}
-          outcome={law.senate_outcome}
-          forCount={law.senate_for}
-          againstCount={law.senate_against}
-          abstentionCount={law.senate_abstentions}
-          breakdown={senateBreakdown}
-          absentCount={senateAbsent?.absent ?? null}
-          notVotedCount={senateAbsent?.notVoted ?? 0}
-          rejection={senateAbsent?.rejection ?? false}
-          passed={!!law.presidential_status}
-        />
+      <LawPartyVotes chambers={chambers.filter(c => c.voteId && c.breakdown?.length).map(c => ({
+        label: c.label, voteId: c.voteId!, date: c.date, rejection: c.rejection, breakdown: c.breakdown!, seatsByParty: c.seats,
+      }))} />
 
-        <ChamberSection
-          chamber="Camera Deputaților"
-          voteId={law.camera_vote_id}
-          date={law.camera_vote_date}
-          outcome={law.camera_outcome}
-          forCount={law.camera_for}
-          againstCount={law.camera_against}
-          abstentionCount={law.camera_abstentions}
-          breakdown={cameraBreakdown}
-          absentCount={cameraAbsent?.absent ?? null}
-          notVotedCount={cameraAbsent?.notVoted ?? 0}
-          rejection={cameraAbsent?.rejection ?? false}
-          passed={!!law.presidential_status}
-        />
-        </div>
-
+      <div id="initiatori" className="scroll-mt-20">
         {law.summary && (() => {
           const summary = (
             <AiSummary
@@ -284,105 +283,6 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
         <LawTimeline law={law} />
       </div>
 
-    </div>
-  )
-}
-
-function ChamberSection({
-  chamber, voteId, date, outcome, forCount, againstCount, abstentionCount, breakdown, passed, absentCount, notVotedCount,
-  rejection,
-}: {
-  rejection: boolean
-  chamber: string
-  voteId: string | null
-  date: string | null
-  outcome: 'adoptat' | 'respins' | null
-  forCount: number | null
-  againstCount: number | null
-  abstentionCount: number | null
-  breakdown: PartyVoteBreakdown[] | null
-  passed: boolean
-  absentCount: number | null
-  notVotedCount: number
-}) {
-  const borderColor =
-    outcome === 'adoptat' ? 'border-adoptat/30' :
-    outcome === 'respins' ? 'border-respins/30' :
-    'border-rim'
-
-  // compact (owner, 2026-12-05: «a quarter of the size»): the two chambers sit side by
-  // side, a small arc, one short line per party
-  const parties = new Map<string, { abbr: string; color: string; for: number; against: number; abstention: number }>()
-  for (const r of breakdown ?? []) {
-    const abbr = r.party_abbr === 'P' ? 'IND' : r.party_abbr
-    const p = parties.get(abbr) ?? { abbr, color: r.party_color, for: 0, against: 0, abstention: 0 }
-    if (r.vote_choice === 'for' || r.vote_choice === 'against' || r.vote_choice === 'abstention') p[r.vote_choice] += r.count
-    parties.set(abbr, p)
-  }
-  const rows = [...parties.values()].filter(p => p.for + p.against + p.abstention > 0)
-    .sort((x, y) => (y.for + y.against + y.abstention) - (x.for + x.against + x.abstention))
-
-  return (
-    <div className={`rounded-lg border ${voteId ? borderColor : 'border-dashed border-rim'} p-4`}>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold text-foreground">{chamber}</span>
-        {voteId
-          ? <OutcomeBadge outcome={outcome} />
-          : passed
-            ? <span className="text-xs text-adoptat/80 italic">Fără vot în plen</span>
-            : <span className="text-xs text-faint italic">Nesupus la vot</span>}
-      </div>
-
-      {!voteId ? (
-        <p className="mt-2 text-xs text-faint">
-          {passed ? 'Adoptată tacit sau fără vot înregistrat.' : 'Această cameră nu a votat încă.'}
-        </p>
-      ) : (
-        <>
-          {date && (
-            <p className="text-xs text-muted mt-0.5">
-              {formatDate(date)}
-              {rejection && ' · vot pe raportul de respingere'}
-            </p>
-          )}
-          <div className="flex items-center gap-4 mt-2">
-            <div className="w-[120px] flex-shrink-0">
-              <SeatArc
-                forCount={forCount ?? 0}
-                againstCount={againstCount ?? 0}
-                abstentionCount={abstentionCount ?? 0}
-                notVotedCount={notVotedCount}
-                absentCount={absentCount ?? 0}
-                outcome={outcome}
-                bare
-              />
-            </div>
-            <div className="text-[12px] leading-5 tabular-nums">
-              <div><span className="font-bold text-adoptat">{forCount ?? 0}</span> <span className="text-muted">{rejection ? 'pentru respingere' : 'pentru'}</span></div>
-              <div><span className="font-bold text-respins">{againstCount ?? 0}</span> <span className="text-muted">împotrivă</span></div>
-              <div><span className="font-bold text-abstention">{abstentionCount ?? 0}</span> <span className="text-muted">abțineri</span></div>
-              {absentCount != null && <div><span className="font-bold text-foreground">{absentCount}</span> <span className="text-muted">absenți</span></div>}
-            </div>
-          </div>
-          {rows.length > 0 && (
-            <ul className="mt-2 grid grid-cols-2 gap-x-3 text-xs leading-[18px] tabular-nums">
-              {rows.map(p => (
-                <li key={p.abbr} className="flex items-baseline justify-between gap-2 min-w-0">
-                  <span className="font-semibold truncate" style={{ color: p.color }}>{p.abbr}</span>
-                  <span className="text-muted whitespace-nowrap">
-                    <span className="text-adoptat">{p.for}</span>
-                    {p.against > 0 && <> · <span className="text-respins">{p.against}</span></>}
-                    {p.abstention > 0 && <> · <span className="text-abstention">{p.abstention}</span></>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link href={`/voturi/${voteId}`} className="mt-2 inline-flex text-xs text-muted hover:text-foreground underline underline-offset-2">
-            Voturi individuale
-          </Link>
-        </>
-      )}
     </div>
   )
 }
