@@ -80,9 +80,8 @@ export function LoyaltyMeter({ loyaltyPct, size = 128 }: Props) {
         textAnchor="middle"
         fill="var(--muted)"
         fontSize={size * 0.07}
-        letterSpacing={0.5}
       >
-        LOIALITATE
+        loialitate
       </text>
     </svg>
   )

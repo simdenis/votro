@@ -64,15 +64,15 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
       {/* time window */}
       <div className="border-t border-rim flex flex-col gap-2 py-3.5 max-w-md">
         <div className="flex items-baseline justify-between">
-          <span className="text-[11px] text-muted font-semibold">Perioadă</span>
+          <span className="text-xs text-muted font-semibold">Perioadă</span>
           <span className="text-[12.5px] font-medium text-foreground tabular-nums">{windowLabel}</span>
         </div>
-        <label className="flex items-center gap-2 text-[11px] text-faint">
+        <label className="flex items-center gap-2 text-xs text-faint">
           <span className="w-10 flex-shrink-0">De la</span>
           <input type="range" min={0} max={months.length - 1} value={from}
                  onChange={e => setFrom(Math.min(+e.target.value, to))} className="flex-1 accent-[var(--sidebar-bg)]" />
         </label>
-        <label className="flex items-center gap-2 text-[11px] text-faint">
+        <label className="flex items-center gap-2 text-xs text-faint">
           <span className="w-10 flex-shrink-0">Până la</span>
           <input type="range" min={0} max={months.length - 1} value={to}
                  onChange={e => setTo(Math.max(+e.target.value, from))} className="flex-1 accent-[var(--sidebar-bg)]" />
@@ -101,7 +101,7 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
           <div />
           {parties.map(p => (
             <div key={p.abbr} className="flex items-center justify-center pb-1.5">
-              <span className="text-[11px] font-semibold" style={{ color: p.color }}>{p.abbr}</span>
+              <span className="text-xs font-semibold" style={{ color: p.color }}>{p.abbr}</span>
             </div>
           ))}
 
@@ -109,14 +109,14 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
             <div key={rowP.abbr} className="contents">
               <div className="flex items-center gap-1.5 pr-2">
                 <span className="w-[9px] h-[9px] rounded-[2px] flex-shrink-0" style={{ backgroundColor: rowP.color }} />
-                <span className="text-[11px] font-semibold text-foreground">{rowP.abbr}</span>
+                <span className="text-xs font-semibold text-foreground">{rowP.abbr}</span>
               </div>
               {parties.map(colP => {
                 if (rowP.abbr === colP.abbr) {
                   return (
                     <div key={colP.abbr} className="aspect-square rounded-[3px] flex items-center justify-center"
                          style={{ backgroundColor: rowP.color }}>
-                      <span className="text-[9px] font-bold" style={{ color: textOnColor(rowP.color) }}>{rowP.abbr}</span>
+                      <span className="text-xs font-bold" style={{ color: textOnColor(rowP.color) }}>{rowP.abbr}</span>
                     </div>
                   )
                 }
@@ -127,7 +127,7 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
                     <div key={colP.abbr}
                          title={`${rowP.abbr} ↔ ${colP.abbr}: prea puține voturi disputate în comun în perioada aleasă`}
                          className="aspect-square rounded-[3px] bg-raised flex items-center justify-center">
-                      <span className="text-[11px] text-faint" aria-hidden>—</span>
+                      <span className="text-xs text-faint" aria-hidden>—</span>
                       <span className="sr-only">{`${rowP.abbr} ↔ ${colP.abbr}: date insuficiente`}</span>
                     </div>
                   )
@@ -145,7 +145,7 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
                        aria-label={`${rowP.abbr} ↔ ${colP.abbr}: ${pct}% acord, ${rec.agreed} din ${rec.shared} voturi disputate`}
                        className="aspect-square rounded-[3px] flex items-center justify-center tabular-nums ring-inset hover:ring-2 hover:ring-foreground/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground transition-[box-shadow]"
                        style={{ backgroundColor: bg }}>
-                    <span className="text-[11px] font-semibold" style={{ color: ink }}>{pct}%</span>
+                    <span className="text-xs font-semibold" style={{ color: ink }}>{pct}%</span>
                   </button>
                 )
               })}

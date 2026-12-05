@@ -61,7 +61,7 @@ export function NewsletterForm({ compact = false, hideNote = false }: { compact?
         </button>
       </div>
       {state === 'error' && <p className="text-[12px] text-respins">{message}</p>}
-      {!hideNote && <p className="text-[11px] text-faint">Ce s-a votat săptămâna asta: sâmbăta, pe scurt. Te poți dezabona oricând.</p>}
+      {!hideNote && <p className="text-xs text-faint">Ce s-a votat săptămâna asta: sâmbăta, pe scurt. Te poți dezabona oricând.</p>}
     </form>
   )
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { pct, dec1, textOnColor, hasPartyLine } from '@/lib/utils'
+import { pct, dec1, hasPartyLine, inkOnWhite } from '@/lib/utils'
 import { InfoHint, METRIC_TIPS } from '@/components/info-hint'
 import type { PartyCohesion, PartyAbsence } from '@/lib/types'
 
@@ -63,8 +63,8 @@ export default async function PartiesPage() {
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <span
-                    className="inline-flex items-center rounded-[2px] px-2.5 py-1 text-sm font-semibold"
-                    style={{ backgroundColor: p.color, color: textOnColor(p.color) }}
+                    className="inline-flex items-center text-lg font-bold"
+                    style={{ color: inkOnWhite(p.color) }}
                   >
                     {p.abbreviation}
                   </span>

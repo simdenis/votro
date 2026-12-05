@@ -32,12 +32,12 @@ export function LawExplainer({ data, source, code, hideTitle = false }: { data: 
   return (
     <section aria-labelledby="pe-scurt" className="border-t border-rim py-5">
       <div className="flex items-center gap-2 mb-2.5 flex-wrap">
-        <h2 id="pe-scurt" className="text-[11px] font-semibold text-muted">Pe scurt</h2>
+        <h2 id="pe-scurt" className="text-xs font-semibold text-muted">Pe scurt</h2>
         <span
-          className="text-[9px] font-semibold text-muted bg-raised border border-rim rounded px-1.5 py-px"
-          title="Text generat automat dintr-un model AI pe baza textului oficial al legii. Poate conține erori — verifică sursa."
+          className="text-xs text-muted"
+          title="Text generat automat dintr-un model AI pe baza textului oficial al legii. Poate conține erori, verifică sursa."
         >
-          generat automat · poate conține erori
+          · scris automat, verifică sursa
         </span>
       </div>
 
@@ -72,7 +72,7 @@ export function LawExplainer({ data, source, code, hideTitle = false }: { data: 
         </details>
       )}
 
-      <div className="mt-4 pt-3 border-t border-rim flex items-center gap-x-4 gap-y-1.5 flex-wrap text-[11px] text-faint">
+      <div className="mt-4 pt-3 border-t border-rim flex items-center gap-x-4 gap-y-1.5 flex-wrap text-xs text-faint">
         {pdf && (
           <a href={pdf} target="_blank" rel="noopener noreferrer" className="hover:text-foreground underline underline-offset-2">
             {`Sursa: ${FORM_LABEL[form] ?? 'textul legii'} (PDF)`}

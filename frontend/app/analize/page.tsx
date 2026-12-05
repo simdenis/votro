@@ -119,7 +119,7 @@ export default async function AnalizePage() {
         <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]">Cine votează cu cine</h2>
         <p className="text-[13px] text-muted max-w-2xl">
           Cât de des au votat la fel majoritățile a două partide, pe <span className="text-foreground">voturile disputate</span>.
-          Nuanța închisă = acord mare. Voturile aproape unanime sunt excluse — altfel toate partidele ar părea aliate.
+          Nuanța închisă = acord mare. Voturile aproape unanime sunt excluse, altfel toate partidele ar părea aliate.
         </p>
         <p className="text-[12.5px] text-faint max-w-2xl">
           Citește o celulă așa: <span className="text-muted">X%</span> = din voturile disputate din perioada aleasă,
@@ -141,7 +141,7 @@ export default async function AnalizePage() {
                 {v.margin}
               </span>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] text-faint mb-0.5">
+                <div className="flex items-center gap-2 text-xs text-faint mb-0.5">
                   <span className="font-mono">{v.law_code ?? 'Plen'}</span>
                   <span>{v.chamber === 'deputies' ? 'Cameră' : 'Senat'}</span>
                   <span>{formatDate(v.vote_date)}</span>
@@ -158,7 +158,7 @@ export default async function AnalizePage() {
             </Link>
           ))}
         </div>
-        <p className="text-[11px] text-faint">„Diferența" = pentru − împotrivă. Doar voturi cu prezență reală (≥ 100).</p>
+        <p className="text-xs text-faint">„Diferența" = pentru − împotrivă. Doar voturi cu prezență reală (≥ 100).</p>
       </section>
 
       {/* ── 3. Attendance trend ─────────────────────────────── */}

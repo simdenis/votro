@@ -37,11 +37,11 @@ async function LastUpdated() {
         ? `Sesiune închisă până la ${recess}${lastVote ? ` · ultimul vot ${formatRelativeTime(lastVote)}` : ''}`
         : `${lastVote ? `Ultimul vot: ${formatRelativeTime(lastVote)} · ` : ''}Verificat ${formatRelativeTime(checkedAt)}`}
       {stale ? (
-        <span title="Actualizarea automată pare întârziată — verificăm sursele. Nu e o eroare a datelor afișate." aria-label="actualizare automată întârziată">
+        <span title="Actualizarea automată pare întârziată, verificăm sursele. Nu e o eroare a datelor afișate." aria-label="actualizare automată întârziată">
           {' '}⚠
         </span>
       ) : failed ? (
-        <span className="text-faint" title="Ultima verificare automată a raportat o eroare la un pas — unele date pot fi parțial neactualizate. Reverificăm zilnic." aria-label="ultima verificare a raportat o eroare">
+        <span className="text-faint" title="Ultima verificare automată a raportat o eroare la un pas, unele date pot fi parțial neactualizate. Reverificăm zilnic." aria-label="ultima verificare a raportat o eroare">
           {' '}⚠
         </span>
       ) : null}

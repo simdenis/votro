@@ -122,11 +122,11 @@ export function LawTimeline({ law }: { law: LawStatus }) {
                : String(i + 1)}
               </div>
               <div className="mt-2 text-center px-1">
-                <div className={`text-[11px] font-semibold leading-tight ${step.status === 'waiting' ? 'text-faint' : 'text-foreground'}`}>
+                <div className={`text-xs font-semibold leading-tight ${step.status === 'waiting' ? 'text-faint' : 'text-foreground'}`}>
                   {step.label}
                 </div>
                 {step.detail && (
-                  <div className={`text-[10px] mt-0.5 leading-tight ${
+                  <div className={`text-xs mt-0.5 leading-tight ${
                     step.status === 'done'    ? 'text-adoptat'
                   : step.status === 'failed'  ? 'text-respins'
                   : step.status === 'partial' ? 'text-amber-500'
@@ -136,7 +136,7 @@ export function LawTimeline({ law }: { law: LawStatus }) {
                   </div>
                 )}
                 {step.date && (
-                  <div className="text-[10px] text-faint mt-0.5">{formatDateShort(step.date)}</div>
+                  <div className="text-xs text-faint mt-0.5">{formatDateShort(step.date)}</div>
                 )}
               </div>
             </div>

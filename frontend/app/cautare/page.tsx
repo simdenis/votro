@@ -195,7 +195,7 @@ export default async function SearchPage({
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-foreground line-clamp-2">{capFirst(l.title)}</p>
                   {l.law_category && (
-                    <span className="text-[10px] text-faint bg-raised border border-rim rounded px-1.5 py-px mt-1 inline-block">
+                    <span className="text-xs text-faint mt-1 inline-block">
                       {l.law_category}
                     </span>
                   )}

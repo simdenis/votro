@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { textOnColor } from '@/lib/utils'
+import { inkOnWhite } from '@/lib/utils'
 
 interface Props {
   abbreviation: string
@@ -9,12 +9,12 @@ interface Props {
 }
 
 export function PartyBadge({ abbreviation, color, size = 'sm', noLink }: Props) {
-  const bg = color ?? '#9e9e9e'
-  const fg = textOnColor(bg)
-  const cls = `inline-flex items-center rounded-[2px] font-semibold ${size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-sm'}`
+  // the party in its own colour as text, no box (visual cleanup 2026-12-05)
+  const fg = inkOnWhite(color ?? '#6E7480')
+  const cls = `inline-flex items-center font-bold ${size === 'sm' ? 'text-xs' : 'text-sm'}`
   if (noLink) {
     return (
-      <span className={cls} style={{ backgroundColor: bg, color: fg }}>
+      <span className={cls} style={{ color: fg }}>
         {abbreviation}
       </span>
     )
@@ -23,7 +23,7 @@ export function PartyBadge({ abbreviation, color, size = 'sm', noLink }: Props) 
     <Link
       href={`/partide/${abbreviation}`}
       className={`${cls} hover:opacity-75 transition-opacity`}
-      style={{ backgroundColor: bg, color: fg }}
+      style={{ color: fg }}
     >
       {abbreviation}
     </Link>

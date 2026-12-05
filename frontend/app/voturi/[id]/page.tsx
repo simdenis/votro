@@ -51,10 +51,10 @@ export async function generateMetadata({
   const ogImage = `${SITE_URL}/api/og/vote?id=${id}`
 
   return {
-    title: `${code} — ${short}`,
+    title: `${code}: ${short}`,
     description: desc,
-    openGraph: { title: `${code} — ${short}`, description: desc, images: [{ url: ogImage, width: 1200, height: 630 }] },
-    twitter:    { card: 'summary_large_image', title: `${code} — ${short}`, description: desc, images: [ogImage] },
+    openGraph: { title: `${code}: ${short}`, description: desc, images: [{ url: ogImage, width: 1200, height: 630 }] },
+    twitter:    { card: 'summary_large_image', title: `${code}: ${short}`, description: desc, images: [ogImage] },
   }
 }
 
@@ -196,7 +196,7 @@ export default async function VoteDetail({
                 {vote.laws?.code ?? 'Vot de plen'}
               </span>
               {vote.laws?.law_category && (
-                <span className="text-[11px] bg-raised text-faint rounded-[3px] px-1.5 py-px">
+                <span className="text-xs bg-raised text-faint rounded-[3px] px-1.5 py-px">
                   {vote.laws.law_category}
                 </span>
               )}
@@ -225,7 +225,7 @@ export default async function VoteDetail({
                 <div className="text-2xl font-extrabold tabular-nums leading-none" style={{ color }}>
                   {value ?? '—'}
                 </div>
-                <div className="text-[10px] text-muted mt-1">{label}</div>
+                <div className="text-xs text-muted mt-1">{label}</div>
               </div>
             ))}
           </div>
@@ -244,7 +244,7 @@ export default async function VoteDetail({
             <ShareButtons
               url={`${SITE_URL}/voturi/${vote.id}`}
               card={{ src: `/api/og/vote?id=${vote.id}`, filename: `labutoane-vot-${(vote.laws?.code ?? 'plen').replace(/[^\w]+/g, '-')}.png` }}
-              tweet={`${vote.laws?.code ?? 'Vot de plen'} — ${(vote.laws?.title ?? vote.description ?? 'vot fără lege asociată').slice(0, 80)}. ${vote.outcome === 'adoptat' ? 'Adoptată' : vote.outcome === 'respins' ? 'Respinsă' : ''} cu ${vote.for_count ?? 0} ${rejection ? 'pentru respingere' : 'pentru'} și ${vote.against_count ?? 0} împotrivă. ${SITE_URL}/voturi/${vote.id}`}
+              tweet={`${vote.laws?.code ?? 'Vot de plen'}: ${(vote.laws?.title ?? vote.description ?? 'vot fără lege asociată').slice(0, 80)}. ${vote.outcome === 'adoptat' ? 'Adoptată' : vote.outcome === 'respins' ? 'Respinsă' : ''} cu ${vote.for_count ?? 0} ${rejection ? 'pentru respingere' : 'pentru'} și ${vote.against_count ?? 0} împotrivă. ${SITE_URL}/voturi/${vote.id}`}
             />
             {deviatorCount > 0 && (
               <CardDownload
@@ -359,7 +359,7 @@ export default async function VoteDetail({
                     <span className="text-sm text-foreground font-medium flex-1 flex items-center gap-1.5">
                       {sv.politicians.first_name} {sv.politicians.name}
                       {sv.party_line_deviation && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-deviere font-bold bg-deviere/10 px-1.5 py-px rounded-[3px]">
+                        <span className="inline-flex items-center gap-1 text-xs text-deviere font-bold bg-deviere/10 px-1.5 py-px rounded-[3px]">
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
                           deviere
                         </span>

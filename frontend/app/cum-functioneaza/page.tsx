@@ -90,7 +90,7 @@ function PathList() {
     <ol className="sm:hidden relative ml-[9px] border-l-2 border-foreground">
       {STEPS.map((s, i) => (
         <li key={s.title} className="relative pl-6 pb-5 last:pb-0">
-          <span className="absolute -left-[11px] top-0 h-5 w-5 rounded-full font-mono text-[11px] flex items-center justify-center" style={{ background: "var(--text)", color: "var(--bg)" }}>
+          <span className="absolute -left-[11px] top-0 h-5 w-5 rounded-full font-mono text-xs flex items-center justify-center" style={{ background: "var(--text)", color: "var(--bg)" }}>
             {i + 1}
           </span>
           <div className="text-[15px] font-semibold text-foreground leading-5">{s.title}</div>

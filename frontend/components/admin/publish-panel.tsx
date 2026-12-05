@@ -53,11 +53,11 @@ function PublishButton({ state, setState, onConfirm, label = 'Publică' }: {
             manually in the app (⋯ → Șterge). */}
         {state.permalink && (
           <a href={state.permalink} target="_blank" rel="noopener noreferrer"
-             className="text-[11px] text-respins underline underline-offset-2">
+             className="text-xs text-respins underline underline-offset-2">
             greșit? șterge-l în aplicația Instagram →
           </a>
         )}
-        <button onClick={() => setState({ phase: 'idle' })} className="text-[11px] text-faint underline underline-offset-2 self-start">
+        <button onClick={() => setState({ phase: 'idle' })} className="text-xs text-faint underline underline-offset-2 self-start">
           publică din nou
         </button>
       </span>
@@ -131,7 +131,7 @@ function PublishActions({ images, caption, storyImage }: {
           {/* IG's Stories API rejects our PNG (feed is fine) — reliable fallback:
               open the 9:16 image, save it, upload as a story from the app */}
           <a href={toStoryUrl(storyImage)} target="_blank" rel="noopener noreferrer"
-             className="text-[11px] text-muted underline underline-offset-2">
+             className="text-xs text-muted underline underline-offset-2">
             ⬇ descarcă story (pt. app)
           </a>
         </>
@@ -179,7 +179,7 @@ function CardPreview({ src, alt, stagger = 0 }: { src: string; alt: string; stag
       {(givenUp || phase === 'ok') && (
         <button
           onClick={() => { setAttempt(0); setBust(b => b + 1); setPhase('loading') }}
-          className="mt-1 text-[11px] text-faint underline underline-offset-2"
+          className="mt-1 text-xs text-faint underline underline-offset-2"
         >
           reîncarcă previzualizarea
         </button>
@@ -214,7 +214,7 @@ export function PublishCard({ image, initialCaption, command }: {
           rows={9}
           className="w-full text-[12.5px] leading-relaxed bg-surface border border-rim rounded-lg p-2.5 font-mono resize-y"
         />
-        <p className="text-[11px] text-faint">Caption-ul e doar pentru post — story-ul merge fără text și dispare în 24h.</p>
+        <p className="text-xs text-faint">Caption-ul e doar pentru post — story-ul merge fără text și dispare în 24h.</p>
         <div className="flex items-center gap-3 flex-wrap">
           <PublishActions images={[image]} caption={caption} storyImage={image} />
           {command && (
@@ -252,7 +252,7 @@ export function CarouselPublishCard({ slides, initialCaption }: {
           {slides.map((s, i) => (
             <div key={s.url} className="w-[130px] flex-shrink-0">
               <CardPreview src={s.url} alt={s.label} stagger={i * 500} />
-              <div className="text-[10px] text-faint text-center mt-0.5">{s.label}</div>
+              <div className="text-xs text-faint text-center mt-0.5">{s.label}</div>
             </div>
           ))}
         </div>
@@ -270,7 +270,7 @@ export function CarouselPublishCard({ slides, initialCaption }: {
       />
       <div className="flex items-center gap-3 flex-wrap">
         <PublishActions images={slides.map(s => s.url)} caption={caption} storyImage={slides[0]?.url} />
-        <span className="text-[11px] text-adoptat">carusel · {slides.length} slide-uri</span>
+        <span className="text-xs text-adoptat">carusel · {slides.length} slide-uri</span>
       </div>
     </div>
   )
@@ -346,7 +346,7 @@ export function ManualPublish({ initialImages = '', initialCaption = '' }: {
           </button>
         )
       )}
-      {converted && <p className="text-[11px] text-adoptat">✓ link de pagină → card automat</p>}
+      {converted && <p className="text-xs text-adoptat">✓ link de pagină → card automat</p>}
       <textarea
         value={images}
         onChange={e => setImages(e.target.value)}
@@ -364,7 +364,7 @@ export function ManualPublish({ initialImages = '', initialCaption = '' }: {
       <div className="flex items-center gap-3 flex-wrap">
         <PublishActions images={urls} caption={caption}
                         storyImage={urls.length === 1 ? urls[0] : undefined} />
-        {urls.length > 1 && <span className="text-[11px] text-faint">story = doar cu o singură imagine</span>}
+        {urls.length > 1 && <span className="text-xs text-faint">story = doar cu o singură imagine</span>}
       </div>
     </div>
   )
@@ -529,7 +529,7 @@ export function WeekSelectionCard({ site, laws, coverKind, captionHeader, captio
             <label key={l.id} className="flex items-start gap-2 text-[12.5px] cursor-pointer py-1">
               <input type="checkbox" checked={sel.has(l.id)} onChange={() => toggle(l.id)} className="mt-1 flex-shrink-0" />
               <span className="min-w-0">
-                <span className="font-mono font-semibold text-[11px] text-faint">{l.code}</span>
+                <span className="font-mono font-semibold text-xs text-faint">{l.code}</span>
                 <span className="block text-foreground leading-snug">{desc}</span>
               </span>
             </label>
@@ -545,8 +545,8 @@ export function WeekSelectionCard({ site, laws, coverKind, captionHeader, captio
                     className="w-full text-[12.5px] leading-relaxed bg-surface border border-rim rounded-lg p-2.5 font-mono resize-y" />
           <div className="flex items-center gap-3 flex-wrap">
             <PublishActions images={images} caption={caption} storyImage={images.length === 1 ? images[0] : undefined} />
-            <span className="text-[11px] text-adoptat">{images.length} slide-uri (coperta + {chosen.length} legi)</span>
-            {overLimit && <span className="text-[11px] text-respins">ai bifat {chosenAll.length} — se postează primele {MAX_LAWS}</span>}
+            <span className="text-xs text-adoptat">{images.length} slide-uri (coperta + {chosen.length} legi)</span>
+            {overLimit && <span className="text-xs text-respins">ai bifat {chosenAll.length} — se postează primele {MAX_LAWS}</span>}
           </div>
         </>
       )}

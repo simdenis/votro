@@ -44,10 +44,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       : '',
   ].filter(Boolean).join(' ')
   return {
-    title: `${bill.code} — termen de adoptare tacită`,
+    title: `${bill.code}, termen de adoptare tacită`,
     description: desc.slice(0, 300),
     alternates: { canonical: `/tacite/${lawSlug(bill.code)}` },
-    openGraph: { title: `${bill.code} — termen de adoptare tacită`, description: desc.slice(0, 300) },
+    openGraph: { title: `${bill.code}, termen de adoptare tacită`, description: desc.slice(0, 300) },
   }
 }
 
@@ -75,7 +75,7 @@ export default async function TacitBillPage({ params }: { params: Promise<{ id: 
       <div>
         <div className="flex items-center gap-3 mb-3 flex-wrap">
           <span className="font-mono text-sm font-bold text-muted">{bill.code}</span>
-          <span className="text-[11px] text-faint">Camera Deputaților · primă cameră sesizată</span>
+          <span className="text-xs text-faint">Camera Deputaților · primă cameră sesizată</span>
         </div>
         {/* Short neutral title (or the official one) is the H1; the AI summary sits
             under it, labelled before it is read, never in the place of authority. */}
@@ -89,7 +89,7 @@ export default async function TacitBillPage({ params }: { params: Promise<{ id: 
         )}
         {bill.summary && (
           <div className="mt-5 max-w-2xl">
-            <p className="text-[11px] text-faint mb-1">
+            <p className="text-xs text-faint mb-1">
               {`Rezumat generat automat (AI) din ${SOURCE_LABEL[bill.summary_source ?? 'text'] ?? 'textul proiectului'}.`}
             </p>
             <p className="text-[15px] text-foreground leading-relaxed">{plainSummary(bill.summary)}</p>
@@ -104,7 +104,7 @@ export default async function TacitBillPage({ params }: { params: Promise<{ id: 
         >
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <p className="text-[11px] text-muted font-semibold mb-1.5">
+              <p className="text-xs text-muted font-semibold mb-1.5">
                 {expired ? 'Termenul a expirat' : 'Trece de Cameră fără vot pe'}
               </p>
               <p className="text-[20px] font-bold text-foreground">{formatDate(bill.tacit_deadline)}</p>
@@ -116,9 +116,9 @@ export default async function TacitBillPage({ params }: { params: Promise<{ id: 
           </div>
           <p className="text-[13px] text-muted leading-relaxed mt-4 pt-4 border-t border-rim">
             {expired
-              ? 'Termenul constituțional a trecut fără vot în plen — proiectul este considerat adoptat tacit de prima cameră și merge la camera decizională. Statutul oficial se confirmă pe fișa cdep.ro.'
-              : <>Constituția (art. 75) dă primei camere sesizate 45 de zile — 60 pentru coduri și legi
-                 complexe — să se pronunțe. Dacă termenul expiră fără vot, proiectul e{' '}
+              ? 'Termenul constituțional a trecut fără vot în plen, așa că proiectul este considerat adoptat tacit de prima cameră și merge la camera decizională. Statutul oficial se confirmă pe fișa cdep.ro.'
+              : <>Constituția (art. 75) dă primei camere sesizate 45 de zile (60 pentru coduri și legi
+                 complexe) să se pronunțe. Dacă termenul expiră fără vot, proiectul e{' '}
                  <span className="text-foreground">considerat adoptat, fără ca cineva să fi votat</span>,
                  și merge la camera decizională. Termenul se suspendă în vacanțele parlamentare.</>}
           </p>
@@ -134,7 +134,7 @@ export default async function TacitBillPage({ params }: { params: Promise<{ id: 
         )}
         <p className="text-muted">
           <span className="font-semibold text-foreground">Stadiu:</span>{' '}
-          {expired ? 'termen expirat — vezi fișa oficială pentru statutul curent' : 'în termen — poate fi dezbătut sau adoptat tacit'}
+          {expired ? 'termen expirat: vezi fișa oficială pentru statutul curent' : 'în termen: poate fi dezbătut sau adoptat tacit'}
         </p>
       </div>
 

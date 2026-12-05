@@ -82,7 +82,7 @@ export function ApiBuilder({ siteUrl = '', minimal = false }: { siteUrl?: string
     <div className="border-t border-rim py-4 space-y-3.5">
       {/* what */}
       <label className="block">
-        <span className="text-[11px] text-muted font-semibold">Ce vrei?</span>
+        <span className="text-xs text-muted font-semibold">Ce vrei?</span>
         <select value={preset} onChange={e => setPreset(e.target.value as Preset)} className={`${inputCls} w-full mt-1.5`}>
           {PRESETS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
@@ -92,17 +92,17 @@ export function ApiBuilder({ siteUrl = '', minimal = false }: { siteUrl?: string
       <div className="flex flex-wrap gap-2 items-end">
         {(preset === 'law_votes' || preset === 'law_detail') && (
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-faint">Cod lege</span>
+            <span className="text-xs text-faint">Cod lege</span>
             <input value={code} onChange={e => setCode(e.target.value)} placeholder="L230/2025" className={inputCls} />
           </label>
         )}
         {preset === 'period_votes' && (
           <>
-            <label className="flex flex-col gap-1"><span className="text-[11px] text-faint">De la</span>
+            <label className="flex flex-col gap-1"><span className="text-xs text-faint">De la</span>
               <input type="date" value={from} onChange={e => setFrom(e.target.value)} className={inputCls} /></label>
-            <label className="flex flex-col gap-1"><span className="text-[11px] text-faint">Până la</span>
+            <label className="flex flex-col gap-1"><span className="text-xs text-faint">Până la</span>
               <input type="date" value={to} onChange={e => setTo(e.target.value)} className={inputCls} /></label>
-            <label className="flex flex-col gap-1"><span className="text-[11px] text-faint">Cameră</span>
+            <label className="flex flex-col gap-1"><span className="text-xs text-faint">Cameră</span>
               <select value={chamber} onChange={e => setChamber(e.target.value)} className={inputCls}>
                 <option value="">ambele</option><option value="senate">Senat</option><option value="deputies">Cameră</option>
               </select></label>
@@ -110,11 +110,11 @@ export function ApiBuilder({ siteUrl = '', minimal = false }: { siteUrl?: string
         )}
         {(preset === 'mp' || preset === 'mp_votes') && (
           <>
-            <label className="flex flex-col gap-1"><span className="text-[11px] text-faint">Cameră</span>
+            <label className="flex flex-col gap-1"><span className="text-xs text-faint">Cameră</span>
               <select value={mpChamber} onChange={e => setMpChamber(e.target.value as 'deputies' | 'senate')} className={inputCls}>
                 <option value="deputies">Cameră</option><option value="senate">Senat</option>
               </select></label>
-            <label className="flex flex-col gap-1"><span className="text-[11px] text-faint">Nume</span>
+            <label className="flex flex-col gap-1"><span className="text-xs text-faint">Nume</span>
               <input value={name} onChange={e => setName(e.target.value)} placeholder="Ponta" className={inputCls} /></label>
           </>
         )}
@@ -125,8 +125,8 @@ export function ApiBuilder({ siteUrl = '', minimal = false }: { siteUrl?: string
       {!minimal && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] text-muted font-semibold">Comandă</span>
-            <button onClick={copy} className={`px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${copied ? 'text-adoptat' : 'text-faint hover:text-foreground'}`}>
+            <span className="text-xs text-muted font-semibold">Comandă</span>
+            <button onClick={copy} className={`px-1.5 py-0.5 text-xs font-semibold transition-colors ${copied ? 'text-adoptat' : 'text-faint hover:text-foreground'}`}>
               {copied ? 'Copiat ✓' : 'Copiază'}
             </button>
           </div>
@@ -137,7 +137,7 @@ export function ApiBuilder({ siteUrl = '', minimal = false }: { siteUrl?: string
       {/* output variants — the nominal law query is a table (a row per
           parlamentar), so CSV leads there; JSON leads elsewhere */}
       <div>
-        <span className="text-[11px] text-muted font-semibold">Descarcă</span>
+        <span className="text-xs text-muted font-semibold">Descarcă</span>
         <div className="flex flex-wrap gap-2 mt-1.5">
           {(preset === 'law_votes' || preset === 'mp_votes' ? ['csv', 'json'] as const : ['json', 'csv'] as const).map((fmt, i) => (
             <button key={fmt} onClick={() => { setFormat(fmt); download(fmt) }} disabled={busy}

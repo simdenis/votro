@@ -18,7 +18,7 @@ export function InfoHint({
       {children ?? (
         <span
           aria-hidden
-          className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full border border-rim text-[10px] font-semibold text-faint leading-none ml-1 select-none"
+          className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full border border-rim text-xs font-semibold text-faint leading-none ml-1 select-none"
         >
           i
         </span>
@@ -28,7 +28,7 @@ export function InfoHint({
         className="pointer-events-none invisible opacity-0 group-hover/ih:visible group-hover/ih:opacity-100 group-focus-within/ih:visible group-focus-within/ih:opacity-100 transition-opacity duration-150 absolute z-30 left-1/2 -translate-x-1/2 bottom-full mb-2 w-max max-w-[260px] rounded-lg border border-rim bg-surface shadow-lg px-3 py-2 text-left normal-case"
       >
         {title && (
-          <span className="block text-[10px] text-faint mb-1 whitespace-nowrap">{title}</span>
+          <span className="block text-xs text-faint mb-1 whitespace-nowrap">{title}</span>
         )}
         <span className="block text-xs text-muted leading-snug font-normal">{tip}</span>
       </span>
@@ -44,7 +44,7 @@ export const METRIC_TIPS = {
   devieri:
     'Câte voturi împotriva liniei de partid, la fiecare 100 de voturi exprimate de membri. E o rată, ca partidele mari să nu pară automat mai indisciplinate.',
   absenta:
-    'Media absențelor membrilor activi la voturile de plen — ca procent din toate voturile ținute în camera lor. Membrii Guvernului nu sunt incluși.',
+    'Media absențelor membrilor activi la voturile de plen, ca procent din toate voturile ținute în camera lor. Membrii Guvernului nu sunt incluși.',
   pozitie:
     'Cum a votat majoritatea membrilor partidului la fiecare vot: pentru, împotrivă sau abținere.',
   interes:

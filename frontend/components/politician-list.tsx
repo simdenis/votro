@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { pct, textOnColor, needsDe , personSlug } from '@/lib/utils'
+import { pct, needsDe , personSlug } from '@/lib/utils'
 import { PartyBadge } from '@/components/party-badge'
 import { trueAbsent, type PoliticianStats } from '@/lib/types'
 
@@ -99,7 +99,7 @@ export function PoliticianList({ title, basePath, people, switcherIds }: Props) 
   }
 
   const th = (col: string, label: string) => (
-    <button type="button" onClick={() => clickSort(col)} className="hover:text-foreground tracking-[0.14em] font-medium cursor-pointer">
+    <button type="button" onClick={() => clickSort(col)} className="hover:text-foreground font-medium cursor-pointer">
       {label} {sortIcon(col)}
     </button>
   )
@@ -117,7 +117,7 @@ export function PoliticianList({ title, basePath, people, switcherIds }: Props) 
         <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
-              <tr className="border-b-2 border-sidebar text-[11px] text-faint">
+              <tr className="border-b-2 border-sidebar text-xs text-faint">
                 <th className="text-left py-3 pr-4 font-medium">{th('name', 'Nume')}</th>
                 <th className="text-left py-3 pr-4 font-medium">{th('party', 'Partid')}</th>
                 <th className="text-left py-3 pr-4 font-medium hidden lg:table-cell">{th('votes', 'Comportament vot')}</th>
@@ -131,7 +131,6 @@ export function PoliticianList({ title, basePath, people, switcherIds }: Props) 
                 const high = dev > 10
                 // Independents / national-minority deputies have no party line to deviate from.
                 const noLine = s.party_abbr === 'IND' || s.party_abbr === 'MIN'
-                const initials = `${s.first_name?.[0] ?? ''}${s.name?.[0] ?? ''}`
                 const absence = s.presence_pct == null ? null : Math.round(100 - s.presence_pct)
                 // Grey segment = true absences (chamber votes − participations),
                 // not the undercounted recorded 'absent' rows.
@@ -147,18 +146,12 @@ export function PoliticianList({ title, basePath, people, switcherIds }: Props) 
                   <tr key={s.politician_id} className="border-b border-rim hover:bg-raised transition-colors">
                     <td className="py-3 pr-4">
                       <Link href={`${basePath}/${personSlug(s.first_name, s.name)}`} className="flex items-center gap-3 group">
-                        <span
-                          className="w-9 h-9 rounded-[2px] flex items-center justify-center text-[12px] font-bold flex-shrink-0 select-none"
-                          style={{ backgroundColor: s.party_color ?? '#9e9e9e', color: textOnColor(s.party_color ?? '#9e9e9e') }}
-                        >
-                          {initials}
-                        </span>
                         <span className="font-medium text-foreground group-hover:underline">
                           {s.first_name} {s.name}
                         </span>
                         {s.gov_role && (
                           <span
-                            className="text-[10px] font-semibold bg-sidebar text-white rounded-[3px] px-1.5 py-px flex-shrink-0"
+                            className="text-xs font-semibold bg-sidebar text-white rounded-[3px] px-1.5 py-px flex-shrink-0"
                             title="Membru al Guvernului actual: în funcție nu votează în plen"
                           >
                             guvern · {s.gov_role}
@@ -166,7 +159,7 @@ export function PoliticianList({ title, basePath, people, switcherIds }: Props) 
                         )}
                         {switchers.has(s.politician_id) && (
                           <span
-                            className="text-[10px] font-semibold text-deviere bg-deviere/10 rounded-[3px] px-1.5 py-px flex-shrink-0"
+                            className="text-xs font-semibold text-deviere bg-deviere/10 rounded-[3px] px-1.5 py-px flex-shrink-0"
                             title="A schimbat partidul în acest mandat"
                           >
                             ⇄ a schimbat partidul

@@ -55,7 +55,7 @@ function outcomeCell(outcome: 'adoptat' | 'respins' | null, voteId: string | nul
   return (
     <div className="flex flex-col gap-0.5">
       <OutcomeBadge outcome={outcome} />
-      {date && <span className="text-[10px] text-faint">{formatDate(date)}</span>}
+      {date && <span className="text-xs text-faint">{formatDate(date)}</span>}
     </div>
   )
 }
@@ -88,7 +88,7 @@ function presidentCell(status: PresidentialStatus | null, date: string | null) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className={`text-xs font-medium ${color}`}>{label}</span>
-      {date && <span className="text-[10px] text-faint">{formatDate(date)}</span>}
+      {date && <span className="text-xs text-faint">{formatDate(date)}</span>}
     </div>
   )
 }
@@ -197,7 +197,7 @@ export default async function LegiPage({
 
       {laws.some(l => !!l.presidential_status && (!l.senate_vote_id || !l.camera_vote_id)) && (
         <p className="text-xs text-faint">
-          <span className="text-adoptat/80">Adoptată*</span> — legea a trecut prin ambele camere (e promulgată/la președinte),
+          <span className="text-adoptat/80">Adoptată*</span>: legea a trecut prin ambele camere (e promulgată/la președinte),
           dar nu avem votul în plen al unei camere: adoptare tacită, sau votul nu e încă în baza de date.
         </p>
       )}
@@ -212,7 +212,7 @@ export default async function LegiPage({
         <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
-              <tr className="border-b-2 border-sidebar text-[11px] tracking-[0.14em] text-faint">
+              <tr className="border-b-2 border-sidebar text-xs text-faint">
                 <th className="text-left py-2.5 pr-4 font-medium">Cod</th>
                 <th className="text-left py-2.5 pr-4 font-medium">Titlu</th>
                 <th className="text-left py-2.5 pr-4 font-medium hidden lg:table-cell">Categorie</th>
@@ -235,18 +235,18 @@ export default async function LegiPage({
                     <Link href={`/legi/${lawSlug(law.code)}`} className="block hover:text-muted transition-colors" title={capFirst(law.title)}>
                       <span className="line-clamp-2 text-foreground font-medium">{headline.get(law.law_id) || plainSummary(law.summary) || capFirst(law.title)}</span>
                       {(headline.get(law.law_id) || law.summary) && (
-                        <span className="line-clamp-1 text-[11px] text-faint mt-0.5">{capFirst(law.title)}</span>
+                        <span className="line-clamp-1 text-xs text-faint mt-0.5">{capFirst(law.title)}</span>
                       )}
                     </Link>
                     <div className="flex gap-1 mt-1 flex-wrap items-center">
                       {law.law_category && law.summary_is_ai && (
                         <span className="lg:hidden inline-flex">
-                          <CategoryBadge category={law.law_category} className="text-[11px]" />
+                          <CategoryBadge category={law.law_category} className="text-xs" />
                         </span>
                       )}
                       <BaseLawBadges title={law.title} />
                     </div>
-                    <div className="md:hidden mt-1.5 flex items-center gap-3 text-[11px]">
+                    <div className="md:hidden mt-1.5 flex items-center gap-3 text-xs">
                       {stageChip('Senat', law.senate_outcome, law.senate_vote_id, !!law.presidential_status)}
                       {stageChip('Cameră', law.camera_outcome, law.camera_vote_id, !!law.presidential_status)}
                       {law.presidential_status && (

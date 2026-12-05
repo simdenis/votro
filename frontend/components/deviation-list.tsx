@@ -26,11 +26,11 @@ export function DeviationList({ rows, total }: { rows: VoteHistoryRow[]; total: 
             >
               {row.votes.laws?.code ?? '—'}
             </Link>
-            <span className="text-[10px] text-faint tabular-nums flex-shrink-0">{formatDateShort(row.votes.vote_date)}</span>
+            <span className="text-xs text-faint tabular-nums flex-shrink-0">{formatDateShort(row.votes.vote_date)}</span>
             {row.votes.vote_type && (
               <span
-                className="text-[9px] uppercase text-faint bg-raised border border-rim rounded px-1 py-px flex-shrink-0"
-                title="Tipul votului — voturile procedurale (ordine de zi, amendamente) sunt un semnal slab de disciplină de partid."
+                className="text-xs text-faint flex-shrink-0"
+                title="Tipul votului: voturile procedurale (ordine de zi, amendamente) sunt un semnal slab de disciplină de partid."
               >
                 {row.votes.vote_type}
               </span>
@@ -53,7 +53,7 @@ export function DeviationList({ rows, total }: { rows: VoteHistoryRow[]; total: 
         </button>
       )}
       {total > rows.length && (
-        <p className="mt-2 text-[11px] text-faint">Se afișează cele mai recente {rows.length} din {total}.</p>
+        <p className="mt-2 text-xs text-faint">Se afișează cele mai recente {rows.length} din {total}.</p>
       )}
     </>
   )

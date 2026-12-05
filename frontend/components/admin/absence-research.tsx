@@ -70,8 +70,8 @@ export function AbsenceResearch({ months }: {
             <div key={e.name} className="px-3 py-2.5">
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="text-[13px] font-semibold">{e.name}</span>
-                <span className="text-[11px] text-faint">{e.party} · {e.chamber} · {e.absent}/{e.held} absențe</span>
-                <span className={`text-[11px] font-semibold uppercase ${VERDICT_UI[e.verdict].cls}`}>
+                <span className="text-xs text-faint">{e.party} · {e.chamber} · {e.absent}/{e.held} absențe</span>
+                <span className={`text-xs font-semibold ${VERDICT_UI[e.verdict].cls}`}>
                   {VERDICT_UI[e.verdict].label}
                 </span>
               </div>
@@ -84,7 +84,7 @@ export function AbsenceResearch({ months }: {
                 </p>
               )}
               {e.sources.length > 0 && (
-                <p className="text-[11px] mt-0.5 flex gap-2 flex-wrap">
+                <p className="text-xs mt-0.5 flex gap-2 flex-wrap">
                   {e.sources.map(s => (
                     <a key={s} href={s} target="_blank" rel="noopener noreferrer"
                        className="text-info underline underline-offset-2 truncate max-w-[260px]">

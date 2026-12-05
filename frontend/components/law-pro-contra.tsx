@@ -18,12 +18,12 @@ export function LawProContra({ pc, withExplainer, code }: { pc: ProContra; withE
   return (
     <section aria-labelledby="pro-contra" className="border-t border-rim py-5">
       <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <h2 id="pro-contra" className="text-[11px] font-semibold text-muted">Pentru și împotrivă</h2>
+        <h2 id="pro-contra" className="text-xs font-semibold text-muted">Pentru și împotrivă</h2>
         <span
-          className="text-[9px] font-semibold text-muted bg-raised border border-rim rounded px-1.5 py-px"
-          title="Rezumat generat automat din expunerea de motive și avizele oficiale. Poate conține erori — verifică sursa."
+          className="text-xs text-muted"
+          title="Rezumat generat automat din expunerea de motive și avizele oficiale. Poate conține erori, verifică sursa."
         >
-          generat automat · poate conține erori
+          · scris automat, verifică sursa
         </span>
       </div>
 
@@ -35,12 +35,12 @@ export function LawProContra({ pc, withExplainer, code }: { pc: ProContra; withE
 
       <div className={`${withExplainer ? '' : 'mt-5 '}grid gap-x-8 gap-y-5 ${pc.contra ? 'sm:grid-cols-2' : ''}`}>
         <div className="border-l-[3px] border-adoptat pl-4">
-          <p className="text-[11px] font-semibold text-adoptat uppercase tracking-[0.08em]">Pentru · inițiatorii</p>
+          <p className="text-xs font-semibold text-adoptat">Pentru · inițiatorii</p>
           <p className="mt-1.5 text-[15px] leading-relaxed text-foreground max-w-[65ch]">{pc.pentru}</p>
         </div>
         {pc.contra && (
           <div className="border-l-[3px] border-respins pl-4">
-            <p className="text-[11px] font-semibold text-respins uppercase tracking-[0.08em]">
+            <p className="text-xs font-semibold text-respins">
               {`Împotrivă${pc.contra_sursa ? ` · ${pc.contra_sursa}` : ''}`}
             </p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground max-w-[65ch]">{pc.contra}</p>
@@ -73,7 +73,7 @@ export function LawProContra({ pc, withExplainer, code }: { pc: ProContra; withE
         </div>
       )}
 
-      <div className="mt-4 pt-3 border-t border-rim flex items-center gap-x-4 gap-y-1.5 flex-wrap text-[11px] text-faint">
+      <div className="mt-4 pt-3 border-t border-rim flex items-center gap-x-4 gap-y-1.5 flex-wrap text-xs text-faint">
         <a href={reportHref} className="hover:text-foreground underline underline-offset-2">Raportează o eroare</a>
         {pc.surse && pc.surse.length > 0 && <span>{`Surse: ${pc.surse.join(', ')}`}</span>}
       </div>

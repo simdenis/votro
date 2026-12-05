@@ -9,7 +9,7 @@ export function LogoutButton() {
   return (
     <button
       onClick={async () => { await fetch('/api/admin/logout', { method: 'POST' }); window.location.href = '/admin' }}
-      className="text-[11px] text-faint underline underline-offset-2 flex-shrink-0 mt-1.5"
+      className="text-xs text-faint underline underline-offset-2 flex-shrink-0 mt-1.5"
     >
       ieși
     </button>

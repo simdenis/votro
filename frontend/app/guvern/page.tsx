@@ -106,7 +106,7 @@ export default async function GuvernPage() {
         <section className="max-w-3xl space-y-4">
           <div className="flex items-baseline justify-between gap-3 border-b-2 border-sidebar pb-[5px]">
             <h2 className="font-serif text-[20px] font-normal text-foreground">Ce a propus Guvernul</h2>
-            <Link href="/cine-propune" className="text-[11px] text-muted hover:text-foreground transition-colors">Comparat cu partidele</Link>
+            <Link href="/cine-propune" className="text-xs text-muted hover:text-foreground transition-colors">Comparat cu partidele</Link>
           </div>
           <div>
             <div className="flex items-baseline gap-2">
@@ -141,7 +141,7 @@ export default async function GuvernPage() {
                 <li key={l.id} className="flex items-baseline gap-3 text-[14px]">
                   <span className="font-mono text-[12px] text-muted w-[86px] flex-shrink-0">{l.code}</span>
                   <Link href={`/legi/${lawSlug(l.code)}`} className="flex-1 min-w-0 text-foreground hover:underline">{l.t}</Link>
-                  <span className="text-[11px] whitespace-nowrap" style={{ color: l.o === 'in_lucru' ? 'var(--muted)' : OUTCOMES.find(o => o.key === l.o)?.color }}>
+                  <span className="text-xs whitespace-nowrap" style={{ color: l.o === 'in_lucru' ? 'var(--muted)' : OUTCOMES.find(o => o.key === l.o)?.color }}>
                     {CHIP[l.o]}
                   </span>
                 </li>

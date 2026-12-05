@@ -31,7 +31,7 @@ function MemberTable({ title, members, basePath }: {
         <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
-              <tr className="border-b-2 border-sidebar text-[11px] tracking-[0.14em] text-faint">
+              <tr className="border-b-2 border-sidebar text-xs text-faint">
                 <th className="text-left py-2.5 pr-4 font-medium">Nume</th>
                 <th className="text-left py-2.5 pr-4 font-medium">Partid</th>
                 <th className="text-right py-2.5 pr-4 font-medium hidden sm:table-cell">Prezență</th>
@@ -95,7 +95,7 @@ export default async function ParlamentarulTauPage({
         </h1>
         <p className="text-sm text-muted mt-3 max-w-2xl">
           Apasă pe județul în care votezi și vezi cine te reprezintă în Senat și în Camera
-          Deputaților — și, mai important, cum votează.
+          Deputaților și, mai important, cum votează.
         </p>
       </div>
 
@@ -115,15 +115,15 @@ export default async function ParlamentarulTauPage({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
           {/* minorities seats exist only in the Camera — no empty Senate table */}
           {judet !== 'Minorități' && (
-            <MemberTable title={`Senatori — ${judet}`} members={senators} basePath="/senatori" />
+            <MemberTable title={`Senatori, ${judet}`} members={senators} basePath="/senatori" />
           )}
-          <MemberTable title={`Deputați — ${judet}`} members={deputies} basePath="/deputati" />
+          <MemberTable title={`Deputați, ${judet}`} members={deputies} basePath="/deputati" />
         </div>
       )}
 
       {judet && !senators.length && !deputies.length && (
         <p className="text-sm text-muted">
-          Nu am găsit parlamentari pentru „{judet}" — datele de circumscripție se completează zilnic.
+          Nu am găsit parlamentari pentru „{judet}". Datele de circumscripție se completează zilnic.
         </p>
       )}
     </div>

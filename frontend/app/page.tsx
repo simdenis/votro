@@ -114,7 +114,7 @@ export default async function Dashboard() {
         {/* Recently promulgated laws — the "it's now law" feed, in plain language */}
         <section className="min-w-0">
           <header className="mb-10">
-        <p className="text-[11px] tracking-[0.18em] text-faint mb-2.5">
+        <p className="text-xs text-faint mb-2.5">
           Parlamentul României · Legislatura 2024–2028
         </p>
         <h1 className="font-serif text-[30px] sm:text-[40px] font-normal tracking-[-0.01em] leading-[1.05] text-foreground">
@@ -171,7 +171,7 @@ export default async function Dashboard() {
             <div className="mb-10">
               <div className="flex items-baseline justify-between border-b-2 border-sidebar pb-[5px]">
                 <h2 className="font-serif text-[20px] font-normal text-foreground">Legi care pot trece fără vot de prima cameră</h2>
-                <Link href="/tacite" className="text-[11px] text-muted hover:text-foreground transition-colors">Toate</Link>
+                <Link href="/tacite" className="text-xs text-muted hover:text-foreground transition-colors">Toate</Link>
               </div>
               <div>
                 {tacitBills.map(b => {
@@ -184,7 +184,7 @@ export default async function Dashboard() {
                     >
                       <span className="min-w-0">
                         <span className="block text-[13.5px] font-medium text-foreground leading-snug line-clamp-2">{tacitHeads[b.code] || plainSummary(b.summary) || b.title || b.code}</span>
-                        <span className="block font-mono text-[10px] text-muted mt-1">{b.code}</span>
+                        <span className="block font-mono text-xs text-muted mt-1">{b.code}</span>
                       </span>
                       {days != null && (
                         <span className={`text-[12px] font-bold tabular-nums flex-shrink-0 ${days <= 7 ? 'text-respins' : days <= 30 ? 'text-deviere' : 'text-muted'}`}>
@@ -209,7 +209,7 @@ export default async function Dashboard() {
               <div key={col.label} className="min-w-0">
                 <div className="flex items-baseline justify-between py-2 border-b border-rim">
                   <h3 className="text-[13px] font-semibold" style={{ color: col.color }}>{col.label}</h3>
-                  <Link href={col.href} className="text-[11px] text-muted hover:text-foreground transition-colors">Toate</Link>
+                  <Link href={col.href} className="text-xs text-muted hover:text-foreground transition-colors">Toate</Link>
                 </div>
                 {col.rows.map(l => (
                   <Link
@@ -218,7 +218,7 @@ export default async function Dashboard() {
                     className="block py-2.5 border-b border-rim hover:bg-raised/60 transition-colors"
                   >
                     <span className="block text-[13.5px] font-medium text-foreground leading-snug line-clamp-2">{l.text}</span>
-                    <span className="flex items-center gap-2 mt-1 font-mono text-[10px] text-muted">
+                    <span className="flex items-center gap-2 mt-1 text-xs text-muted">
                       <span>{l.code}</span>
                       {l.date && <span title={formatDate(l.date)}>{dayAgo(l.date)}</span>}
                     </span>
@@ -238,7 +238,7 @@ export default async function Dashboard() {
                 {/* caveats live on the methodology page; the link stays as the one pointer */}
                 <div className="flex items-baseline justify-between border-b-2 border-sidebar pb-[5px] mb-3">
                   <h2 className="font-serif text-[16px] font-normal text-foreground">Cine lipsește cel mai mult</h2>
-                  <Link href="/despre#metodologie-absente" className="text-[11px] text-muted hover:text-foreground transition-colors">Metodologie</Link>
+                  <Link href="/despre#metodologie-absente" className="text-xs text-muted hover:text-foreground transition-colors">Metodologie</Link>
                 </div>
                 <div className="mb-10"><AbsenceTop senators={absSenators} deputies={absDeputies} /></div>
               </>
@@ -248,7 +248,7 @@ export default async function Dashboard() {
             <div className="flex items-baseline justify-between border-b-2 border-sidebar pb-[5px] mb-3">
               <h2 className="font-serif text-[16px] font-normal text-foreground">Cine te reprezintă?</h2>
             </div>
-            <p className="text-[11px] text-faint mb-2">Apasă pe județul tău.</p>
+            <p className="text-xs text-faint mb-2">Apasă pe județul tău.</p>
             <CountyMap leaders={leaders} />
             {/* newsletter signup, last in the sidebar */}
             <div className="mt-10">

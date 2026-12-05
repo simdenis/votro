@@ -77,7 +77,7 @@ export default async function VotesPage({
         <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
-              <tr className="border-b-2 border-sidebar text-[11px] tracking-[0.14em] text-faint">
+              <tr className="border-b-2 border-sidebar text-xs text-faint">
                 <th className="text-left py-3 pr-4 font-medium">Cod</th>
                 <th className="text-left py-3 pr-4 font-medium">Titlu</th>
                 <th className="text-left py-3 pr-4 font-medium hidden lg:table-cell">Categorie</th>
@@ -93,7 +93,7 @@ export default async function VotesPage({
                     <Link href={`/voturi/${vote.id}`} className="font-mono text-foreground hover:underline" style={{ color: 'var(--sidebar-bg)' }}>
                       {vote.laws?.code ?? 'Plen'}
                     </Link>
-                    <span className="block text-[9px] uppercase font-semibold text-faint mt-0.5">
+                    <span className="block text-xs font-semibold text-faint mt-0.5">
                       {vote.chamber === 'deputies' ? 'Camera' : 'Senat'}
                     </span>
                   </td>
@@ -107,7 +107,7 @@ export default async function VotesPage({
                     </Link>
                     {vote.laws?.law_category && (
                       <div className="lg:hidden mt-1">
-                        <CategoryBadge category={vote.laws.law_category} className="text-[11px]" href={`/voturi?category=${encodeURIComponent(vote.laws.law_category)}`} />
+                        <CategoryBadge category={vote.laws.law_category} className="text-xs" href={`/voturi?category=${encodeURIComponent(vote.laws.law_category)}`} />
                       </div>
                     )}
                   </td>

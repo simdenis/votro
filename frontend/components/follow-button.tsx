@@ -55,8 +55,8 @@ export function FollowButton({ targetType, targetId, what }: {
               className="text-[12.5px] font-medium px-3 py-1.5 rounded-md bg-foreground text-page disabled:opacity-50">
         {state === 'busy' ? '…' : 'Abonează-mă'}
       </button>
-      <span className="text-[11px] text-faint">alerte la un vot nou / promulgare pentru {what}</span>
-      {state === 'error' && <span className="text-[11px] text-respins">Ceva n-a mers. Încearcă din nou.</span>}
+      <span className="text-xs text-faint">alerte la un vot nou / promulgare pentru {what}</span>
+      {state === 'error' && <span className="text-xs text-respins">Ceva n-a mers. Încearcă din nou.</span>}
     </form>
   )
 }

@@ -43,11 +43,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const ogImage = `${SITE_URL}/api/og/senator?id=${pid}`
 
   return {
-    title: `${name} — Fișă senator`,
+    title: `${name}, senator`,
     description: desc,
     alternates: { canonical: `/senatori/${personSlug(data.first_name, data.name)}` },
-    openGraph: { title: `${name} — Fișă senator`, description: desc, images: [{ url: ogImage, width: 1200, height: 630 }] },
-    twitter:    { card: 'summary_large_image', title: `${name} — Fișă senator`, description: desc, images: [ogImage] },
+    openGraph: { title: `${name}, senator`, description: desc, images: [{ url: ogImage, width: 1200, height: 630 }] },
+    twitter:    { card: 'summary_large_image', title: `${name}, senator`, description: desc, images: [ogImage] },
   }
 }
 

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ abbr: str
   const desc = hasPartyLine(data.abbreviation)
     ? `Coeziune internă ${data.cohesion_pct != null ? `${dec1(data.cohesion_pct)}%` : '—'}. Vezi cum au votat senatorii și deputații ${data.abbreviation}.`
     : `Vezi cum au votat parlamentarii din grupul ${data.name}.`
-  const title = `${data.abbreviation} — Coeziune și voturi`
+  const title = `${data.abbreviation}: coeziune și voturi`
   return {
     title,
     description: desc,
@@ -77,7 +77,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
           <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground">{cohesion.name}</h1>
           {noLine && (
             <p className="text-sm text-muted mt-1.5">
-              Grup de parlamentari fără partid comun — nu există linie de partid, deci nu calculăm coeziune sau devieri.
+              Grup de parlamentari fără partid comun. Nu există linie de partid, deci nu calculăm coeziune sau devieri.
             </p>
           )}
         </div>
@@ -135,7 +135,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
             <div className="overflow-x-auto">
               <table className="w-full text-[15px]">
                 <thead>
-                  <tr className="border-b-2 border-sidebar text-[11px] tracking-[0.14em] text-faint">
+                  <tr className="border-b-2 border-sidebar text-xs text-faint">
                     <th className="text-left py-2.5 px-3 font-medium">Nume</th>
                     <th className="text-right py-2.5 px-3 font-medium hidden md:table-cell">Voturi</th>
                     <th className="text-right py-2.5 px-3 font-medium">Devieri</th>
@@ -157,7 +157,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
                           <span className="text-faint" title="Fără linie de partid">—</span>
                         ) : (
                           <span className={m.deviation_pct != null && m.deviation_pct > 10 ? 'text-deviere font-bold' : 'text-muted'}>
-                            {m.deviation_pct != null && m.deviation_pct > 10 && '⚠ '}
+                            
                             {pct(m.deviation_pct)}
                           </span>
                         )}
@@ -184,7 +184,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
           <div className="overflow-x-auto">
             <table className="w-full text-[15px]">
               <thead>
-                <tr className="border-b-2 border-sidebar text-[11px] tracking-[0.14em] text-faint">
+                <tr className="border-b-2 border-sidebar text-xs text-faint">
                   <th className="text-left py-2.5 px-3 font-medium">Cod</th>
                   <th className="text-left py-2.5 px-3 font-medium hidden md:table-cell">Titlu</th>
                   <th className="text-left py-2.5 px-3 font-medium hidden sm:table-cell">Dată</th>

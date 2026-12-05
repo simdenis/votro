@@ -20,7 +20,7 @@ export default function DatePage() {
         <h1 className="font-serif text-[30px] sm:text-[40px] font-normal tracking-[-0.01em] leading-[1.05] text-foreground">Date deschise</h1>
         <p className="text-foreground leading-relaxed mt-4">
           Toate datele LaButoane sunt publice și interogabile printr-un API simplu, fără cont și fără
-          cheie — răspuns JSON sau CSV. Dacă publici ceva pe baza lor, un link către la-butoane.ro e
+          cheie, cu răspuns JSON sau CSV. Dacă publici ceva pe baza lor, un link către la-butoane.ro e
           tot ce cerem. Datele provin din sursele oficiale (senat.ro, cdep.ro) și acoperă voturile de
           plen de la începutul actualei legislaturi (20 decembrie 2024).
         </p>
@@ -29,7 +29,7 @@ export default function DatePage() {
       <section className="space-y-3">
         <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]">Constructor de interogări</h2>
         <p className="text-sm text-foreground leading-relaxed">
-          Alege ce vrei, completează câmpurile, și primești comanda gata de rulat — sau descarcă
+          Alege ce vrei, completează câmpurile, și primești comanda gata de rulat, sau descarcă
           direct fișierul. Fără cont, fără cod.
         </p>
         <ApiBuilder siteUrl={SITE} />
@@ -39,7 +39,7 @@ export default function DatePage() {
         <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]">Acces rapid</h2>
         <p className="text-sm text-foreground leading-relaxed">
           Endpoint-urile <code className="text-[12.5px] bg-raised px-1 rounded">/api/v1</code> sunt
-          publice, fără cheie și memorate în cache — adaugă{' '}
+          publice, fără cheie și memorate în cache. Adaugă{' '}
           <code className="text-[12.5px] bg-raised px-1 rounded">?format=csv</code> pentru CSV
           (se deschide direct în Excel).
         </p>
@@ -67,7 +67,7 @@ curl "${SITE}/api/v1/laws?code=L230/2025"`}</Code>
       <section className="space-y-3">
         <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]">Descărcare completă</h2>
         <p className="text-sm text-foreground leading-relaxed">
-          Pentru analize pe tot setul, ia fișierul întreg — regenerat zilnic și servit din cache, deci
+          Pentru analize pe tot setul, ia fișierul întreg, regenerat zilnic și servit din cache, deci
           nu apeși direct pe baza de date. Patru seturi:{' '}
           <code className="text-[12.5px] bg-raised px-1 rounded">voturi</code>,{' '}
           <code className="text-[12.5px] bg-raised px-1 rounded">legi</code>,{' '}

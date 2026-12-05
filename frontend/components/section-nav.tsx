@@ -32,21 +32,22 @@ export const DESPRE_SECTIONS: SectionItem[] = [
   { href: '/contribuie', label: 'Contribuie' },
 ]
 
-/** Pill sub-nav inside a top-level section (chip style shared with /legi filters). */
+/** Sub-nav inside a top-level section: plain text links, the active one in ink and
+ *  underlined (visual cleanup 2026-12-05: no pills). */
 export function SectionNav({ items }: { items: SectionItem[] }) {
   const path = usePathname()
   return (
-    <div className="flex gap-1.5 flex-wrap mb-6">
+    <div className="flex gap-x-5 gap-y-1 flex-wrap mb-6 text-sm">
       {items.map(({ href, label }) => {
         const active = path === href || path.startsWith(`${href}/`)
         return (
           <Link
             key={href}
             href={href}
-            className={`text-[13px] px-3.5 py-1.5 rounded-full border font-medium transition-colors ${
+            className={`py-1 transition-colors ${
               active
-                ? 'border-ink text-white bg-ink'
-                : 'border-rim text-foreground/75 hover:text-foreground hover:border-foreground/40 hover:bg-raised'
+                ? 'text-foreground font-semibold underline underline-offset-[6px] decoration-2'
+                : 'text-muted hover:text-foreground'
             }`}
           >
             {label}

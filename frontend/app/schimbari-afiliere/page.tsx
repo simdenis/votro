@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getSwitchers } from '@/lib/switchers'
-import { textOnColor, countNoun , personSlug } from '@/lib/utils'
+import { countNoun , personSlug, inkOnWhite } from '@/lib/utils'
 import { SectionNav, PARLAMENTARI_SECTIONS } from '@/components/section-nav'
 
 export const revalidate = 600 // ISR — CDN-cache for 10 min
@@ -32,7 +32,7 @@ export default async function TraseistiPage() {
         <p className="text-sm text-muted mt-3 max-w-2xl">
           Parlamentarii care au schimbat partidul (sau au devenit neafiliați) de la începutul
           mandatului actual. Traseul e reconstruit din partidul cu care au votat la fiecare
-          ședință de plen — de aceea apar aici doar schimbări reflectate în voturi nominale.
+          ședință de plen, de aceea apar aici doar schimbări reflectate în voturi nominale.
         </p>
       </div>
 
@@ -41,7 +41,7 @@ export default async function TraseistiPage() {
       ) : (
         <div className="space-y-8">
           <p className="text-[13px] text-muted">
-            {switchers.length} {countNoun(switchers.length, 'parlamentar', 'parlamentari')} — {' '}
+            {switchers.length} {countNoun(switchers.length, 'parlamentar', 'parlamentari')}:{' '}
             {senate.length} din Senat, {camera.length} din Cameră.
           </p>
 
@@ -67,8 +67,8 @@ export default async function TraseistiPage() {
                             <span key={i} className="flex items-center gap-1.5">
                               {i > 0 && <span className="text-faint" aria-hidden>→</span>}
                               <span
-                                className="inline-flex items-center rounded-[4px] px-2 py-0.5 text-xs font-semibold"
-                                style={{ backgroundColor: seg.color ?? '#9e9e9e', color: textOnColor(seg.color ?? '#9e9e9e') }}
+                                className="inline-flex items-center text-xs font-bold"
+                                style={{ color: inkOnWhite(seg.color ?? '#6E7480') }}
                                 title={`${fmt(seg.from_date)} – ${seg.to_date ? fmt(seg.to_date) : 'prezent'}`}
                               >
                                 {seg.abbreviation}

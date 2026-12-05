@@ -83,14 +83,14 @@ export function VoteHistory({ rows }: { rows: VoteHistoryRow[] }) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                     <span className="font-mono text-xs text-muted">{row.votes.laws?.code ?? '—'}</span>
-                    <span className="text-[10px] text-faint">{formatDate(row.votes.vote_date)}</span>
+                    <span className="text-xs text-faint">{formatDate(row.votes.vote_date)}</span>
                     {row.votes.vote_type && (
-                      <span className="text-[10px] uppercase text-faint bg-raised border border-rim rounded px-1.5 py-px">
+                      <span className="text-xs text-faint">
                         {row.votes.vote_type}
                       </span>
                     )}
                     {row.party_line_deviation && (
-                      <span className="text-[10px] bg-deviere/10 text-deviere font-bold rounded px-1.5 py-px">⚠ deviere</span>
+                      <span className="text-xs text-deviere font-bold">deviere</span>
                     )}
                   </div>
                   <p className="text-sm text-foreground truncate" title={row.votes.laws?.title ?? undefined}>

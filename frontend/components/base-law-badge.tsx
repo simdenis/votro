@@ -9,7 +9,7 @@ export function BaseLawBadges({ title }: { title: string }) {
         <span
           key={l.code}
           title={l.name}
-          className="text-[10px] font-semibold bg-white text-[var(--info-dark)] border border-[var(--ink)] rounded px-1.5 py-px whitespace-nowrap"
+          className="text-xs font-semibold text-[var(--info-dark)] whitespace-nowrap"
         >
           {l.short}
         </span>

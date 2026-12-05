@@ -67,10 +67,6 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
       <div
         className="border-t border-rim py-4 flex items-center gap-4"
       >
-        <div className="w-12 h-12 rounded-[2px] bg-raised flex items-center justify-center text-base font-extrabold text-muted flex-shrink-0 select-none">
-          {stats.first_name?.[0]}{stats.name?.[0]}
-        </div>
-
         <div className="flex-1 min-w-0">
           <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground">
             {stats.first_name} {stats.name}
@@ -79,7 +75,7 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
             <PartyBadge abbreviation={stats.party_abbr} color={stats.party_color} size="md" />
             {stats.gov_role && (
               <span
-                className="text-[10px] font-semibold bg-sidebar text-white rounded-[3px] px-1.5 py-px"
+                className="text-xs font-semibold bg-sidebar text-white rounded-[3px] px-1.5 py-px"
                 title="Membru al Guvernului actual: în funcție nu votează în plen, deci absența e structurală, nu o alegere."
               >
                 guvern · {stats.gov_role}
@@ -92,13 +88,13 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
                 erases a reserved-seat mandate. county carries the category. */}
             {stats.county === 'Minorități' && stats.party_abbr !== 'MIN' && (
               <span
-                className="text-[10px] font-semibold border border-rim text-muted rounded-[3px] px-1.5 py-px"
+                className="text-xs font-semibold border border-rim text-muted rounded-[3px] px-1.5 py-px"
                 title="Ales pe un mandat rezervat organizațiilor minorităților naționale, dar nu face parte din grupul parlamentar al minorităților. Categoria electorală ține tot mandatul; apartenența la grup se poate schimba."
               >
                 minorități
               </span>
             )}
-            <span className="text-[10px] text-faint" title="Partidul din care face parte acum. Voturile sunt atribuite afilierii curente.">afiliere curentă</span>
+            <span className="text-xs text-faint" title="Partidul din care face parte acum. Voturile sunt atribuite afilierii curente.">afiliere curentă</span>
             <span className="text-xs text-muted">
               {chamberLabel}
               {stats.county && (stats.county === 'Diaspora' ? ' · Diaspora' : ` · ${stats.county}`)}
@@ -109,7 +105,7 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
             {!stats.gov_role && stats.presence_pct != null && (
               <span
                 className={`text-xs ${100 - stats.presence_pct > 30 ? 'text-respins font-semibold' : 'text-muted'}`}
-                title="Voturi la care a participat, împărțite la toate voturile ținute în camera sa de la validarea mandatului — aceeași metrică din listă."
+                title="Voturi la care a participat, împărțite la toate voturile ținute în camera sa de la validarea mandatului, aceeași metrică din listă."
               >
                 · absență {Math.round(100 - stats.presence_pct)}%
               </span>
@@ -123,7 +119,7 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
             title={`A votat la fel ca partidul la ${parts.withParty} din ${parts.expressed} voturi exprimate. Prezența e o metrică separată (vezi „absență").`}
           >
             <LoyaltyMeter loyaltyPct={loyalty} size={112} />
-            <span className="text-[11px] text-faint tabular-nums mt-1.5">
+            <span className="text-xs text-faint tabular-nums mt-1.5">
               {parts.withParty}/{parts.expressed} exprimate
             </span>
           </div>
@@ -210,7 +206,7 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
           </h2>
           {noLine ? (
             <p className="text-sm text-faint mt-3">
-              {stats.party_abbr === 'MIN' ? 'Grupul minorităților naționale nu are' : 'Neafiliat — nu are'} o
+              {stats.party_abbr === 'MIN' ? 'Grupul minorităților naționale nu are' : 'Neafiliat: nu are'} o
               linie de partid de la care să devieze, deci nu calculăm devieri.
             </p>
           ) : (<>

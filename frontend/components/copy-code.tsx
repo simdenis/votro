@@ -25,7 +25,7 @@ export function CopyCode({ children }: { children: string }) {
       <button
         onClick={copy}
         aria-label={copied ? 'Copiat' : 'Copiază'}
-        className={`absolute top-2 right-2 px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
+        className={`absolute top-2 right-2 px-1.5 py-0.5 text-xs font-semibold transition-colors ${
           copied ? 'text-adoptat' : 'text-faint hover:text-foreground'
         }`}
       >

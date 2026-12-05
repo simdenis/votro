@@ -60,7 +60,7 @@ export function PostingCalendar() {
     <section className="mt-6 border border-rim rounded-xl p-4" id="calendar">
       <div className="flex items-baseline gap-2 flex-wrap">
         <h2 className="text-[15px] font-bold">Calendar — azi, {RO_DAYS[t.iso - 1]} {t.d}.{String(t.m).padStart(2, '0')}</h2>
-        <span className="text-[10px] uppercase tracking-wider font-semibold text-faint border border-rim rounded px-1.5 py-px">
+        <span className="text-xs font-semibold text-faint border border-rim rounded px-1.5 py-px">
           {session ? 'sesiune' : 'vacanță parlamentară'}
         </span>
       </div>
@@ -70,7 +70,7 @@ export function PostingCalendar() {
         <ul className="mt-2 flex flex-col gap-1.5">
           {today.map(s => (
             <li key={s.id} className="text-[13px] flex items-baseline gap-2 flex-wrap">
-              <span className={`text-[10px] uppercase tracking-wider font-semibold rounded px-1.5 py-px ${s.format === 'story' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+              <span className={`text-xs font-semibold rounded px-1.5 py-px ${s.format === 'story' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
                 {s.format} · {s.time}
               </span>
               <a href={`#${s.section}`} className="font-medium hover:underline">{s.title}</a>
@@ -79,7 +79,7 @@ export function PostingCalendar() {
           ))}
         </ul>
       )}
-      <div className="mt-3 grid grid-cols-7 gap-1 text-[11px]">
+      <div className="mt-3 grid grid-cols-7 gap-1 text-xs">
         {week.map(w => {
           const items = dueSlots(w.iso, w.m, w.d)
           const isToday = w.iso === t.iso
@@ -95,7 +95,7 @@ export function PostingCalendar() {
           )
         })}
       </div>
-      <p className="text-[11px] text-faint mt-2">
+      <p className="text-xs text-faint mt-2">
         Schimbările de partid se postează ca story în ziua anunțului (secțiunea „Astăzi”), nu pe calendar. Grila și motivația fiecărui slot: <code>public/posting-schedule.json</code> · <code>docs/POSTING_SCHEDULE.md</code>. Emailul „Azi pe IG” vine la 09:00.
       </p>
     </section>

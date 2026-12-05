@@ -82,7 +82,7 @@ export default async function CinePropunePage() {
               { title: 'Parlamentarii', total: parlTotal, out: parl },
             ].map(c => (
               <div key={c.title} className="border-t border-rim py-5">
-                <div className="text-[11px] font-semibold text-muted">{c.title}</div>
+                <div className="text-xs font-semibold text-muted">{c.title}</div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="font-serif text-[40px] leading-none text-foreground">{pct(c.out.lege ?? 0, c.total)}%</span>
                   <span className="text-sm text-muted">au devenit lege</span>
@@ -126,7 +126,7 @@ export default async function CinePropunePage() {
                         <li key={l.id} className="flex items-baseline gap-3 text-[14px]">
                           <span className="font-mono text-[12px] text-muted w-[86px] flex-shrink-0">{l.code}</span>
                           <Link href={`/legi/${lawSlug(l.code)}`} className="flex-1 min-w-0 text-foreground hover:underline">{l.t}</Link>
-                          <span className="text-[11px] whitespace-nowrap" style={{ color: l.o === 'in_lucru' ? 'var(--muted)' : OUTCOMES.find(o => o.key === l.o)?.color }}>
+                          <span className="text-xs whitespace-nowrap" style={{ color: l.o === 'in_lucru' ? 'var(--muted)' : OUTCOMES.find(o => o.key === l.o)?.color }}>
                             {CHIP[l.o]}
                           </span>
                         </li>

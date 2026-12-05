@@ -23,7 +23,7 @@ export function CountyMap({ selected, leaders = {} }: { selected?: string; leade
           viewBox={RO_MAP_VIEWBOX}
           className="w-full h-auto"
           role="group"
-          aria-label="Harta județelor României — alege un județ"
+          aria-label="Harta județelor României: alege un județ"
         >
           <defs>
             {hover && (leaders[hover]?.parties.length ?? 0) > 1 && (
@@ -93,19 +93,16 @@ export function CountyMap({ selected, leaders = {} }: { selected?: string; leade
 
       <div className="flex items-center justify-center gap-3 flex-wrap">
         {[
-          { judet: 'Diaspora', label: 'Diaspora — românii din străinătate' },
-          { judet: 'Minorități', label: 'Minorități naționale — aleși la nivel național' },
+          { judet: 'Diaspora', label: 'Românii din străinătate' },
+          { judet: 'Minorități', label: 'Minoritățile naționale' },
         ].map(({ judet, label }) => (
           <button
             key={judet}
             onClick={() => go(judet)}
             aria-pressed={selected === judet}
-            className={`text-sm font-medium rounded-full px-5 py-2 border transition-colors ${
-              selected === judet
-                ? 'text-white border-transparent'
-                : 'text-foreground border-rim hover:border-foreground'
+            className={`text-sm transition-colors underline underline-offset-4 ${
+              selected === judet ? 'text-foreground font-semibold' : 'text-muted hover:text-foreground'
             }`}
-            style={selected === judet ? { backgroundColor: 'var(--sidebar-bg)' } : undefined}
           >
             {label}
           </button>

@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { countNoun, personSlug, textOnColor } from '@/lib/utils'
+import { countNoun, personSlug, inkOnWhite } from '@/lib/utils'
 import { SectionNav, PARLAMENTARI_SECTIONS } from '@/components/section-nav'
 
 export const revalidate = 3600
 export const metadata: Metadata = {
   title: 'Foști parlamentari',
   description:
-    'Parlamentarii al căror mandat s-a încheiat în legislatura curentă — cu istoricul complet de voturi.',
+    'Parlamentarii al căror mandat s-a încheiat în legislatura curentă, cu istoricul complet de voturi.',
 }
 
 interface FormerMember {
@@ -64,7 +64,7 @@ export default async function FostiPage() {
         </h1>
         <p className="text-sm text-muted mt-3 max-w-2xl">
           Parlamentari al căror mandat s-a încheiat în legislatura curentă (demisie, deces,
-          incompatibilitate). Fișele lor rămân publice, cu tot istoricul de voturi — doar nu mai
+          incompatibilitate). Fișele lor rămân publice, cu tot istoricul de voturi, doar că nu mai
           apar în liste și clasamente.
         </p>
       </div>
@@ -74,7 +74,7 @@ export default async function FostiPage() {
       ) : (
         <div className="space-y-8">
           <p className="text-[13px] text-muted">
-            {members.length} {countNoun(members.length, 'mandat încheiat', 'mandate încheiate')} — {' '}
+            {members.length} {countNoun(members.length, 'mandat încheiat', 'mandate încheiate')}:{' '}
             {senate.length} în Senat, {camera.length} în Cameră.
           </p>
 
@@ -103,18 +103,15 @@ export default async function FostiPage() {
                           </Link>
                           {m.parties && (
                             <span
-                              className="inline-flex items-center rounded-[4px] px-2 py-0.5 text-xs font-semibold flex-shrink-0"
-                              style={{
-                                backgroundColor: m.parties.color ?? '#9e9e9e',
-                                color: textOnColor(m.parties.color ?? '#9e9e9e'),
-                              }}
+                              className="inline-flex items-center text-xs font-bold flex-shrink-0"
+                              style={{ color: inkOnWhite(m.parties.color ?? '#6E7480') }}
                             >
                               {m.parties.abbreviation}
                             </span>
                           )}
                           <span className="text-[13px] text-muted flex-1 text-right">
                             {m.mandate_end
-                              ? <>mandat încheiat la {fmt(m.mandate_end)}{m.mandate_end_reason ? ` — ${m.mandate_end_reason}` : ''}</>
+                              ? <>mandat încheiat la {fmt(m.mandate_end)}{m.mandate_end_reason ? ` (${m.mandate_end_reason})` : ''}</>
                               : 'mandat încheiat'}
                             {m.replaced_by && (
                               <>

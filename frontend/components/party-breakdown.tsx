@@ -74,7 +74,7 @@ export function PartyBreakdown({ rows, voters, rejection = false }: Props) {
             <div className="flex items-center justify-between mb-2">
               <PartyBadge abbreviation={p.abbr} color={p.color} />
               {noStance ? (
-                <span className="text-[10px] text-faint" title="Grup fără linie comună — voturi individuale">vot individual</span>
+                <span className="text-xs text-faint" title="Grup fără linie comună, voturi individuale">vot individual</span>
               ) : (
                 <span className="text-xs font-bold" style={{ color: stanceColor }}>
                   {stanceLabel}
@@ -85,17 +85,17 @@ export function PartyBreakdown({ rows, voters, rejection = false }: Props) {
             {/* Counts — hover a number to see who */}
             <div className="flex gap-3 text-xs text-muted tabular-nums">
               {p.for > 0 && (
-                <HoverNames people={voters?.[p.abbr]?.for ?? []} title={`${p.abbr} — ${forWord}`}>
+                <HoverNames people={voters?.[p.abbr]?.for ?? []} title={`${p.abbr}, ${forWord}`}>
                   <span><span className="text-adoptat font-semibold">{p.for}</span> {forWord}</span>
                 </HoverNames>
               )}
               {p.against > 0 && (
-                <HoverNames people={voters?.[p.abbr]?.against ?? []} title={`${p.abbr} — ${againstWord}`}>
+                <HoverNames people={voters?.[p.abbr]?.against ?? []} title={`${p.abbr}, ${againstWord}`}>
                   <span><span className="text-respins font-semibold">{p.against}</span> {againstWord}</span>
                 </HoverNames>
               )}
               {p.abstention > 0 && (
-                <HoverNames people={voters?.[p.abbr]?.abstention ?? []} title={`${p.abbr} — abțineri`}>
+                <HoverNames people={voters?.[p.abbr]?.abstention ?? []} title={`${p.abbr}, abțineri`}>
                   <span><span className="text-[var(--color-abstention)] font-semibold">{p.abstention}</span> abțineri</span>
                 </HoverNames>
               )}

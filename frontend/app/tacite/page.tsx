@@ -31,7 +31,7 @@ export default async function TacitePage() {
         </h1>
         <p className="text-sm text-muted mt-3 max-w-2xl">
           Constituția (art. 75) dă primei camere sesizate 45 de zile să se pronunțe asupra
-          unui proiect de lege — 60 pentru coduri și legi complexe. Dacă termenul expiră fără
+          unui proiect de lege (60 pentru coduri și legi complexe). Dacă termenul expiră fără
           vot, proiectul e <span className="text-foreground">considerat adoptat, fără ca cineva să fi votat</span>,
           și merge mai departe la camera decizională. Mai jos: proiectele înregistrate la
           Camera Deputaților ca primă cameră, cu termenul constituțional în curs (sursa:{' '}
@@ -41,7 +41,7 @@ export default async function TacitePage() {
             rel="noopener noreferrer"
             className="text-info hover:underline"
           >
-            cdep.ro — verificare termene legale
+            cdep.ro: verificare termene legale
           </a>
           , actualizat zilnic).
         </p>
@@ -53,7 +53,7 @@ export default async function TacitePage() {
           the newsletter is the right subscription surface here. */}
       <div className="border-t border-rim py-3.5 max-w-2xl">
         <p className="text-[13px] font-medium text-foreground mb-2">
-          Urmărim termenele astea pentru tine — sâmbăta, pe email, ce s-a votat și ce urmează să treacă tacit.
+          Urmărim termenele astea pentru tine. Sâmbăta, pe email, ce s-a votat și ce urmează să treacă tacit.
         </p>
         <NewsletterForm compact />
       </div>
@@ -64,13 +64,13 @@ export default async function TacitePage() {
         </p>
       ) : !bills.length ? (
         <p className="text-sm text-muted py-8">
-          Niciun proiect cu termen constituțional în curs — lista se actualizează zilnic.
+          Niciun proiect cu termen constituțional în curs. Lista se actualizează zilnic.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
-              <tr className="border-b-2 border-sidebar text-[11px] tracking-[0.14em] text-faint">
+              <tr className="border-b-2 border-sidebar text-xs text-faint">
                 <th className="text-left py-3 pr-4 font-medium">Expiră</th>
                 <th className="text-left py-3 pr-4 font-medium">Proiect</th>
                 <th className="text-left py-3 pr-4 font-medium hidden md:table-cell">Termen</th>
@@ -84,7 +84,7 @@ export default async function TacitePage() {
                     {b.tacit_deadline && (
                       <>
                         <DeadlineBadge deadline={b.tacit_deadline} />
-                        <span className="block text-[11px] text-muted mt-1">{formatDate(b.tacit_deadline)}</span>
+                        <span className="block text-xs text-muted mt-1">{formatDate(b.tacit_deadline)}</span>
                       </>
                     )}
                   </td>
@@ -101,7 +101,7 @@ export default async function TacitePage() {
                         {b.title.length > 140 ? b.title.slice(0, 137).trimEnd() + '…' : b.title}
                       </span>
                     )}
-                    <span className="flex flex-wrap items-center gap-x-3 font-mono text-[11px] text-muted mt-0.5">
+                    <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted mt-0.5">
                       <span>{b.code} · Camera Deputaților</span>
                       {b.source_url && (
                         <a href={b.source_url} target="_blank" rel="noopener noreferrer" className="text-info hover:underline">

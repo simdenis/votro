@@ -65,8 +65,8 @@ function StagePill({ stage }: { stage: Stage }) {
           : { color: 'var(--muted)', bg: 'var(--raised)' }
   return (
     <span
-      className="inline-flex items-center text-[10px] font-bold rounded px-1.5 py-0.5 whitespace-nowrap"
-      style={{ color: tone.color, backgroundColor: tone.bg }}
+      className="inline-flex items-center text-xs font-bold whitespace-nowrap"
+      style={{ color: tone.color }}
     >
       {STAGE_LABELS[stage]}
     </span>
@@ -175,7 +175,7 @@ export default async function InitiativePage({
         <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
-              <tr className="border-b-2 border-sidebar text-[11px] tracking-[0.14em] text-faint">
+              <tr className="border-b-2 border-sidebar text-xs text-faint">
                 <th
                   className="text-left py-3 pr-4 font-medium"
                   title="De la înregistrarea inițiativei în Parlament. Alt termen decât cel al raportului de comisie"
@@ -204,7 +204,7 @@ export default async function InitiativePage({
                       {r.registered_date ? (
                         <>
                           <span className="font-semibold text-foreground">{daysSince(r.registered_date, today)}</span>
-                          <span className="block text-[11px] text-muted mt-1">{formatDate(r.registered_date)}</span>
+                          <span className="block text-xs text-muted mt-1">{formatDate(r.registered_date)}</span>
                         </>
                       ) : (
                         <span className="text-faint">—</span>
@@ -228,7 +228,7 @@ export default async function InitiativePage({
                       ) : (
                         <span title={r.title ?? undefined} className="text-foreground font-medium">{label}</span>
                       )}
-                      <span className="flex flex-wrap items-center gap-x-3 font-mono text-[11px] text-muted mt-0.5">
+                      <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted mt-0.5">
                         {r.cdep_code && <span>{formatCdepCode(r.cdep_code)}</span>}
                         {r.senat_code && <span>{r.senat_code}</span>}
                         {isOrdinanceBill(r.title) && (
@@ -264,7 +264,7 @@ export default async function InitiativePage({
                         <span className="lg:hidden inline-flex mt-1">
                           <CategoryBadge
                             category={r.law_category}
-                            className="text-[10px] px-1.5 py-px rounded"
+                            className="text-xs px-1.5 py-px rounded"
                             href={buildUrl({ categorie: r.law_category })}
                           />
                         </span>

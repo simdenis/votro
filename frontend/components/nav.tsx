@@ -7,7 +7,7 @@ import { ReportMistake } from './report-mistake'
 import { HeaderSearch } from './header-search'
 
 /** White top header per the brand mock: glyph + wordmark, 12.5px nav with a
-    2px green underline on the active item, NEAFILIAT POLITIC mono badge. */
+    2px green underline on the active item, Neafiliat politic mono badge. */
 export function Nav() {
   return (
     <header className="sticky top-0 z-20 bg-white border-b border-rim">
@@ -25,8 +25,8 @@ export function Nav() {
             <HeaderSearch />
             <Feedback label="Feedback" className="whitespace-nowrap" />
             <ReportMistake label="Eroare" className="whitespace-nowrap" />
-            <span className="hidden xl:inline-block font-mono text-[9.5px] tracking-[0.1em] text-muted select-none whitespace-nowrap">
-              NEAFILIAT POLITIC
+            <span className="hidden xl:inline-block text-xs text-muted select-none whitespace-nowrap">
+              Neafiliat politic
             </span>
           </div>
         </div>

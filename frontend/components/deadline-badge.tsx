@@ -5,18 +5,14 @@ export { daysLeft }
 
 export function DeadlineBadge({ deadline, size = 'sm' }: { deadline: string; size?: 'sm' | 'lg' }) {
   const d = daysLeft(deadline)
-  const cls = size === 'lg'
-    ? 'inline-flex text-[15px] font-bold uppercase tracking-wide rounded-lg px-3.5 py-1.5'
-    : 'inline-flex text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5'
+  // plain coloured text, no box (visual cleanup 2026-12-05)
+  const cls = size === 'lg' ? 'inline-flex text-[17px] font-bold' : 'inline-flex text-[13px] font-bold'
   if (d < 0) {
-    return <span className={`${cls} bg-raised text-muted`}>termen depășit</span>
+    return <span className={`${cls} text-muted`}>termen depășit</span>
   }
   const urgent = d <= 10
   return (
-    <span
-      className={`${cls} text-white`}
-      style={{ backgroundColor: urgent ? 'var(--color-against)' : 'var(--sidebar-bg)' }}
-    >
+    <span className={cls} style={{ color: urgent ? 'var(--color-against-dark)' : 'var(--text)' }}>
       {d === 0 ? 'azi' : `${d} ${countNoun(d, 'zi', 'zile')}`}
     </span>
   )

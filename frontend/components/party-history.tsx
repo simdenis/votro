@@ -78,10 +78,10 @@ export function PartyHistory({ history, currentParty }: Props) {
                 </div>
 
                 <div className="text-center">
-                  <p className="text-[10px] text-foreground font-medium leading-tight">
+                  <p className="text-xs text-foreground font-medium leading-tight">
                     {fmt(entry.from_date)} – {isCurrent ? 'prezent' : fmt(entry.to_date!)}
                   </p>
-                  <p className="text-[10px] text-faint leading-tight mt-0.5">
+                  <p className="text-xs text-faint leading-tight mt-0.5">
                     {duration(entry.from_date, entry.to_date)}
                   </p>
                 </div>

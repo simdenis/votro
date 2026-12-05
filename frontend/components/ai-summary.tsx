@@ -38,21 +38,21 @@ export function AiSummary({
   return (
     <div className="border-t border-rim py-5">
       <div className="flex items-center gap-2 mb-2 flex-wrap">
-        <p className="text-[11px] font-semibold text-muted">
+        <p className="text-xs font-semibold text-muted">
           {motivare ? 'Ce face proiectul' : 'Pe scurt'}
         </p>
         {isAi && (
           <span
-            className="text-[9px] font-semibold text-muted bg-raised border border-rim rounded px-1.5 py-px"
-            title="Text generat automat dintr-un model AI pe baza documentelor oficiale ale proiectului. Poate conține erori — verifică sursa."
+            className="text-xs text-muted"
+            title="Text generat automat dintr-un model AI pe baza documentelor oficiale ale proiectului. Poate conține erori, verifică sursa."
           >
-            generat automat · poate conține erori
+            · scris automat, verifică sursa
           </span>
         )}
         {titleOnly && (
           <span
-            className="text-[9px] font-semibold text-amber-700 dark:text-amber-500 bg-raised border border-rim rounded px-1.5 py-px"
-            title="Documentele oficiale (textul proiectului, expunerea de motive) nu au putut fi citite — rezumatul reflectă doar titlul oficial."
+            className="text-xs font-semibold text-amber-700"
+            title="Documentele oficiale (textul proiectului, expunerea de motive) nu au putut fi citite, rezumatul reflectă doar titlul oficial."
           >
             rezumat generat doar din titlu
           </span>
@@ -61,7 +61,7 @@ export function AiSummary({
       <p className="text-[15px] text-foreground leading-relaxed">{text}</p>
       {motivare && (
         <>
-          <p className="text-[11px] font-semibold text-muted mt-4 mb-2">
+          <p className="text-xs font-semibold text-muted mt-4 mb-2">
             Motivarea inițiatorilor
           </p>
           {/* the sponsors' own case for the bill, quoted from the expunere de
@@ -73,12 +73,12 @@ export function AiSummary({
         // frames time-relative statements ("amână până la 1 ian 2026") as the
         // proposal's original intent, so an old summary doesn't read as a
         // current claim about the promulgated law
-        <p className="text-[11px] text-faint mt-1.5 italic">
+        <p className="text-xs text-faint mt-1.5 italic">
           Rezumă forma inițială a proiectului, nu neapărat legea promulgată. Datele și cifrele
           menționate pot fi depășite; textul oficial e în PDF.
         </p>
       )}
-      <div className="mt-3.5 pt-3 border-t border-rim flex items-center justify-between gap-x-4 gap-y-1.5 flex-wrap text-[11px] text-faint">
+      <div className="mt-3.5 pt-3 border-t border-rim flex items-center justify-between gap-x-4 gap-y-1.5 flex-wrap text-xs text-faint">
         <div className="flex items-center gap-3 flex-wrap">
           {billPdfUrl && (
             <a href={billPdfUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground underline underline-offset-2">

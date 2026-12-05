@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     ? plainSummary(law.summary)
     : `${law.code}: ${(law.title ?? '').trim()}`).slice(0, 300)
   const og = `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/api/og/lawlink?id=${law.law_id}`
-  const title = `${law.code} — ${(law.title ?? '').slice(0, 60)}`
+  const title = `${law.code}: ${(law.title ?? '').slice(0, 60)}`
   return {
     title,
     description: desc,
@@ -147,7 +147,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
       <div>
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <span className="font-mono text-sm font-bold text-muted">{law.code}</span>
-          {law.law_category && <CategoryBadge category={law.law_category} className="text-[10px]" />}
+          {law.law_category && <CategoryBadge category={law.law_category} className="text-xs" />}
           <BaseLawBadges title={law.title} />
         </div>
         {/* the big line is the plain short title; the official title stays, small (owner, 2026-12-04) */}
@@ -336,7 +336,7 @@ function ChamberSection({
       ) : (
         <>
           {date && (
-            <p className="text-[11px] text-muted mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               {formatDate(date)}
               {rejection && ' · vot pe raportul de respingere'}
             </p>
@@ -361,7 +361,7 @@ function ChamberSection({
             </div>
           </div>
           {rows.length > 0 && (
-            <ul className="mt-2 grid grid-cols-2 gap-x-3 text-[11px] leading-[18px] tabular-nums">
+            <ul className="mt-2 grid grid-cols-2 gap-x-3 text-xs leading-[18px] tabular-nums">
               {rows.map(p => (
                 <li key={p.abbr} className="flex items-baseline justify-between gap-2 min-w-0">
                   <span className="font-semibold truncate" style={{ color: p.color }}>{p.abbr}</span>
@@ -374,7 +374,7 @@ function ChamberSection({
               ))}
             </ul>
           )}
-          <Link href={`/voturi/${voteId}`} className="mt-2 inline-flex text-[11px] text-muted hover:text-foreground underline underline-offset-2">
+          <Link href={`/voturi/${voteId}`} className="mt-2 inline-flex text-xs text-muted hover:text-foreground underline underline-offset-2">
             Voturi individuale
           </Link>
         </>

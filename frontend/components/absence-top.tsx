@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { textOnColor } from '@/lib/utils'
+import { inkOnWhite } from '@/lib/utils'
 import { InfoHint } from '@/components/info-hint'
 
 type Item = {
@@ -60,10 +60,10 @@ export function AbsenceTop({ senators, deputies }: { senators: Item[]; deputies:
             className="border-t border-rim flex items-center justify-between gap-2 py-2 transition-colors hover:bg-raised/60"
           >
             <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-foreground min-w-0">
-              <span className="text-[10px] text-faint tabular-nums w-4 flex-shrink-0">{page * PAGE + i + 1}.</span>
+              <span className="text-xs text-faint tabular-nums w-4 flex-shrink-0">{page * PAGE + i + 1}.</span>
               <span
-                className="text-[9px] uppercase font-bold px-1 py-px rounded-[2px] flex-shrink-0"
-                style={{ backgroundColor: s.party_color || '#9e9e9e', color: textOnColor(s.party_color || '#9e9e9e') }}
+                className="text-xs font-bold flex-shrink-0"
+                style={{ color: inkOnWhite(s.party_color || '#6E7480') }}
               >
                 {s.party_abbr}
               </span>
@@ -84,7 +84,7 @@ export function AbsenceTop({ senators, deputies }: { senators: Item[]; deputies:
             <span className="flex flex-col items-end flex-shrink-0">
               <span className="text-[13px] font-bold tabular-nums text-respins leading-tight">{Math.round(100 - s.presence_pct)}%</span>
               {s.chamber_votes ? (
-                <span className="text-[9px] text-faint tabular-nums leading-tight">
+                <span className="text-xs text-faint tabular-nums leading-tight">
                   din {s.chamber_votes} voturi
                 </span>
               ) : null}
@@ -97,15 +97,15 @@ export function AbsenceTop({ senators, deputies }: { senators: Item[]; deputies:
           <button
             onClick={() => setPage(p => Math.max(0, p - 1))}
             disabled={page === 0}
-            className="text-[11px] text-muted disabled:opacity-40 hover:text-foreground transition-colors"
+            className="text-xs text-muted disabled:opacity-40 hover:text-foreground transition-colors"
           >
             ← Anterior
           </button>
-          <span className="text-[11px] text-faint tabular-nums">{page + 1}/{pages}</span>
+          <span className="text-xs text-faint tabular-nums">{page + 1}/{pages}</span>
           <button
             onClick={() => setPage(p => Math.min(pages - 1, p + 1))}
             disabled={page === pages - 1}
-            className="text-[11px] text-muted disabled:opacity-40 hover:text-foreground transition-colors"
+            className="text-xs text-muted disabled:opacity-40 hover:text-foreground transition-colors"
           >
             Următorii
           </button>
