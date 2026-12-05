@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { formatDate, isUuid, lawSlug, slugToCode, countNoun, plainSummary } from '@/lib/utils'
+import { formatDate, isUuid, lawSlug, slugToCode, countNoun, plainSummary, compressOfficialTitle } from '@/lib/utils'
 import { DeadlineBadge, daysLeft } from '@/components/deadline-badge'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
 import type { PendingBill } from '@/lib/types'
@@ -80,7 +80,7 @@ export default async function TacitBillPage({ params }: { params: Promise<{ id: 
         {/* Short neutral title (or the official one) is the H1; the AI summary sits
             under it, labelled before it is read, never in the place of authority. */}
         <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground">
-          {headline || bill.title || bill.code}
+          {headline || compressOfficialTitle(bill.title) || bill.code}
         </h1>
         {headline && bill.title && (
           <p className="text-[13px] text-muted mt-3 leading-relaxed">

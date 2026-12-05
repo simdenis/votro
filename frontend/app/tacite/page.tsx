@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { formatDate, lawSlug, plainSummary } from '@/lib/utils'
+import { formatDate, lawSlug, plainSummary, compressOfficialTitle } from '@/lib/utils'
 import { getTacitHeadlines } from '@/lib/tacit-headlines'
 import { daysLeft } from '@/lib/deadline'
 import type { PendingBill } from '@/lib/types'
@@ -77,7 +77,7 @@ export default async function TacitePage() {
                   </Link>
                 )}
                 <Link href={href} className="block font-serif text-[20px] leading-[1.25] mt-6 hover:underline underline-offset-4">
-                  {heads[b.code] || plainSummary(b.summary) || b.title || b.code}
+                  {heads[b.code] || plainSummary(b.summary) || compressOfficialTitle(b.title) || b.code}
                 </Link>
                 <div className="mt-auto pt-6 text-[13px] leading-relaxed">
                   <span className="block font-semibold tabular-nums">

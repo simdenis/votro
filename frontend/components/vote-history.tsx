@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { formatDate, choiceLabel, capFirst, isRejectionVote } from '@/lib/utils'
+import { formatDate, choiceLabel, capFirst, isRejectionVote, compressOfficialTitle } from '@/lib/utils'
 import { coverColor } from '@/lib/category-colors'
 import type { VoteHistoryRow } from '@/lib/types'
 
@@ -10,7 +10,7 @@ import type { VoteHistoryRow } from '@/lib/types'
  *  title, the vote subject. The AI headlines lean clickbait, so they come later. */
 export function lawLabel(row: VoteHistoryRow): string {
   const l = row.votes.laws
-  return capFirst(l?.titlu || l?.pc_titlu || l?.headline || l?.title || row.votes.description || '') || 'Vot procedural (fără lege identificată)'
+  return capFirst(l?.titlu || l?.pc_titlu || l?.headline || compressOfficialTitle(l?.title) || row.votes.description || '') || 'Vot procedural (fără lege identificată)'
 }
 
 const PAGE = 20
