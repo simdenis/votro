@@ -995,7 +995,7 @@ _CATEGORY_RULES: list[tuple[str, str]] = [
     ("Energie",       r"energie|petrol|gaze|electricitate|nuclear|regenerab|cărbune|combustibil"),
     ("Apărare",       r"apărare|militar|armată|securitate națională|nato|armament|servicii secrete"),
     ("Economie",      r"fiscal|buget|impozit|taxe|tva|financiar|datorie publică|economie|comerț|investiț|capital|bursă"),
-    ("Tehnologie",    r"digital|informatică|cibernetic|date personale|gdpr|inteligență artificială|software|cloud|internet"),
+    ("Infrastructură", r"digital|informatică|cibernetic|date personale|gdpr|inteligență artificială|software|cloud|internet"),
     ("Administrație", r"administraț|funcționar public|primărie|consiliu local|descentralizar|servicii publice"),
 ]
 

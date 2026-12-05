@@ -12,7 +12,6 @@ const TOPIC_TAGS: Record<string, string[]> = {
   'Agricultură': ['#agricultura', '#fermieri', '#alimente'],
   'Administrație': ['#administratie', '#primarii', '#romania'],
   'Infrastructură': ['#infrastructura', '#autostrazi', '#constructii'],
-  'Tehnologie': ['#tehnologie', '#digital', '#online'],
   'Apărare': ['#aparare', '#armata', '#securitate'],
   'Electoral': ['#alegeri', '#vot', '#democratie'],
 }

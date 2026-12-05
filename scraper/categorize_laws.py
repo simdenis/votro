@@ -38,7 +38,7 @@ CATEGORIES = [
     # "Electoral" added in migration 050: without it, laws on elections,
     # referendums and party financing had no home and the model filed them
     # under whatever was nearest (usually Transport or Administrație).
-    "Economie", "Tehnologie", "Administrație", "Electoral",
+    "Economie", "Administrație", "Electoral",
 ]
 
 PROMPT = f"""Categorizează această lege românească într-una din categoriile:
@@ -49,7 +49,8 @@ Reguli:
 - Alege categoria după DOMENIUL legii, nu după cuvinte izolate din titlu. O lege
   despre "autorizarea" a ceva sau despre "autorităţile" locale nu e Infrastructură.
 - Transportul (vehicule, trafic, transport de persoane/mărfuri), drumurile, căile
-  ferate, porturile şi aeroporturile sunt Infrastructură.
+  ferate, porturile, aeroporturile, internetul, serviciile digitale şi
+  tehnologia sunt Infrastructură.
 - Legile despre alegeri, referendumuri, campanii sau finanţarea partidelor sunt Electoral.
 - Dacă niciuna nu se potriveşte clar, răspunde NICIUNA. Nu ghici.
 
