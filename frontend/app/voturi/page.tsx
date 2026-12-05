@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { KEEP_NON_PROCEDURAL } from '@/lib/vote-filters'
-import { capFirst, isRejectionVote } from '@/lib/utils'
+import { capFirst, compressOfficialTitle, isRejectionVote, shortLawTitle } from '@/lib/utils'
 import { VoteFilter } from '@/components/vote-filter'
 import type { VoteWithLaw } from '@/lib/types'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
@@ -25,10 +25,13 @@ function dayName(iso: string): string {
 
 type LawLite = { code: string; title: string; headline: string | null; law_category: string | null; titlu?: string | null; pc_titlu?: string | null }
 
-/** plain title: explainer, then pro/contra, then the headline unless it shouts (! or ?), then the official one */
+/** the short title everywhere (owner): shortLawTitle for laws, the compressed
+ *  description for votes without a law; the official one only in title= */
 function plainTitle(l: LawLite | null, description: string | null): string {
-  const h = l?.headline && !/[!?]/.test(l.headline) ? l.headline : null
-  return capFirst((l?.titlu || l?.pc_titlu || h || l?.title || description || 'Vot procedural, fără lege identificată').trim())
+  const t = l
+    ? shortLawTitle({ title: l.title, headline: l.headline, explainer: l.titlu ? { titlu: l.titlu } : null, pro_contra: l.pc_titlu ? { titlu: l.pc_titlu } : null })
+    : compressOfficialTitle(description)
+  return capFirst(t) || 'Vot procedural, fără lege identificată'
 }
 
 export default async function VotesPage({

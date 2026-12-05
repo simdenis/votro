@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { partyOf } from '@/lib/party'
-import { formatDate, shortLawTitle, choiceLabel, choiceColor, countNoun, capFirst, lawSlug, personSlug, CHAMBER_SEATS, isRejectionVote } from '@/lib/utils'
+import { formatDate, shortLawTitle, compressOfficialTitle, choiceLabel, choiceColor, countNoun, capFirst, lawSlug, personSlug, CHAMBER_SEATS, isRejectionVote } from '@/lib/utils'
 import { PartyBadge } from '@/components/party-badge'
 import { AiSummary } from '@/components/ai-summary'
 import { VotePartyBars } from '@/components/vote-party-bars'
@@ -43,8 +43,7 @@ export async function generateMetadata({
   if (!vote) notFound()
 
   const code    = vote.laws?.code ?? 'Vot de plen'
-  const title   = vote.laws?.title ?? vote.description ?? 'Vot fără lege asociată'
-  const short   = title.length > 60 ? title.slice(0, 60) + '…' : title
+  const short   = capFirst(vote.laws ? shortLawTitle(vote.laws) : compressOfficialTitle(vote.description)) || 'Vot fără lege asociată'
   const outcome = vote.outcome === 'adoptat' ? 'adoptat' : vote.outcome === 'respins' ? 'respins' : null
   const desc    = [
     `${vote.laws?.code ? `Proiectul ${vote.laws.code}` : 'Votul'}${outcome ? ` a fost ${outcome}` : ''} pe ${formatDate(vote.vote_date)}.`,
@@ -146,7 +145,9 @@ export default async function VoteDetail({
   const resultLine = vote.outcome === 'adoptat' ? `Adoptată de ${vote.chamber === 'deputies' ? 'Cameră' : 'Senat'}`
     : vote.outcome === 'respins' ? `Respinsă de ${vote.chamber === 'deputies' ? 'Cameră' : 'Senat'}`
     : 'Fără rezultat înregistrat'
-  const title = capFirst((vote.laws ? shortLawTitle(vote.laws) : '') || vote.description || '') || 'Vot fără lege asociată'
+  const title = capFirst(vote.laws ? shortLawTitle(vote.laws) : compressOfficialTitle(vote.description)) || 'Vot fără lege asociată'
+  // the long official text (law title or vote description) only inside «Titlul oficial»
+  const official = vote.laws?.title?.trim() || vote.description?.trim() || ''
   const deviatorCount = senatorVotes?.filter(sv => sv.party_line_deviation).length ?? 0
   const sourceUrl     = voteSourceUrl(vote)
   const isDep         = vote.chamber === 'deputies'
@@ -209,10 +210,10 @@ export default async function VoteDetail({
             {[vote.laws?.law_category, vote.laws?.code ?? 'Vot de plen', chamberName, formatDate(vote.vote_date)].filter(Boolean).join(' · ')}
           </div>
           <h1 className="font-serif text-[28px] sm:text-[36px] leading-[1.12] mt-3 max-w-[30ch] text-balance" style={{ color: coverFg }}>{title}</h1>
-          {vote.laws?.title && shortLawTitle(vote.laws) !== vote.laws.title.trim() && (
+          {official && official !== title && (
             <details className="mt-3 text-[13px] max-w-[80ch]">
               <summary className="cursor-pointer select-none w-fit underline underline-offset-2">Titlul oficial</summary>
-              <p className="mt-1.5 leading-snug">{capFirst(vote.laws.title)}</p>
+              <p className="mt-1.5 leading-snug">{capFirst(official)}</p>
             </details>
           )}
           {vote.law_id && vote.laws && (
@@ -278,7 +279,7 @@ export default async function VoteDetail({
             <ShareButtons
               url={`${SITE_URL}/voturi/${vote.id}`}
               card={{ src: `/api/og/vote?id=${vote.id}`, filename: `labutoane-vot-${(vote.laws?.code ?? 'plen').replace(/[^\w]+/g, '-')}.png` }}
-              tweet={`${vote.laws?.code ?? 'Vot de plen'}: ${(vote.laws?.title ?? vote.description ?? 'vot fără lege asociată').slice(0, 80)}. ${vote.outcome === 'adoptat' ? 'Adoptată' : vote.outcome === 'respins' ? 'Respinsă' : ''} cu ${vote.for_count ?? 0} ${rejection ? 'pentru respingere' : 'pentru'} și ${vote.against_count ?? 0} împotrivă. ${SITE_URL}/voturi/${vote.id}`}
+              tweet={`${vote.laws?.code ?? 'Vot de plen'}: ${title}. ${vote.outcome === 'adoptat' ? 'Adoptată' : vote.outcome === 'respins' ? 'Respinsă' : ''} cu ${vote.for_count ?? 0} ${rejection ? 'pentru respingere' : 'pentru'} și ${vote.against_count ?? 0} împotrivă. ${SITE_URL}/voturi/${vote.id}`}
             />
             {deviatorCount > 0 && (
               <CardDownload
