@@ -9,7 +9,6 @@ import { OutcomeBadge } from '@/components/outcome-badge'
 import { PartyBreakdown } from '@/components/party-breakdown'
 import { AiSummary } from '@/components/ai-summary'
 import { LawExplainer } from '@/components/law-explainer'
-import { LawProContra } from '@/components/law-pro-contra'
 import { ShareButtons } from '@/components/share-buttons'
 import type { ProContra } from '@/components/cards/args-card'
 import { SeatArc } from '@/components/seat-arc'
@@ -161,11 +160,38 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
           </div>
         )}
 
-        {lawRow?.pro_contra?.pentru && (
-          <div className={lawRow.explainer ? '' : 'mt-5'}>
-            <LawProContra pc={lawRow.pro_contra} withExplainer={!!lawRow.explainer} code={law.code} />
-          </div>
-        )}
+        {/* the two chamber votes sit right under «Pe scurt», where pro/contra was (owner, 2026-12-05) */}
+        <div className="mt-6 space-y-6">
+        <ChamberSection
+          chamber="Senat"
+          voteId={law.senate_vote_id}
+          date={law.senate_vote_date}
+          outcome={law.senate_outcome}
+          forCount={law.senate_for}
+          againstCount={law.senate_against}
+          abstentionCount={law.senate_abstentions}
+          breakdown={senateBreakdown}
+          absentCount={senateAbsent?.absent ?? null}
+          notVotedCount={senateAbsent?.notVoted ?? 0}
+          rejection={senateAbsent?.rejection ?? false}
+          passed={!!law.presidential_status}
+        />
+
+        <ChamberSection
+          chamber="Camera Deputaților"
+          voteId={law.camera_vote_id}
+          date={law.camera_vote_date}
+          outcome={law.camera_outcome}
+          forCount={law.camera_for}
+          againstCount={law.camera_against}
+          abstentionCount={law.camera_abstentions}
+          breakdown={cameraBreakdown}
+          absentCount={cameraAbsent?.absent ?? null}
+          notVotedCount={cameraAbsent?.notVoted ?? 0}
+          rejection={cameraAbsent?.rejection ?? false}
+          passed={!!law.presidential_status}
+        />
+        </div>
 
         {law.summary && (() => {
           const summary = (
@@ -257,36 +283,6 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
         <LawTimeline law={law} />
       </div>
 
-      {/* Chamber sections */}
-      <ChamberSection
-        chamber="Senat"
-        voteId={law.senate_vote_id}
-        date={law.senate_vote_date}
-        outcome={law.senate_outcome}
-        forCount={law.senate_for}
-        againstCount={law.senate_against}
-        abstentionCount={law.senate_abstentions}
-        breakdown={senateBreakdown}
-        absentCount={senateAbsent?.absent ?? null}
-        notVotedCount={senateAbsent?.notVoted ?? 0}
-        rejection={senateAbsent?.rejection ?? false}
-        passed={!!law.presidential_status}
-      />
-
-      <ChamberSection
-        chamber="Camera Deputaților"
-        voteId={law.camera_vote_id}
-        date={law.camera_vote_date}
-        outcome={law.camera_outcome}
-        forCount={law.camera_for}
-        againstCount={law.camera_against}
-        abstentionCount={law.camera_abstentions}
-        breakdown={cameraBreakdown}
-        absentCount={cameraAbsent?.absent ?? null}
-        notVotedCount={cameraAbsent?.notVoted ?? 0}
-        rejection={cameraAbsent?.rejection ?? false}
-        passed={!!law.presidential_status}
-      />
     </div>
   )
 }

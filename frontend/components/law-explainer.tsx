@@ -26,9 +26,6 @@ function senatPdf(code: string, form: string): string | null {
 export function LawExplainer({ data, source, code, hideTitle = false }: { data: LawExplainerData; source: string | null; code: string; hideTitle?: boolean }) {
   const form = (source ?? '').split('+')[0]
   const pdf = senatPdf(code, form)
-  const reportHref =
-    `mailto:siminiucdenis@gmail.com?subject=${encodeURIComponent(`Eroare explicație — ${code}`)}` +
-    `&body=${encodeURIComponent(`Explicația afișată:\n„${data.titlu}"\n\nCe e greșit / imprecis:\n`)}`
   const details = data.ce_se_schimba.length > 0 || data.neclar
   // «acum» only: the before-state is background nobody asked for (owner, 2026-12-04)
 
@@ -76,7 +73,6 @@ export function LawExplainer({ data, source, code, hideTitle = false }: { data: 
       )}
 
       <div className="mt-4 pt-3 border-t border-rim flex items-center gap-x-4 gap-y-1.5 flex-wrap text-[11px] text-faint">
-        <a href={reportHref} className="hover:text-foreground underline underline-offset-2">Raportează o eroare</a>
         {pdf && (
           <a href={pdf} target="_blank" rel="noopener noreferrer" className="hover:text-foreground underline underline-offset-2">
             {`Sursa: ${FORM_LABEL[form] ?? 'textul legii'} (PDF)`}

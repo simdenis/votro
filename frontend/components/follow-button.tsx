@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-// "🔔 Urmărește" — follow a law or MP by email (double opt-in). Expands to an
+// "Urmărește" — follow a law or MP by email (double opt-in). Expands to an
 // email field, posts to /api/alerts/subscribe, then tells you to confirm.
 export function FollowButton({ targetType, targetId, what }: {
   targetType: 'law' | 'politician'
@@ -38,7 +38,7 @@ export function FollowButton({ targetType, targetId, what }: {
     return (
       <button onClick={() => setOpen(true)}
               className="inline-flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-md border border-rim text-muted hover:text-foreground hover:bg-raised transition-colors">
-        🔔 Urmărește
+        Urmărește
       </button>
     )
   }

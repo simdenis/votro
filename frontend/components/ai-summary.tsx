@@ -34,9 +34,6 @@ export function AiSummary({
 }) {
   const text = plainSummary(summary)
   const titleOnly = summarySource === 'title'
-  const reportHref =
-    `mailto:siminiucdenis@gmail.com?subject=${encodeURIComponent(`Eroare rezumat — ${code ?? 'lege'}`)}` +
-    `&body=${encodeURIComponent(`Rezumatul afișat:\n„${text}"\n\nCe e greșit / imprecis:\n`)}`
 
   return (
     <div className="border-t border-rim py-5">
@@ -83,11 +80,6 @@ export function AiSummary({
       )}
       <div className="mt-3.5 pt-3 border-t border-rim flex items-center justify-between gap-x-4 gap-y-1.5 flex-wrap text-[11px] text-faint">
         <div className="flex items-center gap-3 flex-wrap">
-          {isAi && (
-            <a href={reportHref} className="hover:text-foreground underline underline-offset-2">
-              Raportează o eroare
-            </a>
-          )}
           {billPdfUrl && (
             <a href={billPdfUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground underline underline-offset-2">
               Sursa: textul proiectului (PDF)
