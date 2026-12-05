@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { formatDate, lawSlug, plainSummary } from '@/lib/utils'
 import { getTacitHeadlines } from '@/lib/tacit-headlines'
-import { DeadlineBadge } from '@/components/deadline-badge'
+import { daysLeft } from '@/lib/deadline'
 import type { PendingBill } from '@/lib/types'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
 import { NewsletterForm } from '@/components/newsletter-form'
@@ -23,13 +23,13 @@ export default async function TacitePage() {
   const bills = (data as PendingBill[] | null) ?? []
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <SectionNav items={LEGI_SECTIONS} />
       <div>
-        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal tracking-[-0.01em] leading-[1.05] text-foreground">
-          Termene tacite
+        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal leading-[1.05] text-foreground">
+          Legi care pot trece fără vot
         </h1>
-        <p className="text-sm text-muted mt-3 max-w-2xl">
+        <p className="text-[15px] text-muted mt-3 max-w-2xl leading-relaxed">
           Constituția (art. 75) dă primei camere sesizate 45 de zile să se pronunțe asupra
           unui proiect de lege (60 pentru coduri și legi complexe). Dacă termenul expiră fără
           vot, proiectul e <span className="text-foreground">considerat adoptat, fără ca cineva să fi votat</span>,
@@ -39,23 +39,12 @@ export default async function TacitePage() {
             href="https://www.cdep.ro/ords/pls/proiecte/upl_pck2015.termene_camera1"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-info hover:underline"
+            className="text-foreground underline underline-offset-2"
           >
-            cdep.ro: verificare termene legale
+            cdep.ro, verificare termene legale
           </a>
           , actualizat zilnic).
         </p>
-      </div>
-
-      {/* Deadlines are the one thing that moves during recess — the reader who
-          cares about them today is exactly the one who wants the Saturday
-          digest. The follow-per-law system only covers laws already voted, so
-          the newsletter is the right subscription surface here. */}
-      <div className="border-t border-rim py-3.5 max-w-2xl">
-        <p className="text-[13px] font-medium text-foreground mb-2">
-          Urmărim termenele astea pentru tine. Sâmbăta, pe email, ce s-a votat și ce urmează să treacă tacit.
-        </p>
-        <NewsletterForm compact />
       </div>
 
       {error ? (
@@ -67,68 +56,62 @@ export default async function TacitePage() {
           Niciun proiect cu termen constituțional în curs. Lista se actualizează zilnic.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-[15px]">
-            <thead>
-              <tr className="border-b-2 border-sidebar text-xs text-faint">
-                <th className="text-left py-3 pr-4 font-medium">Expiră</th>
-                <th className="text-left py-3 pr-4 font-medium">Proiect</th>
-                <th className="text-left py-3 pr-4 font-medium hidden md:table-cell">Termen</th>
-                <th className="text-left py-3 pr-4 font-medium hidden lg:table-cell">Comisie</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bills.map(b => (
-                <tr key={b.id} className="border-b border-rim hover:bg-raised transition-colors">
-                  <td className="py-3 pr-4 whitespace-nowrap">
-                    {b.tacit_deadline && (
-                      <>
-                        <DeadlineBadge deadline={b.tacit_deadline} />
-                        <span className="block text-xs text-muted mt-1">{formatDate(b.tacit_deadline)}</span>
-                      </>
-                    )}
-                  </td>
-                  <td className="py-3 pr-4 max-w-xl">
-                    {/* title links to our own detail page (countdown + context);
-                        the official fișa/PDF links stay as secondary sources */}
-                    {/* short headline (scraper/tacit_headlines.py), else the plain
-                        summary; the official title drops to a secondary line */}
-                    <Link href={`/tacite/${lawSlug(b.code)}`} className="text-foreground hover:underline font-medium">
-                      {heads[b.code] || plainSummary(b.summary) || b.title || b.code}
-                    </Link>
-                    {b.summary && b.title && (
-                      <span className="block text-[11.5px] text-faint mt-1 leading-snug">
-                        {b.title.length > 140 ? b.title.slice(0, 137).trimEnd() + '…' : b.title}
-                      </span>
-                    )}
-                    <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted mt-0.5">
-                      <span>{b.code} · Camera Deputaților</span>
+        // «Tacite A» (owner pick 2026-12-05): amber cards with the day count big,
+        // like the home. The card isn't one link: the source links sit inside it.
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {bills.map(b => {
+            const days = b.tacit_deadline ? daysLeft(b.tacit_deadline) : null
+            const href = `/tacite/${lawSlug(b.code)}`
+            return (
+              <div
+                key={b.id}
+                className="flex flex-col min-h-[300px] p-6 sm:p-7"
+                style={{ backgroundColor: 'var(--color-abstention)', color: 'var(--ink)' }}
+              >
+                {days != null && (
+                  <Link href={href} className="block hover:opacity-80 transition-opacity">
+                    <span className="block font-serif text-[64px] sm:text-[72px] leading-[0.95] font-semibold tabular-nums">{Math.max(days, 0)}</span>
+                    <span className="block text-[14px] font-semibold mt-1">
+                      {days < 0 ? 'termen depășit' : `${days === 1 ? 'zi' : 'zile'} până trece fără vot`}
+                    </span>
+                  </Link>
+                )}
+                <Link href={href} className="block font-serif text-[20px] leading-[1.25] mt-6 hover:underline underline-offset-4">
+                  {heads[b.code] || plainSummary(b.summary) || b.title || b.code}
+                </Link>
+                <div className="mt-auto pt-6 text-[13px] leading-relaxed">
+                  <span className="block font-semibold tabular-nums">
+                    {b.code} · Camera Deputaților{b.tacit_deadline ? ` · termen ${formatDate(b.tacit_deadline).replace(/^0/, '')}` : ''}
+                  </span>
+                  {/* several committees arrive glued together: «… Comisia pentru …» */}
+                  {b.committee && <span className="line-clamp-2">{b.committee.replace(/\s+(?=Comisia\b)/g, '; ')}</span>}
+                  {(b.source_url || b.pdf_url) && (
+                    <span className="flex flex-wrap gap-x-4 mt-2 pt-2 border-t border-[color:var(--ink)]/25">
                       {b.source_url && (
-                        <a href={b.source_url} target="_blank" rel="noopener noreferrer" className="text-info hover:underline">
-                          sursa: fișa cdep.ro
-                        </a>
+                        <a href={b.source_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">fișa cdep.ro</a>
                       )}
                       {b.pdf_url && (
-                        <a href={b.pdf_url} target="_blank" rel="noopener noreferrer" className="text-info hover:underline">
-                          PDF proiect
-                        </a>
+                        <a href={b.pdf_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">PDF proiect</a>
                       )}
                     </span>
-                  </td>
-                  <td className="py-3 pr-4 text-muted text-sm hidden md:table-cell whitespace-nowrap">
-                    {b.term_days ?? '—'}
-                  </td>
-                  <td className="py-3 pr-4 text-muted text-sm hidden lg:table-cell max-w-xs">
-                    {b.committee ?? '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
 
-      <p className="text-xs text-faint max-w-2xl">
+      {/* Deadlines are the one thing that moves during recess — the reader who
+          cares about them today is exactly the one who wants the Saturday digest. */}
+      <div className="border-t border-rim pt-5 max-w-2xl">
+        <p className="text-[14px] font-medium text-foreground mb-2">
+          Urmărim termenele astea pentru tine. Sâmbăta, pe email, ce s-a votat și ce urmează să treacă tacit.
+        </p>
+        <NewsletterForm compact />
+      </div>
+
+      <p className="text-xs text-muted max-w-2xl">
         Termenul curge de la prezentarea în Biroul permanent și se suspendă în vacanțele
         parlamentare; datele de mai sus sunt termenele oficiale publicate de Camera Deputaților.
         Proiectele cu Senatul ca primă cameră nu au o listă publică echivalentă.
