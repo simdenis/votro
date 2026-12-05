@@ -3,6 +3,7 @@ import { ShowMore } from '@/components/show-more'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { previewMeta, ogUrl } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { partyOf } from '@/lib/party'
 import { formatDate, shortLawTitle, compressOfficialTitle, choiceLabel, choiceColor, countNoun, capFirst, lawSlug, personSlug, CHAMBER_SEATS, isRejectionVote } from '@/lib/utils'
@@ -52,13 +53,11 @@ export async function generateMetadata({
       ? `Vot pe raportul de respingere: ${vote.for_count ?? 0} pentru respingere, ${vote.against_count ?? 0} împotrivă, ${vote.abstention_count ?? 0} abțineri.`
       : `${vote.for_count ?? 0} pentru, ${vote.against_count ?? 0} împotrivă, ${vote.abstention_count ?? 0} abțineri.`,
   ].join(' ')
-  const ogImage = `${SITE_URL}/api/og/vote?id=${id}`
 
   return {
     title: `${code}: ${short}`,
     description: desc,
-    openGraph: { title: `${code}: ${short}`, description: desc, images: [{ url: ogImage, width: 1200, height: 630 }] },
-    twitter:    { card: 'summary_large_image', title: `${code}: ${short}`, description: desc, images: [ogImage] },
+    ...previewMeta(ogUrl('votepreview', { id }), `${code}: ${short}`, desc),
   }
 }
 

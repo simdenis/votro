@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { lawSlug, personSlug, formatDate } from '@/lib/utils'
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   title: 'Guvernul',
   description:
     'Cine face parte din Guvernul României, care miniștri sunt și parlamentari, și ce s-a întâmplat cu proiectele de lege ale Guvernului în această legislatură.',
+  ...pageMeta('guvern', 'Guvernul | LaButoane', 'Cine face parte din Guvernul României, care miniștri sunt și parlamentari, și ce s-a întâmplat cu proiectele de lege ale Guvernului în această legislatură.'),
 }
 
 interface Member {

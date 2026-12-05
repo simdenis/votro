@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { SectionNav, DESPRE_SECTIONS } from '@/components/section-nav'
 import { OpenOnHash } from '@/components/open-on-hash'
 import { PRESS_MENTIONS } from '@/lib/press'
@@ -7,6 +8,7 @@ import { PRESS_MENTIONS } from '@/lib/press'
 export const metadata: Metadata = {
   title: 'Despre LaButoane',
   description: 'Cum funcționează LaButoane, cum sunt colectate datele și ce înseamnă devierea de la linia de partid.',
+  ...pageMeta('despre', 'Despre LaButoane | LaButoane', 'Cum funcționează LaButoane, cum sunt colectate datele și ce înseamnă devierea de la linia de partid.'),
 }
 
 const SEC = 'font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]'

@@ -3,6 +3,7 @@ import { ShowMore } from '@/components/show-more'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { previewMeta, ogUrl } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { capFirst, shortLawTitle, isUuid, lawSlug, plainSummary, slugToCode, jsonLd, isRejectionVote } from '@/lib/utils'
 import { activeSeats, activeSeatsByParty } from '@/lib/seats'
@@ -49,14 +50,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const desc = (law.summary
     ? plainSummary(law.summary)
     : `${law.code}: ${(law.title ?? '').trim()}`).slice(0, 300)
-  const og = `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/api/og/lawlink?id=${law.law_id}`
   const title = `${law.code}: ${(law.title ?? '').slice(0, 60)}`
   return {
     title,
     description: desc,
     alternates: { canonical: `/legi/${lawSlug(law.code)}` },
-    openGraph: { title, description: desc, images: [{ url: og, width: 1200, height: 630 }] },
-    twitter: { card: 'summary_large_image', title, description: desc, images: [og] },
+    ...previewMeta(ogUrl('lawpreview', { id: law.law_id }), title, desc),
   }
 }
 

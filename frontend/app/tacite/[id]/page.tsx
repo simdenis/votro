@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { previewMeta, ogUrl } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { formatDate, isUuid, lawSlug, slugToCode, countNoun, plainSummary, compressOfficialTitle } from '@/lib/utils'
 import { DeadlineBadge, daysLeft } from '@/components/deadline-badge'
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: `${bill.code}, termen de adoptare tacită`,
     description: desc.slice(0, 300),
     alternates: { canonical: `/tacite/${lawSlug(bill.code)}` },
-    openGraph: { title: `${bill.code}, termen de adoptare tacită`, description: desc.slice(0, 300) },
+    ...previewMeta(ogUrl('tacitpreview', { id: bill.id }), `${bill.code}, termen de adoptare tacită`, desc.slice(0, 300)),
   }
 }
 

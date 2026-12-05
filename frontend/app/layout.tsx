@@ -1,3 +1,4 @@
+import { ogUrl } from '@/lib/og-preview'
 import type { Metadata, Viewport } from 'next'
 import { Public_Sans, Newsreader } from 'next/font/google'
 import './globals.css'
@@ -39,11 +40,12 @@ export const metadata: Metadata = {
     siteName: 'LaButoane',
     locale: 'ro_RO',
     type: 'website',
-    images: [{ url: '/api/og', width: 1200, height: 630, alt: 'LaButoane' }],
+    // pages without their own preview get the home card (app/api/og/page)
+    images: [{ url: ogUrl('page', { t: 'home' }), width: 1200, height: 630, alt: 'LaButoane' }],
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/api/og'],
+    images: [ogUrl('page', { t: 'home' })],
   },
   manifest: '/manifest.json',
   // Google Search Console: set NEXT_PUBLIC_GSC_VERIFICATION to the token from

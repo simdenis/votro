@@ -2,6 +2,7 @@ import { capFirst, lawSlug, personSlug, shortLawTitle } from '@/lib/utils'
 import { ShowMore } from '@/components/show-more'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { PartyBadge } from '@/components/party-badge'
 
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Căutare',
   description: 'Caută parlamentari și legi în LaButoane.',
+  ...pageMeta('cautare', 'Căutare | LaButoane', 'Caută parlamentari și legi în LaButoane.'),
 }
 
 const LAW_LIMIT = 15   // rows shown

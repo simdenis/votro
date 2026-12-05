@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { formatDate, lawSlug, plainSummary, compressOfficialTitle } from '@/lib/utils'
 import { getTacitHeadlines } from '@/lib/tacit-headlines'
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   title: 'Termene tacite',
   description:
     'Proiecte de lege care trec de prima cameră fără vot dacă aceasta nu se pronunță la timp: termenele constituționale de adoptare tacită (art. 75).',
+  ...pageMeta('tacite', 'Termene tacite | LaButoane', 'Proiecte de lege care trec de prima cameră fără vot dacă aceasta nu se pronunță la timp: termenele constituționale de adoptare tacită (art. 75).'),
 }
 
 export default async function TacitePage() {

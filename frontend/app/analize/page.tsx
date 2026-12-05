@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { allRows } from '@/lib/paging'
 import { formatDate, capFirst, hasPartyLine, plainSummary, compressOfficialTitle } from '@/lib/utils'
@@ -10,6 +11,7 @@ export const revalidate = 3600
 export const metadata: Metadata = {
   title: 'Analize',
   description: 'Cine votează cu cine, cele mai strânse voturi și evoluția prezenței în Parlamentul României.',
+  ...pageMeta('analize', 'Analize | LaButoane', 'Cine votează cu cine, cele mai strânse voturi și evoluția prezenței în Parlamentul României.'),
 }
 
 // Preferred party order (big → small); only those present in the data show up.

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { PartyBadge } from '@/components/party-badge'
 import { hasPartyLine , personSlug } from '@/lib/utils'
@@ -14,6 +15,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Parlamentarul tău',
   description: 'Află cine te reprezintă în Parlament: senatorii și deputații județului tău și cum votează.',
+  ...pageMeta('parlamentarul-tau', 'Parlamentarul tău | LaButoane', 'Află cine te reprezintă în Parlament: senatorii și deputații județului tău și cum votează.'),
 }
 
 function MemberTable({ title, members, basePath }: {

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { ShowMore } from '@/components/show-more'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { previewMeta, ogUrl } from '@/lib/og-preview'
 import { getSnapshot } from '@/lib/snapshot'
 import { getDB } from '@/lib/supabase'
 import { formatDate, choiceLabel, choiceColor, pct, hasPartyLine, personSlug, dec1, isRejectionVote, shortLawTitle, capFirst, compressOfficialTitle } from '@/lib/utils'
@@ -14,8 +15,10 @@ export const revalidate = 3600
 
 export async function generateMetadata({ params }: { params: Promise<{ abbr: string }> }): Promise<Metadata> {
   const { abbr } = await params
-  const db = getDB()
-  const { data } = await db.from('party_cohesion').select('name, abbreviation, cohesion_pct').eq('abbreviation', abbr.toUpperCase()).maybeSingle()
+  // snapshot first: the live view times out from the Worker (see lib/snapshot)
+  const snap = await getSnapshot<PartyCohesion>('snap_party_cohesion')
+  const data = snap?.find(p => p.abbreviation === abbr.toUpperCase())
+    ?? (await getDB().from('party_cohesion').select('name, abbreviation, cohesion_pct').eq('abbreviation', abbr.toUpperCase()).maybeSingle()).data
   // real 404 for unknown abbreviations — see deputati/[id]
   if (!data) notFound()
   const desc = hasPartyLine(data.abbreviation)
@@ -26,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ abbr: str
     title,
     description: desc,
     alternates: { canonical: `/partide/${data.abbreviation}` },
-    openGraph: { title, description: desc },
+    ...previewMeta(ogUrl('partypreview', { abbr: data.abbreviation }), title, desc),
   }
 }
 

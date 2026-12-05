@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { SectionNav, DESPRE_SECTIONS } from '@/components/section-nav'
 import { Feedback } from '@/components/feedback'
 
 export const metadata: Metadata = {
   title: 'Contribuie',
   description: 'Susține LaButoane și ajută-ne să menținem transparența parlamentară din România.',
+  ...pageMeta('contribuie', 'Contribuie | LaButoane', 'Susține LaButoane și ajută-ne să menținem transparența parlamentară din România.'),
 }
 
 export default function ContribuiePage() {

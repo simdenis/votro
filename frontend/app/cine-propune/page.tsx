@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { lawSlug } from '@/lib/utils'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   title: 'Cine propune legile',
   description:
     'Proiectele votate în plen în această legislatură, după cine le-a inițiat: Guvernul sau parlamentarii fiecărui partid, și câte au devenit lege.',
+  ...pageMeta('cine-propune', 'Cine propune legile | LaButoane', 'Proiectele votate în plen în această legislatură, după cine le-a inițiat: Guvernul sau parlamentarii fiecărui partid, și câte au devenit lege.'),
 }
 
 type Outcome = 'lege' | 'trecuta' | 'respinsa' | 'in_lucru'

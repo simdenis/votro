@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { previewMeta, ogUrl } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { countNoun, hasPartyLine, isUuid, personSlug } from '@/lib/utils'
 import { PoliticianProfile } from '@/components/politician-profile'
@@ -36,18 +37,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   // starts leaves a soft-404 (200 + noindex)
   if (!pid) notFound()
   const data = await getStats(pid)
-  if (!data) return { title: 'Senator' }
+  if (!data) return { title: 'Senator', ...previewMeta(ogUrl('mppreview', { id: pid })) }
 
   const name    = `${data.first_name} ${data.name}`
   const desc    = `${data.name} (${data.party_abbr}) a votat în ${data.total_votes} ${countNoun(data.total_votes, 'ședință', 'ședințe')}.${hasPartyLine(data.party_abbr) ? ` Rată deviere: ${data.deviation_pct != null ? `${data.deviation_pct.toFixed(1)}%` : '—'}.` : ''}`
-  const ogImage = `${SITE_URL}/api/og/senator?id=${pid}`
 
   return {
     title: `${name}, senator`,
     description: desc,
     alternates: { canonical: `/senatori/${personSlug(data.first_name, data.name)}` },
-    openGraph: { title: `${name}, senator`, description: desc, images: [{ url: ogImage, width: 1200, height: 630 }] },
-    twitter:    { card: 'summary_large_image', title: `${name}, senator`, description: desc, images: [ogImage] },
+    ...previewMeta(ogUrl('mppreview', { id: pid }), `${name}, senator`, desc),
   }
 }
 

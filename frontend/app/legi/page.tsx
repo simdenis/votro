@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { formatDate, capFirst, lawSlug, plainSummary, shortLawTitle, compressOfficialTitle } from '@/lib/utils'
 import { coverColor } from '@/lib/category-colors'
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Legi',
   description: 'Stadiul fiecărei legi prin Senat și Camera Deputaților.',
+  ...pageMeta('legi', 'Legi | LaButoane', 'Stadiul fiecărei legi prin Senat și Camera Deputaților.'),
 }
 
 const PAGE_SIZE = 9  // owner rule: never more than 10 items visible; 9 keeps the 3-column grid even

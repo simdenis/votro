@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getSwitchers } from '@/lib/switchers'
 import { countNoun , personSlug, inkOnWhite } from '@/lib/utils'
 import { SectionNav, PARLAMENTARI_SECTIONS } from '@/components/section-nav'
@@ -9,6 +10,7 @@ export const revalidate = 600 // ISR — CDN-cache for 10 min
 export const metadata: Metadata = {
   title: 'Schimbări de afiliere',
   description: 'Parlamentarii care au schimbat partidul în timpul mandatului actual, cu traseul complet.',
+  ...pageMeta('schimbari-afiliere', 'Schimbări de afiliere | LaButoane', 'Parlamentarii care au schimbat partidul în timpul mandatului actual, cu traseul complet.'),
 }
 
 function fmt(d: string) {

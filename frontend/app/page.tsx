@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { coverColor } from '@/lib/category-colors'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { lawSlug, personSlug, plainSummary, todayRo, formatDate, recessUntil, compressOfficialTitle } from '@/lib/utils'
 import { AbsenceTop } from '@/components/absence-top'
@@ -25,7 +26,7 @@ function dayAgo(date: string): string {
   return formatDate(date)
 }
 // absolute: the "%s | LaButoane" template would burn the homepage SERP line on "Acasă"
-export const metadata: Metadata = { title: { absolute: 'LaButoane: cum votează deputații și senatorii' } }
+export const metadata: Metadata = { title: { absolute: 'LaButoane: cum votează deputații și senatorii' }, ...pageMeta('home', 'LaButoane: cum votează deputații și senatorii') }
 
 const ABS_COLS = 'politician_id, name, first_name, party_abbr, party_color, presence_pct, chamber_votes, context_note'
 

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getSnapshot, failIfEmpty } from '@/lib/snapshot'
 import { getDB } from '@/lib/supabase'
 import { dec1, hasPartyLine } from '@/lib/utils'
@@ -8,7 +9,7 @@ import { textOn } from '@/lib/on-color'
 import type { PartyCohesion, PartyAbsence } from '@/lib/types'
 
 export const revalidate = 3600
-export const metadata: Metadata = { title: 'Partide', description: 'Câte locuri are fiecare partid în Parlamentul României, cât de unit votează și cât lipsesc parlamentarii lui.' }
+export const metadata: Metadata = { title: 'Partide', description: 'Câte locuri are fiecare partid în Parlamentul României, cât de unit votează și cât lipsesc parlamentarii lui.', ...pageMeta('partide', 'Partide | LaButoane', 'Câte locuri are fiecare partid în Parlamentul României, cât de unit votează și cât lipsesc parlamentarii lui.') }
 
 // Option A (owner pick 2026-12-05): each party is a solid tile in its own
 // colour, text in ink or white by contrast. Every number says what it is.

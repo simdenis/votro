@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getChamberList } from '@/lib/stats-list'
 import { PoliticianList } from '@/components/politician-list'
 import { getSwitcherIds } from '@/lib/switchers'
@@ -8,6 +9,7 @@ export const revalidate = 3600
 export const metadata: Metadata = {
   title: 'Senatori',
   description: 'Lista senatorilor români cu rata de deviere față de linia de partid.',
+  ...pageMeta('senatori', 'Senatori | LaButoane', 'Lista senatorilor români cu rata de deviere față de linia de partid.'),
 }
 
 // Sorting happens client-side in PoliticianList — the page stays static

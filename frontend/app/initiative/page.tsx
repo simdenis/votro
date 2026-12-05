@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import { SelectNav } from '@/components/select-nav'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { allRows } from '@/lib/paging'
 import { capFirst, formatDate, lawSlug, needsDe, todayRo, compressOfficialTitle } from '@/lib/utils'
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   title: 'Inițiative legislative',
   description:
     'Toate inițiativele legislative înregistrate la Parlament, inclusiv cele aflate încă în comisie, fără vot în plen, cu stadiul oficial și timpul scurs de la depunere.',
+  ...pageMeta('initiative', 'Inițiative legislative | LaButoane', 'Toate inițiativele legislative înregistrate la Parlament, inclusiv cele aflate încă în comisie, fără vot în plen, cu stadiul oficial și timpul scurs de la depunere.'),
 }
 
 type StadiuId = 'fara-vot' | 'adoptate' | 'respinse' | 'la-ccr' | 'promulgate' | 'incetate' | 'toate'

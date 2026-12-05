@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { SectionNav, DESPRE_SECTIONS } from '@/components/section-nav'
 import { CopyCode } from '@/components/copy-code'
 import { ApiBuilder } from '@/components/api-builder'
@@ -6,6 +7,7 @@ import { ApiBuilder } from '@/components/api-builder'
 export const metadata: Metadata = {
   title: 'Date deschise',
   description: 'API public și export CSV/JSON cu toate voturile Parlamentului României, pentru jurnaliști, cercetători și dezvoltatori.',
+  ...pageMeta('date', 'Date deschise | LaButoane', 'API public și export CSV/JSON cu toate voturile Parlamentului României, pentru jurnaliști, cercetători și dezvoltatori.'),
 }
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://la-butoane.ro'

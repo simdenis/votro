@@ -43,7 +43,7 @@ def top(view: str) -> list[dict]:
 
 
 LIST_COLS = ("politician_id,name,first_name,party_abbr,party_color,total_votes,votes_for,votes_against,"
-             "votes_abstention,votes_absent,votes_not_voted,chamber_votes,presence_pct,deviation_pct,gov_role,context_note")
+             "votes_abstention,votes_absent,votes_not_voted,chamber_votes,presence_pct,deviations,deviation_pct,gov_role,context_note")
 
 
 def full_list(view: str) -> list[dict]:

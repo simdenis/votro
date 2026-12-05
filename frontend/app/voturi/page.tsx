@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { KEEP_NON_PROCEDURAL } from '@/lib/vote-filters'
 import { capFirst, compressOfficialTitle, isRejectionVote, shortLawTitle } from '@/lib/utils'
@@ -11,7 +12,7 @@ import { CATEGORY_COLORS } from '@/lib/category-colors'
 import { VoteTile } from '@/components/vote-tile'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Voturi', description: 'Toate voturile plenului Senatului și Camerei Deputaților României.' }
+export const metadata: Metadata = { title: 'Voturi', description: 'Toate voturile plenului Senatului și Camerei Deputaților României.', ...pageMeta('voturi', 'Voturi | LaButoane', 'Toate voturile plenului Senatului și Camerei Deputaților României.') }
 
 const PAGE_SIZE = 24
 

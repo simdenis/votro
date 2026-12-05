@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { countNoun, personSlug, inkOnWhite } from '@/lib/utils'
 import { SectionNav, PARLAMENTARI_SECTIONS } from '@/components/section-nav'
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Foști parlamentari',
   description:
     'Parlamentarii al căror mandat s-a încheiat în legislatura curentă, cu istoricul complet de voturi.',
+  ...pageMeta('fosti', 'Foști parlamentari | LaButoane', 'Parlamentarii al căror mandat s-a încheiat în legislatura curentă, cu istoricul complet de voturi.'),
 }
 
 interface FormerMember {

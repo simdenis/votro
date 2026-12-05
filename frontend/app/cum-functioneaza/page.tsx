@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/og-preview'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
 
 export const metadata: Metadata = {
   title: 'Cum funcționează Parlamentul',
   description:
     'Drumul unei legi în România: cine o propune, prima cameră și camera decizională, adoptarea tacită, promulgarea, Curtea Constituțională și Monitorul Oficial.',
+  ...pageMeta('cum-functioneaza', 'Cum funcționează Parlamentul | LaButoane', 'Drumul unei legi în România: cine o propune, prima cameră și camera decizională, adoptarea tacită, promulgarea, Curtea Constituțională și Monitorul Oficial.'),
 }
 
 // Static explainer, pictures first. Every rule cites the article of the
