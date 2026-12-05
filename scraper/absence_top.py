@@ -85,6 +85,16 @@ def main() -> None:
                       json=[{"key": f"chamber_list_{view}", "value": json.dumps(rows, ensure_ascii=False), "updated_at": now}],
                       timeout=60).raise_for_status()
         print(f"chamber_list_{view} written: {len(rows)} rows")
+    for view in ("party_cohesion", "party_absence"):
+        r = requests.get(f"{URL}/rest/v1/{view}", headers=H, timeout=180, params={"select": "*", "limit": "1000"})
+        if not r.ok or not r.json():
+            print(f"WARN: {view} snapshot skipped ({r.status_code})")
+            continue
+        requests.post(f"{URL}/rest/v1/scrape_meta", params={"on_conflict": "key"},
+                      headers={**H, "Prefer": "resolution=merge-duplicates"},
+                      json=[{"key": f"snap_{view}", "value": json.dumps(r.json(), ensure_ascii=False), "updated_at": now}],
+                      timeout=60).raise_for_status()
+        print(f"snap_{view} written: {len(r.json())} rows")
     print(f"absence_top written: {len(data['senators'])} senators, {len(data['deputies'])} deputies")
 
 

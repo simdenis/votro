@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
+import { getSnapshot, failIfEmpty } from '@/lib/snapshot'
 import { getDB } from '@/lib/supabase'
 import { dec1, hasPartyLine } from '@/lib/utils'
 import { textOn } from '@/lib/on-color'
@@ -13,15 +14,19 @@ export const metadata: Metadata = { title: 'Partide', description: 'Câte locuri
 // colour, text in ink or white by contrast. Every number says what it is.
 export default async function PartiesPage() {
   const db = getDB()
+  const [snapC, snapA] = await Promise.all([getSnapshot<PartyCohesion>('snap_party_cohesion'), getSnapshot<PartyAbsence>('snap_party_absence')])
   const [r0, r1, r2] = await Promise.all([
+    snapC ? Promise.resolve({ data: snapC.filter(p => (p.votes_participated ?? 0) > 0) }) :
     db.from('party_cohesion')
       .select('*')
       .gt('votes_participated', 0)
       .order('votes_participated', { ascending: false }),
-    db.from('party_absence').select('*'),
+    snapA ? Promise.resolve({ data: snapA }) : db.from('party_absence').select('*'),
     db.from('politicians').select('party_id, chamber').eq('active', true).limit(1000),
   ])
   const data = r0.data as PartyCohesion[] | null
+  failIfEmpty('party_cohesion', data?.length ?? 0)
+  failIfEmpty('politicians', r2.data?.length ?? 0)
   // IND/MIN are catch-all labels, not parties: «votează unit» means nothing there
   const parties = data?.filter(p => hasPartyLine(p.abbreviation))
   const absenceByParty: Record<string, number | null> = {}

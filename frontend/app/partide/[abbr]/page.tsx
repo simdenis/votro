@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { ShowMore } from '@/components/show-more'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { getSnapshot } from '@/lib/snapshot'
 import { getDB } from '@/lib/supabase'
 import { formatDate, choiceLabel, choiceColor, pct, hasPartyLine, personSlug, dec1, isRejectionVote, shortLawTitle, capFirst, compressOfficialTitle } from '@/lib/utils'
 import { OutcomeBadge } from '@/components/outcome-badge'
@@ -33,10 +34,16 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
   const { abbr } = await params
   const db = getDB()
 
+  const A = abbr.toUpperCase()
+  const [snapC, snapS, snapD] = await Promise.all([
+    getSnapshot<PartyCohesion>('snap_party_cohesion'),
+    getSnapshot<PoliticianStats>('chamber_list_senator_stats'),
+    getSnapshot<PoliticianStats>('chamber_list_deputy_stats'),
+  ])
   const [r0, r1, r2, r3, r4] = await Promise.all([
-    db.from('party_cohesion').select('*').eq('abbreviation', abbr.toUpperCase()).maybeSingle(),
-    db.from('senator_stats').select('politician_id, name, first_name, total_votes, deviation_pct').eq('party_abbr', abbr.toUpperCase()).eq('active', true).order('name'),
-    db.from('deputy_stats').select('politician_id, name, first_name, total_votes, deviation_pct').eq('party_abbr', abbr.toUpperCase()).eq('active', true).order('name'),
+    snapC ? Promise.resolve({ data: snapC.find(p => p.abbreviation === A) ?? null }) : db.from('party_cohesion').select('*').eq('abbreviation', A).maybeSingle(),
+    snapS ? Promise.resolve({ data: snapS.filter(p => p.party_abbr === A) }) : db.from('senator_stats').select('politician_id, name, first_name, total_votes, deviation_pct').eq('party_abbr', A).eq('active', true).order('name'),
+    snapD ? Promise.resolve({ data: snapD.filter(p => p.party_abbr === A) }) : db.from('deputy_stats').select('politician_id, name, first_name, total_votes, deviation_pct').eq('party_abbr', A).eq('active', true).order('name'),
     db.from('party_majority_votes').select('*').eq('party_abbr', abbr.toUpperCase())
       .order('vote_date', { ascending: false }).limit(20),
     db.from('party_absence').select('absence_pct').eq('abbreviation', abbr.toUpperCase()).maybeSingle(),
