@@ -989,7 +989,7 @@ _CATEGORY_RULES: list[tuple[str, str]] = [
     ("Justiție",      r"penal|cod penal|recidiv|infracțiu|judecăt|procuror|avocat|execut.*silit|insolv|tribunal|contravențional"),
     ("Social",        r"social|familie|copil|femicid|violenț.*domestic|pensii|pensionar|muncă|salariu|șomaj|ajutor.*social|discriminar"),
     ("Infrastructură",r"autostrad|drum|feroviar|metrou|cale ferată|rutier|port |aeroport|pod |tunel|infrastructur"),
-    ("Transport",     r"transport|trafic|circulaț|vehicul|auto"),
+    ("Infrastructură", r"transport|trafic|circulaț|vehicul|auto"),
     ("Agricultură",   r"agricult|rural|produse agricole|silvic|fond funciar|pădure|defrișare|pescuit|acvacult"),
     ("Mediu",         r"mediu|ecolog|climă|deșeuri|reciclare|biodiversit|arii protejate|poluare|apă potabilă"),
     ("Energie",       r"energie|petrol|gaze|electricitate|nuclear|regenerab|cărbune|combustibil"),

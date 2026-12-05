@@ -13,7 +13,6 @@ export const CATEGORY_COLORS: Record<string, string> = {
   // every category has its own colour since 2026-12-05; #525252 is only for laws with no category
   'Administrație': '#0369A1',
   'Infrastructură': '#A16207',
-  'Transport': '#1E3A8A',
   'Tehnologie': '#4338CA',
   'Apărare': '#3F6212',
   'Electoral': '#9F1239',

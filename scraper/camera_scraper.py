@@ -239,7 +239,7 @@ _CATEGORY_RULES: list[tuple[str, str]] = [
     # "autorităţilor", "Autonome", "autoexcludere" — it put 46 of 65 Transport
     # laws in the wrong bucket. Titles this no longer claims fall through to
     # NULL, which is what categorize_laws.py (Haiku) is for.
-    ("Transport",      r"transport|trafic|circulaţi|circulaț|vehicul"
+    ("Infrastructură", r"transport|trafic|circulaţi|circulaț|vehicul"
                        r"|autovehicul|autoturism|autobuz|autocar|automobil"
                        r"|autoutilitar|auto-?şcoal|auto-?școal"),
     ("Agricultură",    r"agricult|rural|produse agricole|silvic|fond funciar|pădure|defrișare|pescuit|acvacult"),

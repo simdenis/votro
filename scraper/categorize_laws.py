@@ -32,8 +32,9 @@ log = logging.getLogger("categorize")
 MODEL = "claude-haiku-4-5"
 
 CATEGORIES = [
+    # Transport merged into Infrastructură (owner, 2026-12-05)
     "Sănătate", "Educație", "Justiție", "Social", "Infrastructură",
-    "Transport", "Agricultură", "Mediu", "Energie", "Apărare",
+    "Agricultură", "Mediu", "Energie", "Apărare",
     # "Electoral" added in migration 050: without it, laws on elections,
     # referendums and party financing had no home and the model filed them
     # under whatever was nearest (usually Transport or Administrație).

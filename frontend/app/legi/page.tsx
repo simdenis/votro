@@ -36,7 +36,7 @@ const SORTS: { id: Sort; label: string }[] = [
 
 // Mirrors the scraper's law-category classifier (camera_scraper._CATEGORY_RULES).
 const CATEGORIES = [
-  'Sănătate', 'Educație', 'Justiție', 'Social', 'Infrastructură', 'Transport',
+  'Sănătate', 'Educație', 'Justiție', 'Social', 'Infrastructură',
   'Agricultură', 'Mediu', 'Energie', 'Apărare', 'Economie', 'Tehnologie',
   'Administrație', 'Electoral',
 ] as const
