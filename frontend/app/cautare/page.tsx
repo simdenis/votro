@@ -1,4 +1,4 @@
-import { capFirst, lawSlug , personSlug } from '@/lib/utils'
+import { capFirst, lawSlug, personSlug, shortLawTitle } from '@/lib/utils'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
@@ -56,7 +56,7 @@ export default async function SearchPage({
       // arbitrary for any common word. codeRank sorts by year then number.
       db
         .from('laws')
-        .select('id, code, title, law_category', { count: 'exact' })
+        .select('id, code, title, headline, explainer, pro_contra, law_category', { count: 'exact' })
         .ilike('search_text', `%${nq}%`)
         .limit(LAW_SCAN),
       pq.length >= 2
@@ -193,7 +193,7 @@ export default async function SearchPage({
                   {l.code}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-foreground line-clamp-2">{capFirst(l.title)}</p>
+                  <p className="text-sm text-foreground line-clamp-2" title={l.title ?? undefined}>{capFirst(shortLawTitle(l))}</p>
                   {l.law_category && (
                     <span className="text-xs text-faint mt-1 inline-block">
                       {l.law_category}

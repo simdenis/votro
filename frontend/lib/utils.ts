@@ -151,6 +151,7 @@ export function countNoun(n: number, one: string, many: string): string {
     displayed standalone they read as broken. Capitalize the first letter. */
 export function capFirst(s: string | null | undefined): string {
   if (!s) return ''
+  s = s.replace(/^(?:Propunere legislativ[ăa]|Proiect(?:ul)? de lege|Proiect de hotărâre)\s+(?:privind|pentru)\s+/i, '')
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
@@ -248,5 +249,37 @@ export const jsonLd = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c')
  *  the official «Propunere legislativă pentru modificarea…» unless nothing else
  *  exists (owner, 2026-12-04: «titlul boring nu ar trebui să apară nicăieri»). */
 export function shortLawTitle(l: { title?: string | null; headline?: string | null; explainer?: { titlu?: string } | null; pro_contra?: { titlu?: string } | null } | null | undefined): string {
-  return (l?.explainer?.titlu || l?.pro_contra?.titlu || l?.headline || l?.title || '').trim()
+  return (l?.explainer?.titlu || l?.pro_contra?.titlu || l?.headline || compressOfficialTitle(l?.title) || '').trim()
+}
+
+/** When no written title exists yet, cut the official one down to what it does
+ *  (owner, 2026-12-05: «oriunde e titlu să folosim cel scurt»):
+ *  «Propunere legislativă pentru completarea art.279 din Legea nr.286/2009 privind Codul Penal»
+ *    → «Se modifică Codul Penal (art. 279)»
+ *  «Vot final PHCD 67/2026 privind adoptarea opiniei referitoare la Comunicarea Comisiei … - Strategia X COM(2026) 113»
+ *    → «Opinie: Strategia X». Anything it can't parse comes back unchanged. */
+export function compressOfficialTitle(t: string | null | undefined): string {
+  let s = (t ?? '').replace(/\s+/g, ' ').trim()
+  if (!s) return ''
+  s = s.replace(/^Vot final\s+/i, '').replace(/^(PH\s?CD|PH\s?S|HCD|HS)\s*\d+\/\d{4}\s*/i, '')
+  // EU documents: the Chamber/Senate adopts an opinion on a Commission act
+  if (/(opini|aviz)\w* referitoare la|Comunicarea Comisiei|Propunere(a)? de (Regulament|Directiv)/i.test(s)) {
+    const tail = s.split(/\s[-–]\s/).pop() ?? s
+    const what = tail.replace(/\s*COM\s*\(\d{4}\)\s*\d+.*$/i, '').replace(/^.*?(Comunicarea Comisiei|Propunere(a)? de)/i, '$1').trim()
+    if (what && what.length < 140) return `Opinie: ${what.charAt(0).toUpperCase()}${what.slice(1)}`
+  }
+  const m = s.match(/^(?:Propunere legislativ[ăa]|Proiect(?:ul)? de lege|Proiectul Legii)\s+(?:pentru|privind)\s+(modificarea și completarea|modificarea şi completarea|modificarea|completarea|abrogarea|aprobarea)\s+(?:(art(?:icolului|\.)?\s*[\d^]+[\w^]*)\s+(?:din|al)\s+)?(?:Legii|Legea|Ordonanței de urgență a Guvernului|Ordonanţei de urgenţă a Guvernului|Ordonanței Guvernului|Ordonanţei Guvernului|Ordonanța|OUG)?\s*(?:nr\.\s*[\d/]+)?\s*(?:privind|pentru|referitoare la)?\s*(.+)$/i)
+  if (m) {
+    const verb = /abrog/i.test(m[1]) ? 'Se abrogă' : /aprob/i.test(m[1]) ? 'Se aprobă' : 'Se modifică'
+    let subj = m[3].replace(/,.*$/, '').replace(/\s+(și|şi) pentru .*$/i, '').trim()
+    // «Codul Penal» reads alone; anything else is «legea/ordonanța privind …»
+    if (!/^(Codul|Constituți|Statutul|Regulamentul)/i.test(subj)) {
+      subj = `${/Ordonan|OUG/i.test(s) ? 'ordonanța' : 'legea'} privind ${subj}`
+    }
+    if (subj.length > 110) subj = subj.slice(0, 107).replace(/\s+\S*$/, '') + '…'
+    const art = m[2] ? ` (${m[2].replace(/^art(icolului|\.)?\s*/i, 'art. ')})` : ''
+    if (subj) return `${verb} ${subj}${art}`
+  }
+  s = s.replace(/^(?:Propunere legislativ[ăa]|Proiect(?:ul)? de lege|Proiect de hotărâre)\s+(?:privind|pentru)\s+/i, '')
+  return s.charAt(0).toUpperCase() + s.slice(1)
 }

@@ -3,7 +3,7 @@ import { SelectNav } from '@/components/select-nav'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { allRows } from '@/lib/paging'
-import { capFirst, formatDate, lawSlug, needsDe, todayRo } from '@/lib/utils'
+import { capFirst, formatDate, lawSlug, needsDe, todayRo, compressOfficialTitle } from '@/lib/utils'
 import { coverColor } from '@/lib/category-colors'
 import { formatCdepCode, isOrdinanceBill, NO_PLENARY_VOTE, STAGE_LABELS, type Stage } from '@/lib/initiative-stage'
 import type { Initiative } from '@/lib/types'
@@ -162,7 +162,7 @@ export default async function InitiativePage({
               const code = r.senat_code ?? r.cdep_code
               // short title (linked law's explainer/headline, else scraper/initiative_headlines.py);
               // the official title stays on hover
-              const label = r.laws?.ex || r.laws?.headline || headlines[r.id] || capFirst(r.title) || code
+              const label = r.laws?.ex || r.laws?.headline || headlines[r.id] || capFirst(compressOfficialTitle(r.title)) || code
               const waiting = r.committee_since && (r.stage === 'in_comisie' || r.stage === 'la_decizionala')
               return (
                 <div

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { formatDate, choiceLabel, choiceColor, pct, hasPartyLine, personSlug, dec1, isRejectionVote } from '@/lib/utils'
+import { formatDate, choiceLabel, choiceColor, pct, hasPartyLine, personSlug, dec1, isRejectionVote, shortLawTitle, capFirst, compressOfficialTitle } from '@/lib/utils'
 import { OutcomeBadge } from '@/components/outcome-badge'
 import { InfoHint, METRIC_TIPS } from '@/components/info-hint'
 import { textOn } from '@/lib/on-color'
@@ -48,9 +48,14 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
   // party_majority_votes has no vote_type; fetch it for the 20 rows shown so
   // rejection-report votes read «Pentru respingere», not «Pentru».
   const rejectionIds = new Set<string>()
+  const shortTitles = new Map<string, string>()
   if (recentVotes?.length) {
-    const { data: vt } = await db.from('votes').select('id, vote_type').in('id', recentVotes.map(v => v.vote_id))
-    for (const v of vt ?? []) if (isRejectionVote(v.vote_type)) rejectionIds.add(v.id)
+    const { data: vt } = await db.from('votes').select('id, vote_type, laws(title, headline, explainer, pro_contra)').in('id', recentVotes.map(v => v.vote_id))
+    for (const v of vt ?? []) {
+      if (isRejectionVote(v.vote_type)) rejectionIds.add(v.id)
+      const l = (v as unknown as { laws: Parameters<typeof shortLawTitle>[0] }).laws
+      if (l) shortTitles.set(v.id, capFirst(shortLawTitle(l)))
+    }
   }
   const absencePct  = (r4.data as { absence_pct: number | null } | null)?.absence_pct ?? null
 
@@ -170,7 +175,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
                       </Link>
                     </td>
                     <td className="py-2.5 px-3 text-muted max-w-xs hidden md:table-cell">
-                      <span className="line-clamp-1">{v.law_title}</span>
+                      <span className="line-clamp-1" title={v.law_title ?? undefined}>{shortTitles.get(v.vote_id) || capFirst(compressOfficialTitle(v.law_title))}</span>
                     </td>
                     <td className="py-2.5 px-3 text-muted whitespace-nowrap hidden sm:table-cell">
                       {formatDate(v.vote_date)}

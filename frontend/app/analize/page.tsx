@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { allRows } from '@/lib/paging'
-import { formatDate, capFirst, hasPartyLine, plainSummary } from '@/lib/utils'
+import { formatDate, capFirst, hasPartyLine, plainSummary, compressOfficialTitle } from '@/lib/utils'
 import { AgreementMatrix, type MatrixParty, type AgreementBucket } from '@/components/charts/agreement-matrix'
 import { AttendanceTrend, type TrendSeries } from '@/components/charts/attendance-trend'
 
@@ -159,7 +159,7 @@ export default async function AnalizePage() {
                   {won ? 'Adoptată' : 'Respinsă'}, diferență de {v.margin} {v.margin === 1 ? 'vot' : 'voturi'}
                 </span>
                 <span className="text-[15px] leading-snug mt-auto pt-3 line-clamp-3">
-                  {v.law_code ? summaryOf[v.law_code] : capFirst(v.law_title ?? '') || 'Vot de plen'}
+                  {v.law_code ? summaryOf[v.law_code] : capFirst(compressOfficialTitle(v.law_title)) || 'Vot de plen'}
                 </span>
               </Link>
             )

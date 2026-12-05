@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { formatDate, capFirst, lawSlug, plainSummary, shortLawTitle } from '@/lib/utils'
+import { formatDate, capFirst, lawSlug, plainSummary, shortLawTitle, compressOfficialTitle } from '@/lib/utils'
 import { coverColor } from '@/lib/category-colors'
 import { SelectNav } from '@/components/select-nav'
 import type { LawStatus } from '@/lib/types'
@@ -182,7 +182,7 @@ export default async function LegiPage({
           {laws.map(law => {
             const cat = law.summary_is_ai ? law.law_category : null
             const passed = !!law.presidential_status
-            const title = heading.get(law.law_id) || plainSummary(law.summary) || capFirst(law.title)
+            const title = heading.get(law.law_id) || plainSummary(law.summary) || capFirst(compressOfficialTitle(law.title))
             return (
               <Link
                 key={law.law_id}

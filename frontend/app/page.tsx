@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { coverColor } from '@/lib/category-colors'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { lawSlug, personSlug, plainSummary, todayRo, formatDate, recessUntil } from '@/lib/utils'
+import { lawSlug, personSlug, plainSummary, todayRo, formatDate, recessUntil, compressOfficialTitle } from '@/lib/utils'
 import { AbsenceTop } from '@/components/absence-top'
 import { daysLeft } from '@/components/deadline-badge'
 import { CountyMap } from '@/components/county-map'
@@ -54,7 +54,7 @@ async function decided(db: ReturnType<typeof getDB>, stage: 'promulgat' | 'respi
     law_id: r.law_id,
     code: r.laws!.code,
     // the plain explainer title first: the headlines lean clickbait (owner, 2026-12-05)
-    text: r.laws!.explainer?.titlu || r.laws!.headline || plainSummary(r.laws!.summary) || r.laws!.title,
+    text: r.laws!.explainer?.titlu || r.laws!.headline || plainSummary(r.laws!.summary) || compressOfficialTitle(r.laws!.title),
     date: r.stage_date,
     category: r.laws!.law_category,
   }))
@@ -227,7 +227,7 @@ export default async function Dashboard() {
                           <span className="text-[14px] font-semibold mt-0.5">{days === 1 ? 'zi' : 'zile'} până trece fără vot</span>
                         </>
                       )}
-                      <span className="text-[14px] leading-snug font-medium mt-auto pt-4 line-clamp-4">{tacitHeads[b.code] || plainSummary(b.summary) || b.title || b.code}</span>
+                      <span className="text-[14px] leading-snug font-medium mt-auto pt-4 line-clamp-4">{tacitHeads[b.code] || plainSummary(b.summary) || compressOfficialTitle(b.title) || b.code}</span>
                       <span className="text-[13px] font-semibold tabular-nums mt-2">{b.code}</span>
                     </Link>
                   )
