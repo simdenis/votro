@@ -4,9 +4,8 @@ import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { formatDate, choiceLabel, choiceColor, pct, hasPartyLine, personSlug, dec1, isRejectionVote } from '@/lib/utils'
 import { OutcomeBadge } from '@/components/outcome-badge'
-import { StatsCard } from '@/components/stats-card'
-import { DonutChart } from '@/components/donut-chart'
 import { InfoHint, METRIC_TIPS } from '@/components/info-hint'
+import { textOn } from '@/lib/on-color'
 import type { PartyCohesion, PoliticianStats, PartyMajorityVote } from '@/lib/types'
 
 export const revalidate = 3600
@@ -18,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ abbr: str
   // real 404 for unknown abbreviations — see deputati/[id]
   if (!data) notFound()
   const desc = hasPartyLine(data.abbreviation)
-    ? `Coeziune internă ${data.cohesion_pct != null ? `${dec1(data.cohesion_pct)}%` : '—'}. Vezi cum au votat senatorii și deputații ${data.abbreviation}.`
+    ? `Coeziune internă ${data.cohesion_pct != null ? `${dec1(data.cohesion_pct)}%` : '–'}. Vezi cum au votat senatorii și deputații ${data.abbreviation}.`
     : `Vezi cum au votat parlamentarii din grupul ${data.name}.`
   const title = `${data.abbreviation}: coeziune și voturi`
   return {
@@ -63,60 +62,30 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
 
   return (
     <div className="space-y-10">
-      {/* Header */}
-      <div
-        className="border-t border-rim py-5 flex items-center gap-5"
-      >
-        <div className="flex-1 min-w-0">
-          <span
-            className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold text-white mb-2"
-            style={{ backgroundColor: cohesion.color }}
-          >
-            {cohesion.abbreviation}
-          </span>
-          <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground">{cohesion.name}</h1>
-          {noLine && (
-            <p className="text-sm text-muted mt-1.5">
-              Grup de parlamentari fără partid comun. Nu există linie de partid, deci nu calculăm coeziune sau devieri.
-            </p>
-          )}
+      {/* Cover in the party colour (option A, owner pick 2026-12-05): name and
+          the key numbers, each labelled in words; text ink or white by contrast */}
+      <div className="p-6 sm:p-8" style={{ backgroundColor: cohesion.color || '#6E7480', color: textOn(cohesion.color) }}>
+        <div className="text-[15px] font-bold">{cohesion.abbreviation}</div>
+        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal leading-[1.1] mt-1" style={{ color: 'inherit' }}>{cohesion.name}</h1>
+        {noLine && (
+          <p className="text-[15px] mt-2 max-w-[65ch]">
+            Grup de parlamentari fără partid comun. Nu există linie de partid, deci nu calculăm cât de unit votează sau devierile.
+          </p>
+        )}
+        <div className="mt-6 flex flex-wrap gap-x-10 gap-y-5">
+          {[
+            [String(senators?.length ?? 0), (senators?.length ?? 0) === 1 ? 'senator' : 'senatori', null],
+            [String(deputies?.length ?? 0), (deputies?.length ?? 0) === 1 ? 'deputat' : 'deputați', null],
+            ...(!noLine ? [[pct(cohesion.cohesion_pct), 'votează unit', METRIC_TIPS.coeziune]] : []),
+            ...(!noLine && cohesion.total_active_votes ? [[dec1(cohesion.deviation_count / cohesion.total_active_votes * 100), 'devieri la 100 de voturi', METRIC_TIPS.devieri]] : []),
+            ...(absencePct != null ? [[pct(absencePct), 'absență medie', METRIC_TIPS.absenta]] : []),
+          ].map(([n, l, tip]) => (
+            <div key={l as string} title={(tip as string | null) ?? undefined}>
+              <div className="font-serif text-[44px] sm:text-[52px] leading-none tabular-nums">{n}</div>
+              <div className="text-[14px] mt-1">{l}</div>
+            </div>
+          ))}
         </div>
-        {!noLine && (
-          <DonutChart
-            segments={[
-              { value: cohesion.cohesion_pct ?? 0,         color: cohesion.color },
-              { value: 100 - (cohesion.cohesion_pct ?? 0), color: 'var(--rim)' },
-            ]}
-            size={84}
-            ring={16}
-            centerLabel={`${Math.round(cohesion.cohesion_pct ?? 0)}%`}
-          />
-        )}
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {!noLine && (
-          <StatsCard
-            value={pct(cohesion.cohesion_pct)}
-            label={<>Coeziune <InfoHint title="Coeziune" tip={METRIC_TIPS.coeziune} /></>}
-            accent={cohesion.color}
-          />
-        )}
-        {!noLine && (
-          <StatsCard
-            value={cohesion.total_active_votes ? dec1(cohesion.deviation_count / cohesion.total_active_votes * 100) : '—'}
-            label={<>Devieri / 100 voturi <InfoHint title="Devieri / 100 voturi" tip={METRIC_TIPS.devieri} /></>}
-            accent="var(--color-deviation)"
-          />
-        )}
-        {absencePct != null && (
-          <StatsCard
-            value={pct(absencePct)}
-            label={<>Absență medie <InfoHint title="Absență medie" tip={METRIC_TIPS.absenta} /></>}
-            accent="var(--color-against)"
-          />
-        )}
       </div>
 
       {/* Members — two columns: senators | deputies */}
@@ -154,7 +123,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
                       </td>
                       <td className="py-2.5 px-3 text-right tabular-nums">
                         {noLine ? (
-                          <span className="text-faint" title="Fără linie de partid">—</span>
+                          <span className="text-faint" title="Fără linie de partid">–</span>
                         ) : (
                           <span className={m.deviation_pct != null && m.deviation_pct > 10 ? 'text-deviere font-bold' : 'text-muted'}>
                             

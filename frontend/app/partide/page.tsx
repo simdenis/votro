@@ -1,13 +1,15 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { pct, dec1, hasPartyLine, inkOnWhite } from '@/lib/utils'
-import { InfoHint, METRIC_TIPS } from '@/components/info-hint'
+import { dec1, hasPartyLine } from '@/lib/utils'
+import { textOn } from '@/lib/on-color'
 import type { PartyCohesion, PartyAbsence } from '@/lib/types'
 
 export const revalidate = 3600
-export const metadata: Metadata = { title: 'Partide', description: 'Numărul de membri, rata de deviere și absența medie a partidelor din Parlamentul României.' }
+export const metadata: Metadata = { title: 'Partide', description: 'Câte locuri are fiecare partid în Parlamentul României, cât de unit votează și cât lipsesc parlamentarii lui.' }
 
+// Option A (owner pick 2026-12-05): each party is a solid tile in its own
+// colour, text in ink or white by contrast. Every number says what it is.
 export default async function PartiesPage() {
   const db = getDB()
   const [r0, r1, r2] = await Promise.all([
@@ -16,87 +18,61 @@ export default async function PartiesPage() {
       .gt('votes_participated', 0)
       .order('votes_participated', { ascending: false }),
     db.from('party_absence').select('*'),
-    db.from('politicians').select('party_id').eq('active', true),
+    db.from('politicians').select('party_id, chamber').eq('active', true).limit(1000),
   ])
   const data = r0.data as PartyCohesion[] | null
-  // IND/MIN are catch-all labels, not parties — "cohesion" is meaningless there
-  // a party with no sitting members (PACE after its senators went independent,
-  // 26 Oct 2026) has history but nothing to show here
+  // IND/MIN are catch-all labels, not parties: «votează unit» means nothing there
   const parties = data?.filter(p => hasPartyLine(p.abbreviation))
   const absenceByParty: Record<string, number | null> = {}
   for (const a of (r1.data ?? []) as PartyAbsence[]) absenceByParty[a.party_id] = a.absence_pct
-  // Member count per party — cohesion was ~identical for everyone (92–99%), so
-  // the donut said nothing; party size is the legible, distinguishing number.
-  const membersByParty: Record<string, number> = {}
-  for (const row of (r2.data ?? []) as { party_id: string }[]) {
-    membersByParty[row.party_id] = (membersByParty[row.party_id] ?? 0) + 1
+  const seats: Record<string, { s: number; d: number }> = {}
+  for (const row of (r2.data ?? []) as { party_id: string; chamber: string }[]) {
+    const x = (seats[row.party_id] ??= { s: 0, d: 0 })
+    if (row.chamber === 'senate') x.s++
+    else x.d++
   }
 
-  const shown = parties?.filter(p => membersByParty[p.party_id])
+  // biggest party first; a party with no sitting members (PACE after its
+  // senators went independent) has history but nothing to show here
+  const shown = (parties ?? [])
+    .filter(p => seats[p.party_id])
+    .sort((a, b) => (seats[b.party_id].s + seats[b.party_id].d) - (seats[a.party_id].s + seats[a.party_id].d))
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal tracking-[-0.01em] leading-[1.05] text-foreground">Partide</h1>
-        <p className="text-[12.5px] text-muted mt-1.5">
-          Numărul de membri activi,{' '}
-          <InfoHint title="Devieri / 100 voturi" tip={METRIC_TIPS.devieri}>
-            <span>rata de deviere</span>
-          </InfoHint>{' '}
-          de la linia de partid și{' '}
-          <InfoHint title="Absență medie" tip={METRIC_TIPS.absenta}>
-            <span>absența medie</span>
-          </InfoHint>{' '}
-          pe baza afilierii curente a parlamentarilor.
-        </p>
-      </div>
-      {!shown?.length ? (
-        <p className="text-sm text-muted">Nu există date.</p>
+    <div>
+      <h1 className="font-serif text-[30px] sm:text-[40px] font-normal leading-[1.05] text-foreground">Partide</h1>
+      <p className="text-[15px] text-muted mt-2 max-w-[70ch]">
+        Câte locuri are fiecare partid și cât de unit votează. «Votează unit» e partea din voturi în care
+        parlamentarii partidului au votat la fel ca majoritatea lui. Toate cifrele sunt pe afilierea de azi.
+      </p>
+      {!shown.length ? (
+        <p className="text-sm text-muted mt-6">Nu există date.</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {shown.map(p => (
-            <Link
-              key={p.party_id}
-              href={`/partide/${p.abbreviation}`}
-              className="border-t border-rim py-5 transition-colors block hover:bg-raised/60"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <span
-                    className="inline-flex items-center text-lg font-bold"
-                    style={{ color: inkOnWhite(p.color) }}
-                  >
-                    {p.abbreviation}
-                  </span>
-                  <div className="text-sm text-muted mt-1.5 line-clamp-1">{p.name}</div>
-                </div>
-              </div>
-              <div className="flex gap-6">
-                <div>
-                  <div className="text-2xl font-semibold tabular-nums text-foreground">
-                    {membersByParty[p.party_id] ?? '—'}
-                  </div>
-                  <div className="text-xs text-muted">Membri</div>
-                </div>
-                {/* rate, not raw count — raw deviations scale with member count ×
-                    votes cast, so big present parties look worse than they are */}
-                <div>
-                  <div className="text-2xl font-semibold tabular-nums text-foreground">
-                    {p.total_active_votes ? dec1(p.deviation_count / p.total_active_votes * 100) : '—'}
-                  </div>
-                  <div className="text-xs text-muted">Devieri / 100 voturi</div>
-                </div>
-                {absenceByParty[p.party_id] != null && (
-                  <div>
-                    <div className="text-2xl font-semibold tabular-nums text-foreground">
-                      {pct(absenceByParty[p.party_id])}
-                    </div>
-                    <div className="text-xs text-muted">Absență medie</div>
-                  </div>
-                )}
-              </div>
-            </Link>
-          ))}
+        <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[2px]">
+          {shown.map(p => {
+            const bg = p.color || '#6E7480'
+            const st = seats[p.party_id]
+            const abs = absenceByParty[p.party_id]
+            return (
+              <Link
+                key={p.party_id}
+                href={`/partide/${p.abbreviation}`}
+                className="flex flex-col p-4 min-h-[260px] hover:opacity-90 transition-opacity"
+                style={{ backgroundColor: bg, color: textOn(bg) }}
+              >
+                <span className="text-[22px] font-bold leading-none">{p.abbreviation}</span>
+                <span className="text-[13px] mt-1.5 leading-snug line-clamp-2 min-h-[34px]">{p.name}</span>
+                <span className="font-serif text-[48px] leading-none tabular-nums mt-auto pt-5">{st.s + st.d}</span>
+                <span className="text-[13px] mt-1 leading-snug">
+                  parlamentari: {st.s} {st.s === 1 ? 'senator' : 'senatori'}, {st.d} {st.d === 1 ? 'deputat' : 'deputați'}
+                </span>
+                <span className="text-[15px] font-bold mt-3 tabular-nums">
+                  {p.cohesion_pct != null ? `${dec1(p.cohesion_pct)}%` : '–'} votează unit
+                </span>
+                {abs != null && <span className="text-[13px] mt-0.5 tabular-nums">{dec1(abs)}% absență medie</span>}
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>

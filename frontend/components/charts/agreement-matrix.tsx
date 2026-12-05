@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { textOnColor } from '@/lib/utils'
+import { inkOnWhite } from '@/lib/utils'
+import { textOn, tint } from '@/lib/on-color'
 import { CardDownload } from '@/components/card-download'
 
 export interface MatrixParty { abbr: string; color: string }
@@ -17,11 +18,13 @@ interface Props {
 }
 
 // Sequential single-hue ramp (one blue, light→dark = low→high agreement) as
-// opacity over the surface. Neutral — the % label carries the exact value.
-const BASE = '47, 111, 208'
+// solid squares (option A, owner pick 2026-12-05). Neutral: the % label carries
+// the exact value; text ink or white by contrast.
+const BASE = '#2F5FA8'
 function cellBg(pct: number): { bg: string; ink: string } {
-  const a = Math.max(0, Math.min(1, (pct - 30) / 70)) * 0.92 + 0.05
-  return { bg: `rgba(${BASE}, ${a.toFixed(2)})`, ink: a > 0.5 ? '#fff' : 'var(--ink)' }
+  const k = Math.max(0, Math.min(1, (pct - 30) / 70)) * 0.92 + 0.08
+  const bg = tint(BASE, k)
+  return { bg, ink: textOn(bg) }
 }
 
 const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
@@ -83,12 +86,10 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
       <div className="min-h-[38px] flex items-center">
         {hov ? (
           <div className="flex items-center gap-2 text-[13px] py-1.5">
-            <span className="w-[10px] h-[10px] rounded-none" style={{ backgroundColor: colorOf(hov.a) }} />
-            <span className="font-semibold text-foreground">{hov.a}</span>
+            <span className="font-bold" style={{ color: inkOnWhite(colorOf(hov.a)) }}>{hov.a}</span>
             <span className="text-faint">↔</span>
-            <span className="w-[10px] h-[10px] rounded-none" style={{ backgroundColor: colorOf(hov.b) }} />
-            <span className="font-semibold text-foreground">{hov.b}</span>
-            <span className="text-muted">— au votat la fel de <span className="text-foreground">{hov.agreed}</span> ori din <span className="text-foreground">{hov.shared}</span></span>
+            <span className="font-bold" style={{ color: inkOnWhite(colorOf(hov.b)) }}>{hov.b}</span>
+            <span className="text-muted">au votat la fel de <span className="text-foreground">{hov.agreed}</span> ori din <span className="text-foreground">{hov.shared}</span></span>
             <span className="ml-auto text-[15px] font-bold tabular-nums text-foreground">{hov.pct}%</span>
           </div>
         ) : (
@@ -97,26 +98,25 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
       </div>
 
       <div className="overflow-x-auto">
-        <div className="grid gap-[2px] min-w-[400px] max-w-[520px]" style={{ gridTemplateColumns: cols }}>
+        <div className="grid gap-[3px] min-w-[420px] max-w-[680px]" style={{ gridTemplateColumns: cols }}>
           <div />
           {parties.map(p => (
             <div key={p.abbr} className="flex items-center justify-center pb-1.5">
-              <span className="text-xs font-semibold" style={{ color: p.color }}>{p.abbr}</span>
+              <span className="text-[13px] font-bold" style={{ color: inkOnWhite(p.color) }}>{p.abbr}</span>
             </div>
           ))}
 
           {parties.map(rowP => (
             <div key={rowP.abbr} className="contents">
               <div className="flex items-center gap-1.5 pr-2">
-                <span className="w-[9px] h-[9px] rounded-none flex-shrink-0" style={{ backgroundColor: rowP.color }} />
-                <span className="text-xs font-semibold text-foreground">{rowP.abbr}</span>
+                <span className="text-[13px] font-bold" style={{ color: inkOnWhite(rowP.color) }}>{rowP.abbr}</span>
               </div>
               {parties.map(colP => {
                 if (rowP.abbr === colP.abbr) {
                   return (
                     <div key={colP.abbr} className="aspect-square rounded-none flex items-center justify-center"
                          style={{ backgroundColor: rowP.color }}>
-                      <span className="text-xs font-bold" style={{ color: textOnColor(rowP.color) }}>{rowP.abbr}</span>
+                      <span className="text-[13px] font-bold" style={{ color: textOn(rowP.color) }}>{rowP.abbr}</span>
                     </div>
                   )
                 }
@@ -127,7 +127,7 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
                     <div key={colP.abbr}
                          title={`${rowP.abbr} ↔ ${colP.abbr}: prea puține voturi disputate în comun în perioada aleasă`}
                          className="aspect-square rounded-none bg-raised flex items-center justify-center">
-                      <span className="text-xs text-faint" aria-hidden>—</span>
+                      <span className="text-xs text-faint" aria-hidden>–</span>
                       <span className="sr-only">{`${rowP.abbr} ↔ ${colP.abbr}: date insuficiente`}</span>
                     </div>
                   )
@@ -145,7 +145,7 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
                        aria-label={`${rowP.abbr} ↔ ${colP.abbr}: ${pct}% acord, ${rec.agreed} din ${rec.shared} voturi disputate`}
                        className="aspect-square rounded-none flex items-center justify-center tabular-nums ring-inset hover:ring-2 hover:ring-foreground/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground transition-[box-shadow]"
                        style={{ backgroundColor: bg }}>
-                    <span className="text-xs font-semibold" style={{ color: ink }}>{pct}%</span>
+                    <span className="text-[14px] font-bold" style={{ color: ink }}>{pct}%</span>
                   </button>
                 )
               })}
@@ -155,8 +155,8 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
       </div>
 
       {contestedTotal > 0 && (
-        <p className="text-[11.5px] text-faint">
-          <span className="text-muted font-medium">{windowLabel}</span> · {contestedTotal} {contestedTotal === 1 ? 'vot disputat' : 'voturi disputate'} în calcul — Senat {contested.senate} · Cameră {contested.deputies}
+        <p className="text-xs text-faint">
+          <span className="text-muted font-medium">{windowLabel}</span> · {contestedTotal} {contestedTotal === 1 ? 'vot disputat' : 'voturi disputate'} în calcul: Senat {contested.senate} · Cameră {contested.deputies}
         </p>
       )}
 
