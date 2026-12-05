@@ -1,7 +1,7 @@
 import { getDB } from '@/lib/supabase'
 import type { PoliticianStats } from '@/lib/types'
 
-const COLS = 'politician_id, name, first_name, party_abbr, party_color, total_votes, votes_for, votes_against, votes_abstention, votes_absent, votes_not_voted, chamber_votes, presence_pct, deviation_pct, gov_role'
+const COLS = 'politician_id, name, first_name, party_abbr, party_color, total_votes, votes_for, votes_against, votes_abstention, votes_absent, votes_not_voted, chamber_votes, presence_pct, deviation_pct, gov_role, context_note'
 
 /** Active members of one chamber for /senatori and /deputati. The stats views
  *  take 1–4 s and sometimes hit the anon statement timeout; an empty result used

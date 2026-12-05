@@ -258,7 +258,8 @@ export type PoliticianVoteWithDetails = PoliticianVote & {
 }
 
 export type VoteHistoryRow = PoliticianVote & {
-  votes: Vote & { laws: Law | null }
+  // titlu / pc_titlu: plain titles from laws.explainer / pro_contra (JSON-path selects)
+  votes: Vote & { laws: (Law & { titlu?: string | null; pc_titlu?: string | null }) | null }
 }
 
 export interface PartyHistoryEntry {

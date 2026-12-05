@@ -2,210 +2,225 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { pct, needsDe , personSlug } from '@/lib/utils'
-import { PartyBadge } from '@/components/party-badge'
-import { trueAbsent, type PoliticianStats } from '@/lib/types'
+import { needsDe, personSlug } from '@/lib/utils'
+import type { PoliticianStats } from '@/lib/types'
 
 interface Props {
   title: string
   basePath: string
   people: PoliticianStats[]
-  /** ids of members who changed party — shown with a ⇄ badge. */
+  /** ids of members who changed party in this mandate */
   switcherIds?: string[]
 }
 
-// Numeric columns start descending — "most absent / most deviant first" is
-// what a first click means; ascending would show a wall of zeros.
-const DESC_FIRST = new Set(['votes', 'absence', 'deviation'])
+// «Pe partide» (owner pick, 2026-12-05): one column per party, a solid block in
+// the party colour with its seat count, members below with what each number
+// means written out («prezent la 97% din voturi»). Square, no chips.
 
 const collator = new Intl.Collator('ro')
 
-// nulls always sort last, regardless of direction
-function numCmp(a: number | null | undefined, b: number | null | undefined, desc: boolean) {
-  if (a == null && b == null) return 0
-  if (a == null) return 1
-  if (b == null) return -1
-  return desc ? b - a : a - b
+/** Ink or white on a solid colour, whichever reads better (AA). */
+function fgOn(hex: string): string {
+  const rgb = (hex.replace('#', '').match(/../g) ?? ['80', '80', '80']).map(h => parseInt(h, 16))
+  const [r, g, b] = rgb.map(v => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 })
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#171A1F' : '#FFFFFF'
 }
 
-function sortPeople(people: PoliticianStats[], sort: string, dir: boolean): PoliticianStats[] {
-  const arr = [...people]
-  const nameCmp = (a: PoliticianStats, b: PoliticianStats) =>
+// presence bands, dark tones so the text holds 4.5:1 on white
+const BAND = [
+  { min: 90, color: 'var(--color-for-dark)', label: '90% sau mai mult' },
+  { min: 75, color: 'var(--color-abstention-dark)', label: 'între 75% și 90%' },
+  { min: 0, color: 'var(--color-against-dark)', label: 'sub 75%' },
+]
+const bandColor = (p: number) => (BAND.find(b => p >= b.min) ?? BAND[2]).color
+
+// fairness guard: a rate off a handful of votes means nothing
+const MIN_HELD = 5
+
+type SortKey = 'name' | 'absence' | 'deviation'
+const SORTS: [SortKey, string][] = [
+  ['name', 'nume'],
+  ['absence', 'cei mai absenți întâi'],
+  ['deviation', 'cele mai multe devieri întâi'],
+]
+
+function cmp(sort: SortKey) {
+  const name = (a: PoliticianStats, b: PoliticianStats) =>
     collator.compare(a.name ?? '', b.name ?? '') || collator.compare(a.first_name ?? '', b.first_name ?? '')
-
-  if (sort === 'party') {
-    arr.sort((a, b) => {
-      if (a.party_abbr == null && b.party_abbr == null) return nameCmp(a, b)
-      if (a.party_abbr == null) return 1
-      if (b.party_abbr == null) return -1
-      const c = collator.compare(a.party_abbr, b.party_abbr)
-      return (dir ? -c : c) || nameCmp(a, b)
-    })
-  } else if (sort === 'absence') {
-    // Government members (gov_role) never vote — their "absence" is
-    // structural, so they sort last. absence = 100 − presence, so
-    // descending absence is ascending presence.
-    arr.sort((a, b) =>
+  if (sort === 'absence') {
+    // Government members don't vote in plenary: their absence is structural, they go last
+    return (a: PoliticianStats, b: PoliticianStats) =>
       (a.gov_role ? 1 : 0) - (b.gov_role ? 1 : 0) ||
-      numCmp(a.presence_pct, b.presence_pct, !dir) ||
-      nameCmp(a, b)
-    )
-  } else if (sort === 'votes') {
-    arr.sort((a, b) => numCmp(a.total_votes, b.total_votes, dir) || nameCmp(a, b))
-  } else if (sort === 'deviation') {
-    arr.sort((a, b) => numCmp(a.deviation_pct, b.deviation_pct, dir) || nameCmp(a, b))
-  } else {
-    arr.sort((a, b) => {
-      const c = nameCmp(a, b)
-      return dir ? -c : c
-    })
+      (a.presence_pct ?? 101) - (b.presence_pct ?? 101) || name(a, b)
   }
-  return arr
+  if (sort === 'deviation') {
+    return (a: PoliticianStats, b: PoliticianStats) => (b.deviation_pct ?? -1) - (a.deviation_pct ?? -1) || name(a, b)
+  }
+  return name
 }
+
+const SHOW = 12
 
 export function PoliticianList({ title, basePath, people, switcherIds }: Props) {
-  const [sort, setSort] = useState('name')
-  const [dir, setDir] = useState(false)
+  const [sort, setSort] = useState<SortKey>('name')
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const noun = title.toLowerCase()
+  const one = noun === 'senatori' ? 'senator' : 'deputat'
 
-  // pick up ?sort=…&dir=… from a shared link (page itself is static)
+  // ?sort=absence|deviation from a shared link (the page itself is static)
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const s = params.get('sort')
-    if (s) {
-      setSort(s)
-      setDir(params.get('dir') === 'desc')
-    }
+    const s = new URLSearchParams(window.location.search).get('sort')
+    if (s === 'absence' || s === 'deviation' || s === 'name') setSort(s)
   }, [])
 
-  const sorted = useMemo(() => sortPeople(people, sort, dir), [people, sort, dir])
+  function pickSort(s: SortKey) {
+    setSort(s)
+    window.history.replaceState(null, '', s === 'name' ? basePath : `${basePath}?sort=${s}`)
+  }
+
   const switchers = useMemo(() => new Set(switcherIds ?? []), [switcherIds])
 
-  function clickSort(col: string) {
-    const newDir =
-      sort === col ? !dir
-      : DESC_FIRST.has(col)
-    setSort(col)
-    setDir(newDir)
-    // keep the URL shareable without re-rendering the page on the server
-    const params = new URLSearchParams()
-    params.set('sort', col)
-    if (newDir) params.set('dir', 'desc')
-    window.history.replaceState(null, '', `${basePath}?${params.toString()}`)
-  }
+  const groups = useMemo(() => {
+    const needle = q.trim().toLocaleLowerCase('ro')
+    const by = new Map<string, { abbr: string; color: string; seats: number; members: PoliticianStats[] }>()
+    for (const p of people) {
+      const abbr = p.party_abbr || 'IND'
+      const g = by.get(abbr) ?? { abbr, color: p.party_color || '#6E7480', seats: 0, members: [] }
+      g.seats++
+      if (!needle || `${p.first_name} ${p.name}`.toLocaleLowerCase('ro').includes(needle)) g.members.push(p)
+      by.set(abbr, g)
+    }
+    const order = cmp(sort)
+    // biggest group first; independents and minorities after the parties
+    const tail = (a: string) => (a === 'IND' || a === 'MIN' ? 1 : 0)
+    return [...by.values()]
+      .map(g => ({ ...g, members: g.members.sort(order) }))
+      .filter(g => g.members.length > 0)
+      .sort((a, b) => tail(a.abbr) - tail(b.abbr) || b.seats - a.seats)
+  }, [people, q, sort])
 
-  function sortIcon(col: string) {
-    if (sort !== col) return <span className="text-faint">↕</span>
-    return dir ? '↓' : '↑'
+  const presence = (s: PoliticianStats) => {
+    if (s.gov_role) {
+      return <span className="text-muted">în Guvern ({s.gov_role}): nu votează în plen, prezența nu se calculează</span>
+    }
+    if (s.presence_pct == null || (s.chamber_votes ?? 0) < MIN_HELD) {
+      return <span className="text-muted">prea puține voturi pentru o prezență</span>
+    }
+    const p = Math.round(s.presence_pct)
+    return (
+      <span>
+        <span className="font-semibold tabular-nums" style={{ color: bandColor(p) }}>prezent la {p}%</span>
+        <span className="text-muted"> din voturi</span>
+      </span>
+    )
   }
-
-  const th = (col: string, label: string) => (
-    <button type="button" onClick={() => clickSort(col)} className="hover:text-foreground font-medium cursor-pointer">
-      {label} {sortIcon(col)}
-    </button>
-  )
 
   return (
     <div className="space-y-6">
-      <div className="flex items-baseline justify-between gap-4">
-        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal tracking-[-0.01em] leading-[1.05] text-foreground">{title}</h1>
-        <span className="text-[12.5px] text-muted">{people.length}{needsDe(people.length) ? ' de' : ''} {title.toLowerCase()}</span>
+      <div>
+        <div className="flex items-baseline justify-between gap-4">
+          <h1 className="font-serif text-[30px] sm:text-[40px] leading-[1.05] text-foreground">{title}</h1>
+          <span className="text-[13px] text-muted tabular-nums">{people.length}{needsDe(people.length) ? ' de' : ''} {noun} activi</span>
+        </div>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted max-w-[72ch]">
+          Prezența e partea din voturile din plen la care a votat fiecare {one}, de la validarea mandatului.
+          Devierile sunt voturile în care a votat altfel decât majoritatea partidului său.
+          Membrii Guvernului nu votează în plen cât timp sunt în funcție.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-3 border-b-2 border-sidebar pb-4">
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          Caută după nume
+          <input
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            placeholder={`Numele ${one === 'senator' ? 'senatorului' : 'deputatului'}`}
+            className="w-64 max-w-full border border-foreground bg-white px-3 py-2 text-[15px] text-foreground placeholder:text-faint"
+          />
+        </label>
+        <div className="flex flex-col gap-1 text-xs text-muted">
+          Ordinea în fiecare partid
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
+            {SORTS.map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => pickSort(k)}
+                aria-pressed={sort === k}
+                className={`py-1.5 underline-offset-[6px] ${sort === k ? 'text-foreground font-semibold underline decoration-2' : 'text-muted hover:text-foreground'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted sm:ml-auto">
+          <span>Prezență:</span>
+          {BAND.map(b => (
+            <span key={b.min} className="font-semibold" style={{ color: b.color }}>{b.label}</span>
+          ))}
+        </div>
       </div>
 
       {!people.length ? (
         <p className="text-[15px] text-muted">Nu există date.</p>
+      ) : groups.length === 0 ? (
+        <p className="text-[15px] text-muted">Niciun {one} cu numele ăsta.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-[15px]">
-            <thead>
-              <tr className="border-b-2 border-sidebar text-xs text-faint">
-                <th className="text-left py-3 pr-4 font-medium">{th('name', 'Nume')}</th>
-                <th className="text-left py-3 pr-4 font-medium">{th('party', 'Partid')}</th>
-                <th className="text-left py-3 pr-4 font-medium hidden lg:table-cell">{th('votes', 'Comportament vot')}</th>
-                <th className="text-right py-3 pr-4 font-medium w-[90px]">{th('absence', 'Absență')}</th>
-                <th className="text-right py-3 font-medium w-[160px]">{th('deviation', 'Devieri de la partid')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map(s => {
-                const dev  = s.deviation_pct ?? 0
-                const high = dev > 10
-                // Independents / national-minority deputies have no party line to deviate from.
-                const noLine = s.party_abbr === 'IND' || s.party_abbr === 'MIN'
-                const absence = s.presence_pct == null ? null : Math.round(100 - s.presence_pct)
-                // Grey segment = true absences (chamber votes − participations),
-                // not the undercounted recorded 'absent' rows.
-                const absent = trueAbsent(s) ?? s.votes_absent ?? 0
-                const beh = [
-                  { v: s.votes_for ?? 0,        c: 'var(--color-for)' },
-                  { v: s.votes_against ?? 0,    c: 'var(--color-against)' },
-                  { v: s.votes_abstention ?? 0, c: 'var(--color-abstention)' },
-                  { v: absent,                  c: 'var(--rim)' },
-                ]
-                const behTitle = `${s.votes_for ?? 0} pentru · ${s.votes_against ?? 0} împotrivă · ${s.votes_abstention ?? 0} abțineri · ${absent} absent`
-                return (
-                  <tr key={s.politician_id} className="border-b border-rim hover:bg-raised transition-colors">
-                    <td className="py-3 pr-4">
-                      <Link href={`${basePath}/${personSlug(s.first_name, s.name)}`} className="flex items-center gap-3 group">
-                        <span className="font-medium text-foreground group-hover:underline">
-                          {s.first_name} {s.name}
-                        </span>
-                        {s.gov_role && (
-                          <span
-                            className="text-xs font-semibold bg-sidebar text-white rounded-none px-1.5 py-px flex-shrink-0"
-                            title="Membru al Guvernului actual: în funcție nu votează în plen"
-                          >
-                            guvern · {s.gov_role}
-                          </span>
-                        )}
-                        {switchers.has(s.politician_id) && (
-                          <span
-                            className="text-xs font-semibold text-deviere bg-deviere/10 rounded-none px-1.5 py-px flex-shrink-0"
-                            title="A schimbat partidul în acest mandat"
-                          >
-                            ⇄ a schimbat partidul
-                          </span>
-                        )}
-                      </Link>
-                    </td>
-                    <td className="py-3 pr-4">
-                      <PartyBadge abbreviation={s.party_abbr} color={s.party_color} />
-                    </td>
-                    <td className="py-3 pr-4 hidden lg:table-cell">
-                      <div className="flex h-[7px] w-[170px] rounded-full overflow-hidden bg-raised" title={behTitle}>
-                        {beh.map((b, i) => b.v > 0 && <div key={i} style={{ flex: b.v, backgroundColor: b.c }} />)}
-                      </div>
-                    </td>
-                    <td className="py-3 pr-4 text-right">
-                      {s.gov_role ? (
-                        <span className="text-[13px] text-faint" title="Membru al Guvernului actual: în funcție nu votează în plen, deci absența e structurală">—</span>
-                      ) : (
-                        <span className={`tabular-nums text-[13px] ${absence !== null && absence > 30 ? 'text-respins font-semibold' : 'text-muted'}`}>
-                          {absence === null ? '—' : `${absence}%`}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3">
-                      {noLine ? (
-                        <div className="text-right text-[13px] text-faint pr-1" title="Fără linie de partid">—</div>
-                      ) : (
-                        <div className="flex items-center gap-2 justify-end">
-                          <div className="h-[6px] w-[70px] rounded-full bg-raised overflow-hidden">
-                            <div
-                              className="h-full rounded-full"
-                              style={{ width: `${Math.min(dev, 100)}%`, backgroundColor: high ? 'var(--color-deviation)' : 'var(--muted)' }}
-                            />
-                          </div>
-                          <span className={`tabular-nums text-[13px] w-12 text-right ${high ? 'text-deviere font-semibold' : 'text-muted'}`}>
-                            {pct(s.deviation_pct)}
-                          </span>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-start">
+          {groups.map(g => {
+            const fg = fgOn(g.color)
+            const all = open.has(g.abbr) || q.trim() !== ''
+            const shown = all ? g.members : g.members.slice(0, SHOW)
+            return (
+              <section key={g.abbr} aria-label={g.abbr}>
+                <div className="flex items-baseline justify-between px-4 py-3" style={{ backgroundColor: g.color, color: fg }}>
+                  <span className="text-[20px] font-bold">{g.abbr}</span>
+                  <span className="text-right">
+                    <span className="block font-serif text-[34px] leading-none tabular-nums">{g.seats}</span>
+                    <span className="block text-xs mt-1">{g.seats === 1 ? `${one}` : `${needsDe(g.seats) ? 'de ' : ''}${noun}`}</span>
+                  </span>
+                </div>
+                <ul>
+                  {shown.map(s => {
+                    const dev = s.deviation_pct
+                    const noLine = s.party_abbr === 'IND' || s.party_abbr === 'MIN'
+                    return (
+                      <li key={s.politician_id} className="border-b border-rim">
+                        <Link href={`${basePath}/${personSlug(s.first_name, s.name)}`} className="block py-2.5 hover:bg-raised/60 transition-colors">
+                          <span className="block text-[15px] font-medium text-foreground leading-snug">{s.first_name} {s.name}</span>
+                          <span className="block text-[13px] leading-snug mt-0.5">{presence(s)}</span>
+                          {!noLine && dev != null && dev >= 5 && (
+                            <span className="block text-[13px] leading-snug text-deviere">
+                              a votat altfel decât partidul la {Math.round(dev)}% din voturi
+                            </span>
+                          )}
+                          {s.context_note && (
+                            <span className="block text-[13px] leading-snug text-muted">{s.context_note}</span>
+                          )}
+                          {switchers.has(s.politician_id) && (
+                            <span className="block text-[13px] leading-snug text-muted">a schimbat partidul în acest mandat</span>
+                          )}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {g.members.length > SHOW && !all && (
+                  <button
+                    type="button"
+                    onClick={() => setOpen(o => new Set(o).add(g.abbr))}
+                    className="mt-2 text-[14px] text-foreground underline underline-offset-4 hover:opacity-70"
+                  >
+                    Arată toți cei {g.members.length}
+                  </button>
+                )}
+              </section>
+            )
+          })}
         </div>
       )}
     </div>

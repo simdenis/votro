@@ -1,6 +1,4 @@
-import { pct, countNoun, hasPartyLine, loyaltyParts, personSlug, jsonLd } from '@/lib/utils'
-import { PartyBadge } from '@/components/party-badge'
-import { LoyaltyMeter } from '@/components/loyalty-meter'
+import { pct, countNoun, hasPartyLine, loyaltyParts, personSlug, jsonLd, inkOnWhite } from '@/lib/utils'
 import { ShareButtons } from '@/components/share-buttons'
 import { PartyHistory } from '@/components/party-history'
 import { ReportMistake } from '@/components/report-mistake'
@@ -37,16 +35,6 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
   const denom      = stats.chamber_votes || total
   const absentReal = trueAbsent(stats) ?? stats.votes_absent
   const notVoted   = stats.votes_not_voted ?? 0
-  const behaviorRows = [
-    { label: 'Pentru',    value: stats.votes_for,        color: 'var(--color-for)', icon: '▲' },
-    { label: 'Împotrivă', value: stats.votes_against,    color: 'var(--color-against)', icon: '▼' },
-    { label: 'Abțineri',  value: stats.votes_abstention, color: 'var(--color-abstention)', icon: '—' },
-    ...(notVoted > 0
-      ? [{ label: 'Prezent, fără vot', value: notVoted, color: 'var(--faint)', icon: '○' }]
-      : []),
-    { label: 'Absent',    value: absentReal,             color: 'var(--faint)', icon: '·' },
-  ]
-
   const deviations = deviationRows ?? history.filter(r => r.party_line_deviation)
 
   const personLd = {
@@ -59,180 +47,144 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
     worksFor: { '@type': 'Organization', name: 'Parlamentul României' },
   }
 
+  // «Patru cifre» (owner pick 2026-12-05): four solid tiles, each number says
+  // what it counts and out of what
+  const pctOf = (n: number) => (denom > 0 ? Math.round((n / denom) * 100) : 0)
+  const tiles = [
+    { label: 'pentru', value: stats.votes_for, bg: '#2EA871' },
+    { label: 'împotrivă', value: stats.votes_against, bg: '#EE7B5E' },
+    { label: stats.votes_abstention === 1 ? 'abținere' : 'abțineri', value: stats.votes_abstention, bg: '#E3A23C' },
+    { label: 'absent', value: absentReal, bg: '#D9DCE1' },
+  ]
+  const url = `${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}`
+  const tooFew = (stats.chamber_votes ?? 0) < 5
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(personLd) }} />
 
-      {/* ── Header card ─────────────────────────────────── */}
-      <div
-        className="border-t border-rim py-4 flex items-center gap-4"
-      >
-        <div className="flex-1 min-w-0">
-          <h1 className="font-serif text-[26px] sm:text-[32px] font-normal tracking-[-0.01em] leading-[1.15] text-foreground">
-            {stats.first_name} {stats.name}
-          </h1>
-          <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <PartyBadge abbreviation={stats.party_abbr} color={stats.party_color} size="md" />
-            {stats.gov_role && (
-              <span
-                className="text-xs font-semibold bg-sidebar text-white rounded-none px-1.5 py-px"
-                title="Membru al Guvernului actual: în funcție nu votează în plen, deci absența e structurală, nu o alegere."
-              >
-                guvern · {stats.gov_role}
-              </span>
-            )}
-            {/* Two different facts share party_abbr: the electoral category a
-                member was elected on, and the parliamentary group they sit in.
-                They coincide for every minorities deputy until one leaves the
-                group — then the badge alone reads "ordinary independent" and
-                erases a reserved-seat mandate. county carries the category. */}
-            {stats.county === 'Minorități' && stats.party_abbr !== 'MIN' && (
-              <span
-                className="text-xs font-semibold border border-rim text-muted rounded-none px-1.5 py-px"
-                title="Ales pe un mandat rezervat organizațiilor minorităților naționale, dar nu face parte din grupul parlamentar al minorităților. Categoria electorală ține tot mandatul; apartenența la grup se poate schimba."
-              >
-                minorități
-              </span>
-            )}
-            <span className="text-xs text-faint" title="Partidul din care face parte acum. Voturile sunt atribuite afilierii curente.">afiliere curentă</span>
-            <span className="text-xs text-muted">
-              {chamberLabel}
-              {stats.county && (stats.county === 'Diaspora' ? ' · Diaspora' : ` · ${stats.county}`)}
-              {/* "a votat la X din Y" — the raw recorded-rows count made readers
-                  reconcile 54 vs 319 themselves */}
-              {' · '}a votat la {expressed} din {stats.chamber_votes || total} {countNoun(stats.chamber_votes || total, 'vot de plen', 'voturi de plen')}
+      {/* ── Header ─────────────────────────────────── */}
+      <div className="pt-2">
+        <div className="flex items-baseline gap-x-3 gap-y-1 flex-wrap text-[14px]">
+          {stats.party_abbr && (
+            <span className="font-bold" style={{ color: inkOnWhite(stats.party_color ?? '#6E7480') }} title="Partidul din care face parte acum. Voturile sunt atribuite afilierii curente.">
+              {stats.party_abbr}
             </span>
-            {!stats.gov_role && stats.presence_pct != null && (
-              <span
-                className={`text-xs ${100 - stats.presence_pct > 30 ? 'text-respins font-semibold' : 'text-muted'}`}
-                title="Voturi la care a participat, împărțite la toate voturile ținute în camera sa de la validarea mandatului, aceeași metrică din listă."
-              >
-                · absență {Math.round(100 - stats.presence_pct)}%
-              </span>
-            )}
-          </div>
+          )}
+          <span className="text-muted">
+            {chamberLabel}
+            {stats.county && (stats.county === 'Diaspora' ? ' · Românii din străinătate' : ` · ${stats.county}`)}
+          </span>
+          {/* Two different facts share party_abbr: the electoral category a member
+              was elected on, and the parliamentary group they sit in. A minorities
+              deputy who left the group keeps a reserved-seat mandate. */}
+          {stats.county === 'Minorități' && stats.party_abbr !== 'MIN' && (
+            <span className="text-muted" title="Ales pe un mandat rezervat organizațiilor minorităților naționale, dar nu face parte din grupul parlamentar al minorităților.">
+              mandat al minorităților
+            </span>
+          )}
         </div>
-
-        {loyalty != null && (
-          <div
-            className="flex-shrink-0 flex flex-col items-center"
-            title={`A votat la fel ca partidul la ${parts.withParty} din ${parts.expressed} voturi exprimate. Prezența e o metrică separată (vezi „absență").`}
-          >
-            <LoyaltyMeter loyaltyPct={loyalty} size={112} />
-            <span className="text-xs text-faint tabular-nums mt-1.5">
-              {parts.withParty}/{parts.expressed} exprimate
-            </span>
-          </div>
-        )}
+        <h1 className="font-serif text-[32px] sm:text-[44px] leading-[1.08] text-foreground mt-2">
+          {stats.first_name} {stats.name}
+        </h1>
+        <p className="mt-2 text-[15px] text-muted">
+          {stats.gov_role
+            ? `Membru al Guvernului (${stats.gov_role}): cât timp e în funcție nu votează în plen, deci absențele lui sunt din motive de funcție.`
+            : <>A votat la {expressed + notVoted} din {denom} {countNoun(denom, 'vot de plen', 'voturi de plen')} ținute de la validarea mandatului{stats.presence_pct != null && !tooFew ? <>, adică o prezență de <span className="font-semibold text-foreground">{Math.round(stats.presence_pct)}%</span></> : null}.</>}
+        </p>
       </div>
 
-      {/* ── Context note + contest path ──────────────────────
-          Absence numbers have no defense mechanism on their own: a documented
-          concediu medical / delegație reads as truancy. Show the curator note
-          when we have one, and always offer a contest path. */}
+      {/* ── Context note: a documented absence (medical leave, delegation) ── */}
       {stats.context_note && (
-        <div className="border-t border-rim py-3 flex items-start gap-2.5">
-          <span className="text-muted text-sm leading-none mt-0.5" aria-hidden>ⓘ</span>
-          <p className="text-sm text-muted leading-relaxed">
-            <span className="font-medium text-foreground">Context absențe:</span> {stats.context_note}
-            {stats.context_note_url && (
-              <>
-                {' '}
-                <a href={stats.context_note_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">sursă</a>
-              </>
-            )}
-          </p>
-        </div>
+        <p className="text-[15px] text-foreground leading-relaxed border-l-4 border-abstention pl-4">
+          <span className="font-semibold">Context pentru absențe:</span> {stats.context_note}
+          {stats.context_note_url && (
+            <>
+              {' '}
+              <a href={stats.context_note_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-70">sursă</a>
+            </>
+          )}
+        </p>
       )}
-      {/* follow + always offer the contest path */}
+
+      {/* ── Buttons ─────────────────────────────────── */}
       <div className="flex items-center gap-3 flex-wrap">
         <FollowButton targetType="politician" targetId={stats.politician_id} what="acest parlamentar" />
-        <ReportMistake context={{ parlamentar: `${stats.first_name} ${stats.name}`, pagina: personLd.url }} variant="button" />
-      </div>
-
-      {/* Share row */}
-      <div className="flex items-center gap-3 flex-wrap">
         <ShareButtons
-          url={`${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}`}
+          compact
+          url={url}
           card={{ src: `/api/og/senatorcard?id=${stats.politician_id}`, filename: `labutoane-${stats.first_name}-${stats.name}.png`.replace(/\s+/g, '-') }}
           tweet={noLine || loyalty == null
-            ? `Cum votează ${stats.first_name} ${stats.name} în Parlament: ${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}`
-            : `${stats.first_name} ${stats.name} (${stats.party_abbr}): loialitate ${loyalty}% (${parts.withParty}/${parts.expressed} voturi exprimate)${stats.presence_pct != null ? `, prezență ${Math.round(stats.presence_pct)}%` : ''}. ${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}`}
+            ? `Cum votează ${stats.first_name} ${stats.name} în Parlament: ${url}`
+            : `${stats.first_name} ${stats.name} (${stats.party_abbr}): votează cu partidul la ${loyalty}% din voturile exprimate${stats.presence_pct != null ? `, prezent la ${Math.round(stats.presence_pct)}% din voturi` : ''}. ${url}`}
         />
-
+        <ReportMistake context={{ parlamentar: `${stats.first_name} ${stats.name}`, pagina: personLd.url }} variant="button" />
         <a
-          href={`mailto:siminiucdenis@gmail.com?subject=${encodeURIComponent(`Contestație date — ${stats.first_name} ${stats.name}`)}&body=${encodeURIComponent(`Pagină: ${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}\n\nCe date consider greșite (ex. absență justificată prin concediu medical / delegație) și sursa:\n`)}`}
-          className="text-xs text-muted underline underline-offset-2 hover:text-foreground"
+          href={`mailto:siminiucdenis@gmail.com?subject=${encodeURIComponent(`Contestație date: ${stats.first_name} ${stats.name}`)}&body=${encodeURIComponent(`Pagină: ${url}\n\nCe date consider greșite (ex. absență justificată prin concediu medical sau delegație) și sursa:\n`)}`}
+          className="text-[13px] text-muted underline underline-offset-4 hover:text-foreground"
           title="Semnalează o eroare sau o absență justificată. Verificăm și, dacă e cazul, adăugăm o notă de context."
         >
           Datele sunt greșite? Contestă
         </a>
       </div>
 
-      {/* ── Two-column analytics ────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-        <div className="border-t border-rim py-5">
-          <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px] mb-4">
-            Comportament vot
-            <span className="normal-case tracking-normal font-normal text-faint"> · din {denom} {countNoun(denom, 'vot de plen', 'voturi de plen')}</span>
-          </h2>
-          <div className="space-y-3">
-            {behaviorRows.map(row => (
-              <div key={row.label}>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm text-muted">{row.icon} {row.label}</span>
-                  <span className="text-sm font-bold tabular-nums" style={{ color: row.color }}>
-                    {row.value}
-                    <span className="text-xs font-normal text-faint ml-1.5">
-                      ({denom > 0 ? Math.round((row.value / denom) * 100) : 0}%)
-                    </span>
-                  </span>
-                </div>
-                <div className="h-1.5 bg-raised rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{ width: `${denom > 0 ? (row.value / denom) * 100 : 0}%`, backgroundColor: row.color }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* ── Four tiles ─────────────────────────────────── */}
+      <section aria-label="Cum a votat">
+        <h2 className="font-serif text-[22px] text-foreground border-b-2 border-sidebar pb-[5px] mb-3">
+          Cum a votat, din {denom} {countNoun(denom, 'vot de plen', 'voturi de plen')}
+        </h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-[2px]">
+          {tiles.map(t => (
+            <div key={t.label} className="p-4 sm:p-5" style={{ backgroundColor: t.bg, color: 'var(--ink)' }}>
+              <div className="font-serif text-[44px] sm:text-[56px] leading-none tabular-nums">{t.value}</div>
+              <div className="text-[16px] font-bold mt-2">{t.label}</div>
+              <div className="text-[13px] mt-0.5">{pctOf(t.value)}% din voturi</div>
+            </div>
+          ))}
         </div>
-
-        <div className="border-t border-rim py-5">
-          <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px] mb-1">
-            Devieri de la linia de partid
-          </h2>
-          {noLine ? (
-            <p className="text-sm text-faint mt-3">
-              {stats.party_abbr === 'MIN' ? 'Grupul minorităților naționale nu are' : 'Neafiliat: nu are'} o
-              linie de partid de la care să devieze, deci nu calculăm devieri.
-            </p>
-          ) : (<>
-          <p className="text-sm mb-4">
-            <span className={isHighDev ? 'text-deviere font-semibold' : 'text-muted'}>
-              {stats.deviations} {countNoun(stats.deviations, 'deviere', 'devieri')}
-            </span>
-            <span className="text-faint mx-1.5">·</span>
-            <span className={isHighDev ? 'text-deviere font-semibold' : 'text-muted'}>
-              {pct(stats.deviation_pct)}
-            </span>
+        {(notVoted > 0 || stats.gov_role) && (
+          <p className="mt-2 text-[13px] text-muted">
+            {notVoted > 0 && <>În plus, la {notVoted} {countNoun(notVoted, 'vot', 'voturi')} a fost prezent în sală fără să voteze. </>}
+            {stats.gov_role && <>Absențele unui membru al Guvernului vin din funcție, nu dintr-o alegere.</>}
           </p>
-          {deviations.length === 0 ? (
-            <p className="text-sm text-faint">Nicio deviere înregistrată.</p>
-          ) : (
-            <DeviationList rows={deviations} total={stats.deviations} />
-          )}
-          </>)}
-        </div>
+        )}
+      </section>
+
+      {/* ── Activity tiles + deviations ─────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-x-10 gap-y-10 items-start">
+        <VoteHistory rows={history} />
+
+        <aside className="space-y-10">
+          <section>
+            <h2 className="font-serif text-[22px] text-foreground border-b-2 border-sidebar pb-[5px]">Devieri de la partid</h2>
+            {noLine ? (
+              <p className="text-[14px] text-muted mt-3">
+                {stats.party_abbr === 'MIN' ? 'Grupul minorităților naționale nu are' : 'Un parlamentar neafiliat nu are'} o
+                linie de partid de la care să devieze, deci nu calculăm devieri.
+              </p>
+            ) : (<>
+              <div className="flex items-baseline gap-3 mt-3">
+                <span className={`font-serif text-[48px] leading-none tabular-nums ${isHighDev ? 'text-deviere' : 'text-foreground'}`}>{stats.deviations}</span>
+                <span className="text-[15px] text-foreground">{countNoun(stats.deviations, 'deviere', 'devieri')}</span>
+              </div>
+              <p className="text-[14px] text-muted mt-2 leading-relaxed">
+                Voturi în care a votat altfel decât majoritatea {stats.party_abbr}: {pct(stats.deviation_pct)} din voturile exprimate.
+                {loyalty != null && <> Votează cu partidul la {loyalty}% din ele ({parts.withParty} din {parts.expressed}).</>}
+              </p>
+              <div className="mt-3">
+                {deviations.length === 0 ? (
+                  <p className="text-[14px] text-muted">Nicio deviere înregistrată.</p>
+                ) : (
+                  <DeviationList rows={deviations} total={stats.deviations} />
+                )}
+              </div>
+            </>)}
+          </section>
+
+          {/* party switches (renders only for genuine switchers) */}
+          {partyHistory && <PartyHistory history={partyHistory} currentParty={stats.party_abbr} />}
+        </aside>
       </div>
-
-      {/* ── Party switches (renders only for genuine switchers) ── */}
-      {partyHistory && <PartyHistory history={partyHistory} currentParty={stats.party_abbr} />}
-
-      {/* ── Vote history timeline ────────────────────────── */}
-      <VoteHistory rows={history} />
     </div>
   )
 }

@@ -2,11 +2,15 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { formatDateShort, choiceLabel, choiceColor, countNoun, isRejectionVote } from '@/lib/utils'
+import { formatDateShort, choiceLabel, countNoun, isRejectionVote } from '@/lib/utils'
 import type { VoteHistoryRow } from '@/lib/types'
 import { lawLabel } from '@/components/vote-history'
 
 const INITIAL = 8
+
+const CHOICE_INK: Record<string, string> = {
+  for: '#1F7A51', against: '#C25539', abstention: '#8A5F1C', not_voted: '#4A505A', absent: '#4A505A',
+}
 
 /** Deviations from the party line, with show-more. The card used to render a
  *  fixed slice with no hint that more existed ("4 of 15"). */
@@ -16,44 +20,35 @@ export function DeviationList({ rows, total }: { rows: VoteHistoryRow[]; total: 
 
   return (
     <>
-      <div className="space-y-2.5">
+      <ul>
         {shown.map(row => (
-          <div key={row.id} className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-deviere flex-shrink-0" />
-            <Link
-              href={`/voturi/${row.vote_id}`}
-              className="font-mono text-xs text-muted hover:text-foreground transition-colors w-20 flex-shrink-0"
-            >
-              {row.votes.laws?.code ?? '—'}
-            </Link>
-            <span className="text-xs text-faint tabular-nums flex-shrink-0">{formatDateShort(row.votes.vote_date)}</span>
-            {row.votes.vote_type && (
-              <span
-                className="text-xs text-faint flex-shrink-0"
-                title="Tipul votului: voturile procedurale (ordine de zi, amendamente) sunt un semnal slab de disciplină de partid."
-              >
-                {row.votes.vote_type}
+          <li key={row.id} className="border-b border-rim">
+            <Link href={`/voturi/${row.vote_id}`} className="block py-2.5 hover:bg-raised/60 transition-colors">
+              <span className="flex items-baseline gap-2 text-[13px] text-muted tabular-nums">
+                <span>{row.votes.laws?.code ?? 'vot'}</span>
+                <span>{formatDateShort(row.votes.vote_date)}</span>
+                {row.votes.vote_type && row.votes.vote_type !== 'vot final' && <span>{row.votes.vote_type}</span>}
+                <span className="ml-auto font-bold" style={{ color: CHOICE_INK[row.vote_choice] ?? '#4A505A' }}>
+                  {choiceLabel(row.vote_choice, isRejectionVote(row.votes.vote_type))}
+                </span>
               </span>
-            )}
-            <span className="text-xs text-muted truncate flex-1" title={row.votes.laws?.title ?? undefined}>
-              {lawLabel(row)}
-            </span>
-            <span className="text-xs font-bold flex-shrink-0" style={{ color: choiceColor(row.vote_choice) }}>
-              {choiceLabel(row.vote_choice, isRejectionVote(row.votes.vote_type))}
-            </span>
-          </div>
+              <span className="block text-[14px] text-foreground leading-snug mt-0.5" title={row.votes.laws?.title ?? undefined}>
+                {lawLabel(row)}
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
       {rows.length > INITIAL && (
         <button
           onClick={() => setExpanded(v => !v)}
-          className="mt-3 text-xs text-muted underline underline-offset-2 hover:text-foreground"
+          className="mt-3 text-[13px] text-foreground underline underline-offset-4 hover:opacity-70"
         >
           {expanded ? 'Arată mai puțin' : `Toate cele ${rows.length} ${countNoun(rows.length, 'deviere', 'devieri')}`}
         </button>
       )}
       {total > rows.length && (
-        <p className="mt-2 text-xs text-faint">Se afișează cele mai recente {rows.length} din {total}.</p>
+        <p className="mt-2 text-xs text-muted">Se afișează cele mai recente {rows.length} din {total}.</p>
       )}
     </>
   )

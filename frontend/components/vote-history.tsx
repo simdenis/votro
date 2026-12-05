@@ -2,21 +2,28 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { formatDate, choiceLabel, choiceColor, capFirst, isRejectionVote } from '@/lib/utils'
-import { OutcomeBadge } from '@/components/outcome-badge'
+import { formatDate, choiceLabel, capFirst, isRejectionVote } from '@/lib/utils'
+import { coverColor } from '@/lib/category-colors'
 import type { VoteHistoryRow } from '@/lib/types'
 
-/** Short headline when the law has one, else the official title, else the vote subject. */
+/** Plain explainer title when the law has one, else the headline, the official
+ *  title, the vote subject. The AI headlines lean clickbait, so they come later. */
 export function lawLabel(row: VoteHistoryRow): string {
   const l = row.votes.laws
-  return capFirst(l?.headline || l?.title || row.votes.description || '') || 'Vot procedural (fără lege identificată)'
+  return capFirst(l?.titlu || l?.pc_titlu || l?.headline || l?.title || row.votes.description || '') || 'Vot procedural (fără lege identificată)'
 }
 
 const PAGE = 20
 
+// the MP's choice as dark text on the white block (AA on white)
+const CHOICE_INK: Record<string, string> = {
+  for: '#1F7A51', against: '#C25539', abstention: '#8A5F1C', not_voted: '#4A505A', absent: '#4A505A',
+}
+
 /**
- * MP vote history with category filter + show-more. The profile used to dump
- * all ~100 fetched rows at once, making the page enormous and unreadable.
+ * MP vote history with category filter + show-more. «Patru cifre» profile
+ * (owner pick 2026-12-05): each vote is a tile in its law's category colour,
+ * the MP's choice in a white block, deviations marked with an amber band.
  */
 export function VoteHistory({ rows }: { rows: VoteHistoryRow[] }) {
   const [category, setCategory] = useState('')
@@ -40,24 +47,28 @@ export function VoteHistory({ rows }: { rows: VoteHistoryRow[] }) {
   )
 
   const shown = filtered.slice(0, limit)
-  const baseSelect =
-    'border border-rim rounded-md text-xs px-2.5 py-1.5 bg-surface text-foreground focus:outline-none focus:ring-1 focus:ring-[#5050c0]'
 
   return (
     <div>
-      <div className="flex items-end justify-between gap-3 mb-3 flex-wrap border-b-2 border-sidebar pb-[5px]">
-        <h2 className="font-serif text-[20px] font-normal text-foreground">Activitate recentă</h2>
+      <div className="flex items-end justify-between gap-3 mb-4 flex-wrap border-b-2 border-sidebar pb-[5px]">
+        <h2 className="font-serif text-[22px] text-foreground">Activitate recentă</h2>
         {rows.length > 0 && (
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap pb-1">
             {categories.length > 0 && (
-              <select className={baseSelect} value={category} onChange={e => { setCategory(e.target.value); setLimit(PAGE) }}>
+              <select
+                aria-label="Categorie"
+                className="border border-foreground text-[13px] px-2.5 py-1.5 bg-white text-foreground"
+                value={category}
+                onChange={e => { setCategory(e.target.value); setLimit(PAGE) }}
+              >
                 <option value="">Toate categoriile</option>
                 {categories.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             )}
             <button
               onClick={() => { setOnlyDeviations(v => !v); setLimit(PAGE) }}
-              className={`text-xs rounded-md px-2.5 py-1.5 border transition-colors ${onlyDeviations ? 'border-deviere text-deviere bg-deviere/10' : 'border-rim text-muted hover:text-foreground'}`}
+              aria-pressed={onlyDeviations}
+              className={`text-[13px] px-2.5 py-1.5 border border-foreground transition-colors ${onlyDeviations ? 'bg-foreground text-white' : 'text-foreground hover:bg-raised'}`}
             >
               Doar devieri
             </button>
@@ -71,46 +82,45 @@ export function VoteHistory({ rows }: { rows: VoteHistoryRow[] }) {
         <p className="text-sm text-muted">Niciun vot pentru filtrul ales.</p>
       ) : (
         <>
-          <div className="border-y border-rim overflow-hidden divide-y divide-rim">
-            {shown.map(row => (
-              <Link
-                key={row.id}
-                href={`/voturi/${row.vote_id}`}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-raised transition-colors"
-                style={row.party_line_deviation ? { backgroundColor: 'oklch(98% 0.02 80)' } : undefined}
-              >
-                <div className="w-0.5 h-9 rounded-full flex-shrink-0" style={{ backgroundColor: choiceColor(row.vote_choice) }} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                    <span className="font-mono text-xs text-muted">{row.votes.laws?.code ?? '—'}</span>
-                    <span className="text-xs text-faint">{formatDate(row.votes.vote_date)}</span>
-                    {row.votes.vote_type && (
-                      <span className="text-xs text-faint">
-                        {row.votes.vote_type}
-                      </span>
-                    )}
-                    {row.party_line_deviation && (
-                      <span className="text-xs text-deviere font-bold">deviere</span>
-                    )}
-                  </div>
-                  <p className="text-sm text-foreground truncate" title={row.votes.laws?.title ?? undefined}>
-                    {lawLabel(row)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-sm font-bold" style={{ color: choiceColor(row.vote_choice) }}>
-                    {choiceLabel(row.vote_choice, isRejectionVote(row.votes.vote_type))}
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-[2px]">
+            {shown.map(row => {
+              const cat = row.votes.laws?.law_category ?? null
+              const rejection = isRejectionVote(row.votes.vote_type)
+              const outcome = row.votes.outcome === 'adoptat' ? 'adoptată' : row.votes.outcome === 'respins' ? 'respinsă' : null
+              return (
+                <Link
+                  key={row.id}
+                  href={`/voturi/${row.vote_id}`}
+                  className="flex flex-col min-h-[170px] sm:min-h-[190px] p-3 sm:p-4 text-white hover:opacity-90 transition-opacity"
+                  style={{ backgroundColor: coverColor(cat) }}
+                >
+                  <span className="text-[13px] font-semibold tabular-nums">
+                    {cat ?? 'Vot'}{row.votes.laws?.code ? ` · ${row.votes.laws.code}` : ''}
                   </span>
-                  <OutcomeBadge outcome={row.votes.outcome} />
-                </div>
-              </Link>
-            ))}
+                  <span className="text-[13px] opacity-90">{formatDate(row.votes.vote_date)}{row.votes.vote_type && row.votes.vote_type !== 'vot final' ? ` · ${row.votes.vote_type}` : ''}</span>
+                  <span className="font-serif text-[15px] sm:text-[18px] leading-[1.25] mt-auto pt-3 sm:pt-4 line-clamp-5" title={row.votes.laws?.title ?? undefined}>
+                    {lawLabel(row)}
+                  </span>
+                  <span className="flex items-center gap-3 mt-3 flex-wrap">
+                    <span className="bg-white px-2 py-1 text-[13px] font-bold" style={{ color: CHOICE_INK[row.vote_choice] ?? '#4A505A' }}>
+                      {choiceLabel(row.vote_choice, rejection)}
+                    </span>
+                    {outcome && <span className="text-[13px]">legea {outcome}</span>}
+                  </span>
+                  {row.party_line_deviation && (
+                    <span className="mt-3 -mx-3 -mb-3 sm:-mx-4 sm:-mb-4 px-3 sm:px-4 py-1.5 text-[13px] font-bold" style={{ backgroundColor: 'var(--color-abstention)', color: 'var(--ink)' }}>
+                      deviere: a votat altfel decât partidul
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
           </div>
 
           {limit < filtered.length && (
             <button
               onClick={() => setLimit(filtered.length)}
-              className="mt-3 text-sm text-muted underline underline-offset-2 hover:text-foreground"
+              className="mt-4 text-sm text-foreground underline underline-offset-4 hover:opacity-70"
             >
               Toate voturile ({filtered.length})
             </button>
