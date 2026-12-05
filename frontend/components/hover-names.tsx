@@ -25,7 +25,7 @@ export function HoverNames({
   return (
     <span className="relative group/hn inline-block cursor-help underline decoration-dotted decoration-rim underline-offset-2">
       {children}
-      <span className="pointer-events-none invisible group-hover/hn:visible absolute z-30 left-1/2 -translate-x-1/2 bottom-full mb-2 w-max max-w-[320px] rounded-lg border border-rim bg-surface shadow-lg px-3.5 py-3 text-left">
+      <span className="pointer-events-none invisible group-hover/hn:visible absolute z-30 left-1/2 -translate-x-1/2 bottom-full mb-2 w-max max-w-[320px] border border-foreground bg-surface px-3.5 py-3 text-left">
         {title && (
           <span className="block text-xs text-faint mb-2 whitespace-nowrap">
             {title}

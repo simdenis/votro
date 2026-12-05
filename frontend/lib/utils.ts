@@ -261,6 +261,13 @@ export function shortLawTitle(l: { title?: string | null; headline?: string | nu
 export function compressOfficialTitle(t: string | null | undefined): string {
   let s = (t ?? '').replace(/\s+/g, ' ').trim()
   if (!s) return ''
+  // motions: «Vot asupra unei moţiuni - … Motiunea simpla "«Titlu»"» → «Moțiune simplă: Titlu»
+  const mot = s.match(/mo[țţt]iun\w*\s+(simpl\w*|de cenzur\w*)/i)
+  if (mot) {
+    const kind = /cenzur/i.test(mot[1]) ? 'Moțiune de cenzură' : 'Moțiune simplă'
+    const q = s.match(/[«"“„]+\s*([^«»"“”„]{6,})\s*[»"”]+/)
+    return q ? `${kind}: ${q[1].trim()}` : kind
+  }
   s = s.replace(/^Vot final\s+/i, '').replace(/^(PH\s?CD|PH\s?S|HCD|HS)\s*\d+\/\d{4}\s*/i, '')
   // EU documents: the Chamber/Senate adopts an opinion on a Commission act
   if (/(opini|aviz)\w* referitoare la|Comunicarea Comisiei|Propunere(a)? de (Regulament|Directiv)/i.test(s)) {
