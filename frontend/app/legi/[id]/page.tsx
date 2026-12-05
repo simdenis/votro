@@ -10,6 +10,7 @@ import { PartyBreakdown } from '@/components/party-breakdown'
 import { AiSummary } from '@/components/ai-summary'
 import { LawExplainer } from '@/components/law-explainer'
 import { LawProContra } from '@/components/law-pro-contra'
+import { ShareButtons } from '@/components/share-buttons'
 import type { ProContra } from '@/components/cards/args-card'
 import { SeatArc } from '@/components/seat-arc'
 import { LawTimeline } from '@/components/law-timeline'
@@ -241,6 +242,14 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
             </div>
           </details>
         )}
+
+        <div className="mt-5">
+          {(() => {
+            const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://la-butoane.ro'}/legi/${lawSlug(law.code).toLowerCase()}`
+            const short = capFirst(shortLawTitle({ title: law.title, ...lawRow }))
+            return <ShareButtons url={url} title={short} tweet={`${short} (${law.code}) ${url}`} />
+          })()}
+        </div>
       </div>
 
       {/* Timeline */}
