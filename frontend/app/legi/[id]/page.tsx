@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { ShowMore } from '@/components/show-more'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -259,7 +260,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
                 <span className="text-adoptat font-medium group-open:hidden">{` + încă ${initiators.length - 3} ›`}</span>
               )}
             </summary>
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            <ShowMore className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
               {initiators.map(i => {
                 const href = i.politician_id
                   ? `/${i.politicians?.chamber === 'deputies' ? 'deputati' : 'senatori'}/${i.politician_id}`
@@ -273,7 +274,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
                   <span key={i.name_raw}>{label}</span>
                 )
               })}
-            </div>
+            </ShowMore>
           </details>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { ShowMore } from '@/components/show-more'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
@@ -107,7 +108,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
             <p className="text-sm text-muted">Nu există date.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-[15px]">
+              <ShowMore as="table" count={members.length} className="w-full text-[15px]">
                 <thead>
                   <tr className="border-b-2 border-sidebar text-xs text-faint">
                     <th className="text-left py-2.5 px-3 font-medium">Nume</th>
@@ -139,7 +140,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </ShowMore>
             </div>
           )}
         </div>
@@ -156,7 +157,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
           <p className="text-sm text-muted">Nu există date.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-[15px]">
+            <ShowMore as="table" count={recentVotes.length} className="w-full text-[15px]">
               <thead>
                 <tr className="border-b-2 border-sidebar text-xs text-faint">
                   <th className="text-left py-2.5 px-3 font-medium">Cod</th>
@@ -190,7 +191,7 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ShowMore>
           </div>
         )}
       </div>

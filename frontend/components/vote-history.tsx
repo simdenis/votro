@@ -13,7 +13,7 @@ export function lawLabel(row: VoteHistoryRow): string {
   return capFirst(l?.titlu || l?.pc_titlu || l?.headline || compressOfficialTitle(l?.title) || row.votes.description || '') || 'Vot procedural (fără lege identificată)'
 }
 
-const PAGE = 20
+const PAGE = 9  // owner rule: never more than 10 visible; 9 fills the 3-column grid
 
 // the MP's choice as dark text on the white block (AA on white)
 const CHOICE_INK: Record<string, string> = {
@@ -119,10 +119,10 @@ export function VoteHistory({ rows }: { rows: VoteHistoryRow[] }) {
 
           {limit < filtered.length && (
             <button
-              onClick={() => setLimit(filtered.length)}
+              onClick={() => setLimit(l => l + PAGE * 3)}
               className="mt-4 text-sm text-foreground underline underline-offset-4 hover:opacity-70"
             >
-              Toate voturile ({filtered.length})
+              Arată mai multe ({filtered.length - limit} rămase)
             </button>
           )}
         </>

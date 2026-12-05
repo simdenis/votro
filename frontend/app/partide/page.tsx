@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { dec1, hasPartyLine } from '@/lib/utils'
@@ -48,7 +49,7 @@ export default async function PartiesPage() {
       {!shown.length ? (
         <p className="text-sm text-muted mt-6">Nu există date.</p>
       ) : (
-        <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[2px]">
+        <ShowMore className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[2px]">
           {shown.map(p => {
             const bg = p.color || '#6E7480'
             const st = seats[p.party_id]
@@ -73,7 +74,7 @@ export default async function PartiesPage() {
               </Link>
             )
           })}
-        </div>
+        </ShowMore>
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { formatDate, lawSlug, plainSummary, compressOfficialTitle } from '@/lib/utils'
@@ -58,7 +59,7 @@ export default async function TacitePage() {
       ) : (
         // «Tacite A» (owner pick 2026-12-05): amber cards with the day count big,
         // like the home. The card isn't one link: the source links sit inside it.
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <ShowMore limit={9} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {bills.map(b => {
             const days = b.tacit_deadline ? daysLeft(b.tacit_deadline) : null
             const href = `/tacite/${lawSlug(b.code)}`
@@ -99,7 +100,7 @@ export default async function TacitePage() {
               </div>
             )
           })}
-        </div>
+        </ShowMore>
       )}
 
       {/* Deadlines are the one thing that moves during recess — the reader who

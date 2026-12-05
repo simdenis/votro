@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { lawSlug } from '@/lib/utils'
@@ -104,7 +105,7 @@ export default async function CinePropunePage() {
               ))}
             </div>
             <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px] pt-2">Pe partide</h2>
-            <ul className="divide-y divide-rim border-y border-rim">
+            <ShowMore as="ul" className="divide-y divide-rim border-y border-rim">
               {parties.map(g => (
                 <li key={g.key}>
                   <details className="group py-3.5">
@@ -121,7 +122,7 @@ export default async function CinePropunePage() {
                       <div className="mt-2"><Bar out={g.out} total={g.total} /></div>
                       <div className="mt-1.5 text-[12px] text-muted group-open:hidden">Vezi proiectele</div>
                     </summary>
-                    <ul className="mt-3 space-y-2">
+                    <ShowMore as="ul" className="mt-3 space-y-2">
                       {g.laws.map(l => (
                         <li key={l.id} className="flex items-baseline gap-3 text-[14px]">
                           <span className="font-mono text-[12px] text-muted w-[86px] flex-shrink-0">{l.code}</span>
@@ -131,14 +132,14 @@ export default async function CinePropunePage() {
                           </span>
                         </li>
                       ))}
-                    </ul>
+                    </ShowMore>
                     {g.total > g.laws.length && (
                       <p className="mt-2 text-[12px] text-muted">{`Cele mai recente ${g.laws.length} din ${g.total}.`}</p>
                     )}
                   </details>
                 </li>
               ))}
-            </ul>
+            </ShowMore>
           </section>
 
           <section className="space-y-2 max-w-2xl text-[13px] text-muted leading-relaxed">

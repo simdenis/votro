@@ -1,4 +1,5 @@
 import { textOn } from '@/lib/on-color'
+import { ShowMore } from '@/components/show-more'
 import { HoverNames, type HoverPerson } from '@/components/hover-names'
 import type { PartyVoteBreakdown } from '@/lib/types'
 
@@ -51,7 +52,7 @@ export function VotePartyBars({
     not_voted: 'n-au votat',
   }
   return (
-    <div className="space-y-[3px]">
+    <ShowMore className="space-y-[3px]">
       {parties.map(p => {
         const total = p.for + p.against + p.abstention + p.not_voted + p.absent
         const seg = (k: 'for' | 'against' | 'abstention' | 'not_voted') => {
@@ -100,6 +101,6 @@ export function VotePartyBars({
           </div>
         )
       })}
-    </div>
+    </ShowMore>
   )
 }

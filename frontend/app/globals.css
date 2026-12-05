@@ -80,3 +80,11 @@
 .btn-tactile { transition: opacity 90ms ease; }
 .btn-tactile:hover { opacity: 0.88; }
 .btn-tactile:disabled { opacity: 0.6; }
+
+/* ShowMore (components/show-more.tsx): items past the limit stay in the HTML, hidden */
+[data-collapsed="10"] > :nth-child(n+11),
+[data-collapsed="10"] > tbody > tr:nth-child(n+11),
+[data-collapsed="9"] > :nth-child(n+10),
+[data-collapsed="9"] > tbody > tr:nth-child(n+10),
+[data-collapsed="8"] > :nth-child(n+9),
+[data-collapsed="8"] > tbody > tr:nth-child(n+9) { display: none; }

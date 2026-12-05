@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import { SelectNav } from '@/components/select-nav'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
@@ -157,7 +158,7 @@ export default async function InitiativePage({
         // «Inițiative C» (owner pick 2026-12-05): one flat tile per initiative in its
         // category colour, stage on top. Not one link: the fișă links sit inside.
         <div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <ShowMore limit={8} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {visible.map(r => {
               const code = r.senat_code ?? r.cdep_code
               // short title (linked law's explainer/headline, else scraper/initiative_headlines.py);
@@ -233,7 +234,7 @@ export default async function InitiativePage({
                 </div>
               )
             })}
-          </div>
+          </ShowMore>
           {capped && (
             <p className="py-6 text-sm">
               <Link

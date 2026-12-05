@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { ShowMore } from '@/components/show-more'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -367,7 +368,7 @@ export default async function VoteDetail({
                   {deviatorCount === 1 ? 'a votat' : 'au votat'} împotriva liniei de partid.
                 </p>
               )}
-              <div className="border-y border-rim overflow-hidden divide-y divide-rim">
+              <ShowMore className="border-y border-rim overflow-hidden divide-y divide-rim">
                 {individualVotes.map(sv => (
                   <Link
                     key={sv.id}
@@ -395,7 +396,7 @@ export default async function VoteDetail({
                     </span>
                   </Link>
                 ))}
-              </div>
+              </ShowMore>
             </div>
           )}
       </div>

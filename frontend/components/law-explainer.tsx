@@ -1,4 +1,5 @@
 import type { LawExplainer as LawExplainerData } from '@/lib/types'
+import { ShowMore } from '@/components/show-more'
 
 /** «Pe scurt» — the plain-language explainer (scraper/law_explainer.py,
  *  migration 059). Read from the FINAL law text, so unlike the AiSummary it
@@ -59,13 +60,13 @@ export function LawExplainer({ data, source, code, hideTitle = false }: { data: 
           <summary className="cursor-pointer select-none text-[13px] text-muted hover:text-foreground w-fit">
             Detalii: ce se schimbă
           </summary>
-          <ul className="mt-3 space-y-2 list-disc pl-5 marker:text-faint">
+          <ShowMore as="ul" className="mt-3 space-y-2 list-disc pl-5 marker:text-faint">
             {data.ce_se_schimba.map((c, i) => (
               <li key={i} className="text-[14px] leading-relaxed">
                 <p className="text-foreground">{c.acum}</p>
               </li>
             ))}
-          </ul>
+          </ShowMore>
           {data.neclar && (
             <p className="mt-3 text-[13px] text-muted max-w-[65ch]"><span className="font-semibold">Ce nu reiese din documente:</span> {data.neclar}</p>
           )}

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Stadiul fiecărei legi prin Senat și Camera Deputaților.',
 }
 
-const PAGE_SIZE = 24
+const PAGE_SIZE = 9  // owner rule: never more than 10 items visible; 9 keeps the 3-column grid even
 
 type Tab = 'toate' | 'senat' | 'camera' | 'purgatoriu' | 'promulgate' | 'respinse'
 

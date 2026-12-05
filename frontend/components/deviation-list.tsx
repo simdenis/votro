@@ -6,7 +6,7 @@ import { formatDateShort, choiceLabel, countNoun, isRejectionVote } from '@/lib/
 import type { VoteHistoryRow } from '@/lib/types'
 import { lawLabel } from '@/components/vote-history'
 
-const INITIAL = 8
+const INITIAL = 8  // ≤10 visible (owner rule)
 
 const CHOICE_INK: Record<string, string> = {
   for: '#1F7A51', against: '#C25539', abstention: '#8A5F1C', not_voted: '#4A505A', absent: '#4A505A',

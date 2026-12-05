@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { KEEP_NON_PROCEDURAL } from '@/lib/vote-filters'
@@ -110,7 +111,7 @@ export default async function VotesPage({
                     {vs.length === 1 ? '1 vot' : `${vs.length} voturi`}
                   </span>
                 </div>
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[2px]">
+                <ShowMore limit={8} className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[2px]">
                   {vs.map(v => {
                     const law = v.laws as unknown as LawLite | null
                     return (
@@ -130,7 +131,7 @@ export default async function VotesPage({
                       />
                     )
                   })}
-                </div>
+                </ShowMore>
               </section>
             ))
           })()}

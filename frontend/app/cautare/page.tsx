@@ -1,4 +1,5 @@
 import { capFirst, lawSlug, personSlug, shortLawTitle } from '@/lib/utils'
+import { ShowMore } from '@/components/show-more'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
@@ -121,7 +122,7 @@ export default async function SearchPage({
           <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]">
             Parlamentari ({politicians.length})
           </h2>
-          <div className="border-y border-rim overflow-hidden divide-y divide-rim">
+          <ShowMore className="border-y border-rim overflow-hidden divide-y divide-rim">
             {politicians.map((p: any) => {
               const href = p.chamber === 'senate'
                 ? `/senatori/${personSlug(p.first_name, p.name)}`
@@ -148,7 +149,7 @@ export default async function SearchPage({
                 </Link>
               )
             })}
-          </div>
+          </ShowMore>
         </section>
       )}
 
@@ -182,7 +183,7 @@ export default async function SearchPage({
           <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]">
             Legi ({lawTotal > laws.length ? `cele mai recente ${laws.length} din ${lawTotal}` : laws.length})
           </h2>
-          <div className="border-y border-rim overflow-hidden divide-y divide-rim">
+          <ShowMore className="border-y border-rim overflow-hidden divide-y divide-rim">
             {laws.map((l: any) => (
               <Link
                 key={l.id}
@@ -202,7 +203,7 @@ export default async function SearchPage({
                 </div>
               </Link>
             ))}
-          </div>
+          </ShowMore>
         </section>
       )}
     </div>

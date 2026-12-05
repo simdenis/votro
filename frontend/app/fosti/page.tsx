@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { countNoun, personSlug, inkOnWhite } from '@/lib/utils'
@@ -85,7 +86,7 @@ export default async function FostiPage() {
                   <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px] mb-4">
                     {label} ({group.length})
                   </h2>
-                  <div className="space-y-3">
+                  <ShowMore className="space-y-3">
                     {group.map(m => {
                       const href = m.replaced_by
                         ? successorHref.get(`${m.chamber}:${nameKey(m.replaced_by)}`)
@@ -125,7 +126,7 @@ export default async function FostiPage() {
                         </div>
                       )
                     })}
-                  </div>
+                  </ShowMore>
                 </section>
               ),
           )}

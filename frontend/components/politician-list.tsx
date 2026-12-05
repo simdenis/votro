@@ -60,7 +60,7 @@ function cmp(sort: SortKey) {
   return name
 }
 
-const SHOW = 12
+const SHOW = 10  // owner rule: never more than 10 visible
 
 export function PoliticianList({ title, basePath, people, switcherIds }: Props) {
   const [sort, setSort] = useState<SortKey>('name')

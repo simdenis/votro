@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { lawSlug, personSlug, formatDate } from '@/lib/utils'
@@ -70,7 +71,7 @@ export default async function GuvernPage() {
         {members.length === 0 ? (
           <p className="text-sm text-muted py-4">Lista nu e disponibilă acum. Revino mai târziu.</p>
         ) : (
-          <ul className="divide-y divide-rim">
+          <ShowMore as="ul" className="divide-y divide-rim">
             {members.map(m => {
               const href = m.politician_id && m.first_name && m.last_name
                 ? `/${m.chamber === 'senate' ? 'senatori' : 'deputati'}/${personSlug(m.first_name, m.last_name)}`
@@ -91,7 +92,7 @@ export default async function GuvernPage() {
                 </li>
               )
             })}
-          </ul>
+          </ShowMore>
         )}
         {cabinet && (
           <p className="mt-3 text-[12px] text-muted">

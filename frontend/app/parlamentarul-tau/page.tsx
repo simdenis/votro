@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { PartyBadge } from '@/components/party-badge'
@@ -29,7 +30,7 @@ function MemberTable({ title, members, basePath }: {
         <p className="text-sm text-muted">Nu există date.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-[15px]">
+          <ShowMore as="table" count={members.length} className="w-full text-[15px]">
             <thead>
               <tr className="border-b-2 border-sidebar text-xs text-faint">
                 <th className="text-left py-2.5 pr-4 font-medium">Nume</th>
@@ -58,7 +59,7 @@ function MemberTable({ title, members, basePath }: {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ShowMore>
         </div>
       )}
     </div>

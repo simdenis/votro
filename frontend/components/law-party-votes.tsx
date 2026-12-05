@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ShowMore } from '@/components/show-more'
 import { formatDate, inkOnWhite } from '@/lib/utils'
 import type { PartyVoteBreakdown } from '@/lib/types'
 
@@ -69,7 +70,7 @@ function Chamber({ c }: { c: ChamberVotes }) {
           {c.rejection ? ' · vot pe raportul de respingere' : ''}
         </span>
       </div>
-      <ul>
+      <ShowMore as="ul">
         {list.map(p => {
           const size = p.for + p.against + p.abst + p.notVoted + p.absent
           const seg = (n: number, bg: string) => n > 0 ? <span style={{ width: `${(100 * n) / size}%`, backgroundColor: bg }} /> : null
@@ -93,7 +94,7 @@ function Chamber({ c }: { c: ChamberVotes }) {
             </li>
           )
         })}
-      </ul>
+      </ShowMore>
       <Link href={`/voturi/${c.voteId}`} className="mt-2 inline-flex text-xs text-muted hover:text-foreground underline underline-offset-2">
         Cine cum a votat, pe nume
       </Link>
