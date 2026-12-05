@@ -42,6 +42,26 @@ def top(view: str) -> list[dict]:
     return r.json()
 
 
+LIST_COLS = ("politician_id,name,first_name,party_abbr,party_color,total_votes,votes_for,votes_against,"
+             "votes_abstention,votes_absent,votes_not_voted,chamber_votes,presence_pct,deviation_pct,gov_role")
+
+
+def full_list(view: str) -> list[dict]:
+    """The whole active chamber for /senatori and /deputati (scrape_meta.chamber_list_<view>):
+    the live view query times out from the Worker often enough that a deploy cached
+    an empty /deputati (2026-12-05)."""
+    import time
+    for attempt in range(3):
+        r = requests.get(f"{URL}/rest/v1/{view}", headers=H, timeout=180, params={
+            "select": LIST_COLS, "active": "eq.true", "order": "name.asc", "limit": "1000",
+        })
+        if r.status_code < 500 or attempt == 2:
+            break
+        time.sleep(20 * (attempt + 1))
+    r.raise_for_status()
+    return r.json()
+
+
 def main() -> None:
     if not (URL and KEY):
         sys.exit("SUPABASE_URL and SUPABASE_KEY must be set")
@@ -55,6 +75,16 @@ def main() -> None:
                       json=[{"key": "absence_top", "value": json.dumps(data, ensure_ascii=False), "updated_at": now}],
                       timeout=60)
     r.raise_for_status()
+    for view in ("senator_stats", "deputy_stats"):
+        rows = full_list(view)
+        if len(rows) < 100:
+            print(f"WARN: {view} list has {len(rows)} rows; keeping the previous snapshot")
+            continue
+        requests.post(f"{URL}/rest/v1/scrape_meta", params={"on_conflict": "key"},
+                      headers={**H, "Prefer": "resolution=merge-duplicates"},
+                      json=[{"key": f"chamber_list_{view}", "value": json.dumps(rows, ensure_ascii=False), "updated_at": now}],
+                      timeout=60).raise_for_status()
+        print(f"chamber_list_{view} written: {len(rows)} rows")
     print(f"absence_top written: {len(data['senators'])} senators, {len(data['deputies'])} deputies")
 
 
