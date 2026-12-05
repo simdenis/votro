@@ -3,8 +3,8 @@ import { SelectNav } from '@/components/select-nav'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { allRows } from '@/lib/paging'
-import { capFirst, formatDate, lawSlug, todayRo } from '@/lib/utils'
-import { CategoryBadge } from '@/components/category-badge'
+import { capFirst, formatDate, lawSlug, needsDe, todayRo } from '@/lib/utils'
+import { coverColor } from '@/lib/category-colors'
 import { formatCdepCode, isOrdinanceBill, NO_PLENARY_VOTE, STAGE_LABELS, type Stage } from '@/lib/initiative-stage'
 import type { Initiative } from '@/lib/types'
 
@@ -46,31 +46,13 @@ function daysSince(dateStr: string, today: string): number {
   return Math.round(ms / 86_400_000)
 }
 
+/** «1 zi», «5 zile», «20 de zile». */
+const zile = (n: number) => (n === 1 ? '1 zi' : `${n} ${needsDe(n) ? 'de ' : ''}zile`)
+
 /** senat.ro registry search from "L108/2026". */
 function senatUrl(code: string): string | null {
   const m = code.match(/^L?(\d+)\/(\d{4})$/)
   return m ? `https://www.senat.ro/legis/lista.aspx?nr_cls=L${m[1]}&an_cls=${m[2]}#tabFisaAct` : null
-}
-
-/** Small stage pill — only terminal outcomes get a soft tint (the law pages
-    tones); everything in-flight stays muted. Neutral labels, no verdicts. */
-function StagePill({ stage }: { stage: Stage }) {
-  const tone =
-    stage === 'promulgat' || stage === 'adoptat_final'
-      ? { color: 'var(--color-for-dark)', bg: 'rgba(46,168,113,0.12)' }
-      : stage === 'respins_definitiv'
-        ? { color: 'var(--color-against-dark)', bg: 'rgba(238,123,94,0.14)' }
-        : stage === 'la_ccr'
-          ? { color: 'var(--color-abstention-dark)', bg: 'rgba(227,162,60,0.16)' }
-          : { color: 'var(--muted)', bg: 'var(--raised)' }
-  return (
-    <span
-      className="inline-flex items-center text-xs font-bold whitespace-nowrap"
-      style={{ color: tone.color }}
-    >
-      {STAGE_LABELS[stage]}
-    </span>
-  )
 }
 
 export default async function InitiativePage({
@@ -86,11 +68,11 @@ export default async function InitiativePage({
   // explicit columns, not '*': smaller payload, and a distinct fetch-cache key
   // from the deploy-time render that cached the then-empty table
   const headlines = await getInitiativeHeadlines()
-  const rows = await allRows<Initiative & { laws: { headline: string | null } | null }>(async (lo, hi) => {
+  const rows = await allRows<Initiative & { laws: { headline: string | null; ex: string | null } | null }>(async (lo, hi) => {
     const res = await getDB()
       .from('initiatives')
       .select('id,cdep_code,senat_code,cdep_idp,title,registered_date,'
-        + 'chamber_first,stage,stage_date,committee_since,law_category,law_id,laws(headline)')
+        + 'chamber_first,stage,stage_date,committee_since,law_category,law_id,laws(headline,ex:explainer->>titlu)')
       .order('registered_date', { ascending: true, nullsFirst: false })
       .range(lo, hi)
     if (res.error) console.error('initiatives query failed:', JSON.stringify(res.error))
@@ -111,7 +93,7 @@ export default async function InitiativePage({
 
   // wide views ("toate" is ~1250 rows / 6MB of HTML) render a capped slice
   // with an explicit expand link; the sort puts the oldest waits on top anyway
-  const CAP = 300
+  const CAP = 120
   const capped = sp.tot !== '1' && filtered.length > CAP
   const visible = capped ? filtered.slice(0, CAP) : filtered
 
@@ -130,7 +112,7 @@ export default async function InitiativePage({
     <div className="space-y-6">
       <SectionNav items={LEGI_SECTIONS} />
       <div className="flex items-baseline justify-between">
-        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal tracking-[-0.01em] leading-[1.05] text-foreground">
+        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal leading-[1.05] text-foreground">
           Inițiative legislative
         </h1>
         <span className="text-[12.5px] text-muted whitespace-nowrap">{filtered.length} afișate</span>
@@ -172,119 +154,91 @@ export default async function InitiativePage({
           Nicio inițiativă pentru filtrul selectat. Lista se actualizează zilnic.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-[15px]">
-            <thead>
-              <tr className="border-b-2 border-sidebar text-xs text-faint">
-                <th
-                  className="text-left py-3 pr-4 font-medium"
-                  title="De la înregistrarea inițiativei în Parlament. Alt termen decât cel al raportului de comisie"
+        // «Inițiative C» (owner pick 2026-12-05): one flat tile per initiative in its
+        // category colour, stage on top. Not one link: the fișă links sit inside.
+        <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {visible.map(r => {
+              const code = r.senat_code ?? r.cdep_code
+              // short title (linked law's explainer/headline, else scraper/initiative_headlines.py);
+              // the official title stays on hover
+              const label = r.laws?.ex || r.laws?.headline || headlines[r.id] || capFirst(r.title) || code
+              const waiting = r.committee_since && (r.stage === 'in_comisie' || r.stage === 'la_decizionala')
+              return (
+                <div
+                  key={r.id}
+                  className="flex flex-col min-h-[240px] p-5 text-white"
+                  style={{ backgroundColor: coverColor(r.law_category) }}
                 >
-                  Zile de la depunere
-                </th>
-                <th
-                  className="text-left py-3 pr-4 font-medium hidden md:table-cell"
-                  title="De când proiectul e la comisia sesizată în fond, în așteptarea raportului. Termenul curge diferit de cel de la depunere"
-                >
-                  Zile fără raport
-                </th>
-                <th className="text-left py-3 pr-4 font-medium">Inițiativă</th>
-                <th className="text-left py-3 pr-4 font-medium hidden lg:table-cell">Categorie</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map(r => {
-                const code = r.senat_code ?? r.cdep_code
-                // short headline (linked law's, else scraper/initiative_headlines.py);
-                // the official title stays on hover
-                const label = r.laws?.headline || headlines[r.id] || capFirst(r.title) || code
-                return (
-                  <tr key={r.id} className="border-b border-rim hover:bg-raised transition-colors">
-                    <td className="py-3 pr-4 whitespace-nowrap align-top">
-                      {r.registered_date ? (
-                        <>
-                          <span className="font-semibold text-foreground">{daysSince(r.registered_date, today)}</span>
-                          <span className="block text-xs text-muted mt-1">{formatDate(r.registered_date)}</span>
-                        </>
-                      ) : (
-                        <span className="text-faint">—</span>
-                      )}
-                    </td>
-                    <td className="py-3 pr-4 whitespace-nowrap align-top hidden md:table-cell">
-                      {/* the clock only runs while the report is actually missing —
-                          once raport_depus (or any vote/outcome) it stops applying */}
-                      {r.committee_since && (r.stage === 'in_comisie' || r.stage === 'la_decizionala')
-                        ? <span className="text-muted">{daysSince(r.committee_since, today)}</span>
-                        : <span className="text-faint">—</span>}
-                    </td>
-                    <td className="py-3 pr-4 max-w-xl align-top">
-                      {r.stage && <div className="mb-1"><StagePill stage={r.stage} /></div>}
-                      {/* rows matched to a law get our own detail page; the rest
-                          show the official title with the fișă links below */}
-                      {r.law_id && code ? (
-                        <Link href={`/legi/${lawSlug(code)}`} title={r.title ?? undefined} className="text-foreground hover:underline font-medium">
-                          {label}
-                        </Link>
-                      ) : (
-                        <span title={r.title ?? undefined} className="text-foreground font-medium">{label}</span>
-                      )}
-                      <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted mt-0.5">
-                        {r.cdep_code && <span>{formatCdepCode(r.cdep_code)}</span>}
-                        {r.senat_code && <span>{r.senat_code}</span>}
-                        {isOrdinanceBill(r.title) && (
-                          <span
-                            className="cursor-help border-b border-dotted border-muted/60"
-                            title="Ordonanța (OUG/OG) pe care acest proiect o aprobă sau o respinge e deja în vigoare de la publicarea în Monitorul Oficial. Așteptarea privește doar confirmarea Parlamentului. Vezi nota de sub tabel."
-                          >
-                            ordonanță în vigoare *
-                          </span>
-                        )}
-                        {r.cdep_idp != null && (
-                          <a
-                            href={`https://www.cdep.ro/ords/pls/proiecte/upl_pck2015.proiect?cam=2&idp=${r.cdep_idp}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-info hover:underline"
-                          >
-                            fișa cdep.ro
-                          </a>
-                        )}
-                        {r.senat_code && senatUrl(r.senat_code) && (
-                          <a
-                            href={senatUrl(r.senat_code)!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-info hover:underline"
-                          >
-                            fișa senat.ro
-                          </a>
-                        )}
+                  <span className="text-[13px] font-bold">
+                    {r.stage ? capFirst(STAGE_LABELS[r.stage]) : 'Stadiu necunoscut'}
+                  </span>
+                  {r.law_category && (
+                    <Link href={buildUrl({ categorie: r.law_category })} className="text-[13px] mt-0.5 hover:underline underline-offset-2">
+                      {r.law_category}
+                    </Link>
+                  )}
+                  {r.law_id && code ? (
+                    <Link href={`/legi/${lawSlug(code)}`} title={r.title ?? undefined} className="font-serif text-[18px] leading-[1.25] mt-4 line-clamp-5 hover:underline underline-offset-4">
+                      {label}
+                    </Link>
+                  ) : (
+                    <span title={r.title ?? undefined} className="font-serif text-[18px] leading-[1.25] mt-4 line-clamp-5">{label}</span>
+                  )}
+                  <span className="mt-auto pt-5 text-[13px] leading-relaxed tabular-nums">
+                    {r.registered_date && (
+                      <span
+                        className="block"
+                        title="De la înregistrarea inițiativei în Parlament. Alt termen decât cel al raportului de comisie"
+                      >
+                        {`Depusă acum ${zile(daysSince(r.registered_date, today))}, pe ${formatDate(r.registered_date).replace(/^0/, '')}`}
                       </span>
-                      {r.law_category && (
-                        <span className="lg:hidden inline-flex mt-1">
-                          <CategoryBadge
-                            category={r.law_category}
-                            className="text-xs px-1.5 py-px rounded"
-                            href={buildUrl({ categorie: r.law_category })}
-                          />
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 pr-4 align-top hidden lg:table-cell">
-                      {r.law_category
-                        ? <CategoryBadge category={r.law_category} href={buildUrl({ categorie: r.law_category })} />
-                        : <span className="text-faint text-xs">—</span>}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                    )}
+                    {waiting && (
+                      <span
+                        className="block"
+                        title="De când proiectul e la comisia sesizată în fond, în așteptarea raportului"
+                      >
+                        {`${capFirst(zile(daysSince(r.committee_since!, today)))} fără raport de comisie`}
+                      </span>
+                    )}
+                    {isOrdinanceBill(r.title) && (
+                      <span
+                        className="block cursor-help"
+                        title="Ordonanța (OUG/OG) pe care acest proiect o aprobă sau o respinge e deja în vigoare de la publicarea în Monitorul Oficial. Vezi nota de jos."
+                      >
+                        Ordonanță deja în vigoare *
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap gap-x-3 mt-3 pt-2 border-t border-white/40 text-[13px] tabular-nums">
+                    {r.cdep_code && <span>{formatCdepCode(r.cdep_code)}</span>}
+                    {r.senat_code && <span>{r.senat_code}</span>}
+                    {r.cdep_idp != null && (
+                      <a
+                        href={`https://www.cdep.ro/ords/pls/proiecte/upl_pck2015.proiect?cam=2&idp=${r.cdep_idp}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-2"
+                      >
+                        fișa cdep.ro
+                      </a>
+                    )}
+                    {r.senat_code && senatUrl(r.senat_code) && (
+                      <a href={senatUrl(r.senat_code)!} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                        fișa senat.ro
+                      </a>
+                    )}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
           {capped && (
-            <p className="py-4 text-sm">
+            <p className="py-6 text-sm">
               <Link
                 href={`${buildUrl({})}${buildUrl({}).includes('?') ? '&' : '?'}tot=1`}
-                className="text-info hover:underline"
+                className="text-foreground underline underline-offset-4"
               >
                 Arată toate cele {filtered.length} inițiative
               </Link>
@@ -294,7 +248,7 @@ export default async function InitiativePage({
         </div>
       )}
 
-      <p className="text-xs text-faint max-w-2xl">
+      <p className="text-xs text-muted max-w-2xl">
         Surse: registrul PL-x al Camerei Deputaților (cdep.ro) și registrul L al Senatului
         (senat.ro), actualizate zilnic. „Fără vot în plen" înseamnă inițiative aflate în lucru
         la prima cameră sesizată, înainte de orice vot sau adoptare tacită în plen; adoptarea

@@ -1,12 +1,10 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
-import { formatDate, capFirst, lawSlug, plainSummary } from '@/lib/utils'
-import { OutcomeBadge } from '@/components/outcome-badge'
-import { BaseLawBadges } from '@/components/base-law-badge'
-import { CategoryBadge } from '@/components/category-badge'
+import { formatDate, capFirst, lawSlug, plainSummary, shortLawTitle } from '@/lib/utils'
+import { coverColor } from '@/lib/category-colors'
 import { SelectNav } from '@/components/select-nav'
-import type { LawStatus, PresidentialStatus } from '@/lib/types'
+import type { LawStatus } from '@/lib/types'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Stadiul fiecărei legi prin Senat și Camera Deputaților.',
 }
 
-const PAGE_SIZE = 25
+const PAGE_SIZE = 24
 
 type Tab = 'toate' | 'senat' | 'camera' | 'purgatoriu' | 'promulgate' | 'respinse'
 
@@ -43,54 +41,28 @@ const CATEGORIES = [
   'Administrație', 'Electoral',
 ] as const
 
-function outcomeCell(outcome: 'adoptat' | 'respins' | null, voteId: string | null, date: string | null, passed = false) {
-  if (!voteId) {
-    // A promulgated/forwarded law passed both chambers even if we have no plenary
-    // vote for one of them (tacit adoption, or vote not yet scraped).
-    if (passed) {
-      return <span className="text-xs text-adoptat/80" title="Adoptată fără vot în plen (tacit) sau vot neînregistrat">Adoptată*</span>
-    }
-    return <span className="text-xs text-faint">—</span>
-  }
-  return (
-    <div className="flex flex-col gap-0.5">
-      <OutcomeBadge outcome={outcome} />
-      {date && <span className="text-xs text-faint">{formatDate(date)}</span>}
-    </div>
-  )
+const day = (d: string) => formatDate(d).replace(/^0/, '')
+
+/** One chamber line on a tile: result, date, count. A law past both chambers
+    with no roll call for one of them was adopted tacitly (or the vote isn't in yet). */
+function chamberLine(label: string, outcome: 'adoptat' | 'respins' | null, voteId: string | null,
+  date: string | null, f: number | null, a: number | null, passed: boolean): string {
+  if (!voteId) return passed ? `${label}: adoptată fără vot în plen` : `${label}: încă nu a votat`
+  const word = outcome === 'respins' ? 'respinsă' : 'adoptată'
+  const n = f != null ? `, ${f} pentru, ${a ?? 0} împotrivă` : ''
+  return `${label}: ${word}${date ? ` pe ${day(date)}` : ''}${n}`
 }
 
-/** Sub-md the three outcome columns collapse into this compact line under the
-    title — the full table forced sideways swiping on phones. */
-function stageChip(label: string, outcome: 'adoptat' | 'respins' | null, voteId: string | null, passed: boolean) {
-  const mark = voteId
-    ? (outcome === 'respins'
-        ? <span className="text-respins font-bold">✗</span>
-        : <span className="text-adoptat font-bold">✓</span>)
-    : passed
-      ? <span className="text-adoptat/80">✓*</span>
-      : <span className="text-faint">—</span>
-  return <span className="whitespace-nowrap text-muted">{label} {mark}</span>
-}
-
-function presidentCell(status: PresidentialStatus | null, date: string | null) {
-  if (!status) {
-    return <span className="text-xs text-faint">—</span>
-  }
-  const label =
-    status === 'promulgat' ? 'Promulgată'
-    : status === 'retrimis' ? 'Retrimisă la Parlament'
-    : 'Sesizată CCR'
-  const color =
-    status === 'promulgat' ? 'text-adoptat'
-    : status === 'retrimis' ? 'text-respins'
-    : 'text-amber-500'
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className={`text-xs font-medium ${color}`}>{label}</span>
-      {date && <span className="text-xs text-faint">{formatDate(date)}</span>}
-    </div>
-  )
+/** Where the law stands, one line at the bottom of the tile. */
+function stageLine(l: LawStatus): string {
+  if (l.presidential_status === 'promulgat') return `Promulgată${l.presidential_date ? ` pe ${day(l.presidential_date)}` : ''}`
+  if (l.presidential_status === 'retrimis') return 'Retrimisă la Parlament de Președinte'
+  if (l.presidential_status) return 'Trimisă la Curtea Constituțională'
+  if (l.senate_outcome === 'respins' && l.camera_outcome === 'respins') return 'Respinsă de ambele camere'
+  if (l.status === 'asteapta_camera') return 'Așteaptă votul Camerei'
+  if (l.status === 'asteapta_senat') return 'Așteaptă votul Senatului'
+  if (l.senate_outcome === 'respins' || l.camera_outcome === 'respins') return 'Respinsă de o cameră'
+  return 'În Parlament'
 }
 
 export default async function LegiPage({
@@ -99,7 +71,7 @@ export default async function LegiPage({
   searchParams: Promise<{ tab?: string; page?: string; sort?: string; category?: string }>
 }) {
   const sp   = await searchParams
-  const tab  = (sp.tab ?? 'toate') as Tab
+  const tab  = (TABS.some(t => t.id === sp.tab) ? sp.tab : 'toate') as Tab
   const sort = (SORTS.some(s => s.id === sp.sort) ? sp.sort : 'presedinte') as Sort
   const category = CATEGORIES.includes(sp.category as typeof CATEGORIES[number])
     ? (sp.category as string)
@@ -133,12 +105,14 @@ export default async function LegiPage({
   if (category)             q = q.eq('law_category', category)
 
   const { data, count } = await q
-  const laws       = (data as LawStatus[] | null) ?? []
-  // short headline (laws.headline; law_status doesn't carry it) for the title column
+  const laws = (data as LawStatus[] | null) ?? []
+  // the reader's title (explainer → pro/contra → headline); law_status doesn't carry them
   const { data: heads } = laws.length
-    ? await db.from('laws').select('id, headline').in('id', laws.map(l => l.law_id))
+    ? await db.from('laws').select('id, headline, ex:explainer->>titlu, pc:pro_contra->>titlu').in('id', laws.map(l => l.law_id))
     : { data: [] }
-  const headline = new Map(((heads ?? []) as { id: string; headline: string | null }[]).map(h => [h.id, h.headline]))
+  type Head = { id: string; headline: string | null; ex: string | null; pc: string | null }
+  const heading = new Map(((heads ?? []) as unknown as Head[]).map(h => [h.id,
+    shortLawTitle({ headline: h.headline, explainer: h.ex ? { titlu: h.ex } : null, pro_contra: h.pc ? { titlu: h.pc } : null })]))
   const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE)
 
   // Build a /legi URL from the current state with selective overrides.
@@ -157,11 +131,11 @@ export default async function LegiPage({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <SectionNav items={LEGI_SECTIONS} />
-      <div className="flex items-baseline justify-between">
-        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal tracking-[-0.01em] leading-[1.05] text-foreground">Legi</h1>
-        <span className="text-[12.5px] text-muted">{count ?? 0} total</span>
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="font-serif text-[30px] sm:text-[40px] font-normal leading-[1.05] text-foreground">Legi</h1>
+        <span className="text-[13px] text-muted tabular-nums">{count ?? 0} în total</span>
       </div>
 
       {/* Tabs */}
@@ -195,13 +169,6 @@ export default async function LegiPage({
         </p>
       )}
 
-      {laws.some(l => !!l.presidential_status && (!l.senate_vote_id || !l.camera_vote_id)) && (
-        <p className="text-xs text-faint">
-          <span className="text-adoptat/80">Adoptată*</span>: legea a trecut prin ambele camere (e promulgată/la președinte),
-          dar nu avem votul în plen al unei camere: adoptare tacită, sau votul nu e încă în baza de date.
-        </p>
-      )}
-
       {!laws.length ? (
         <p className="text-sm text-muted py-8">
           {tab === 'camera'
@@ -209,88 +176,42 @@ export default async function LegiPage({
             : 'Nu există legi pentru filtrul selectat.'}
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-[15px]">
-            <thead>
-              <tr className="border-b-2 border-sidebar text-xs text-faint">
-                <th className="text-left py-2.5 pr-4 font-medium">Cod</th>
-                <th className="text-left py-2.5 pr-4 font-medium">Titlu</th>
-                <th className="text-left py-2.5 pr-4 font-medium hidden lg:table-cell">Categorie</th>
-                <th className="text-left py-2.5 pr-4 font-medium hidden md:table-cell">Senat</th>
-                <th className="text-left py-2.5 pr-4 font-medium hidden md:table-cell">Camera</th>
-                <th className="text-left py-2.5 font-medium hidden md:table-cell">Președinte</th>
-              </tr>
-            </thead>
-            <tbody>
-              {laws.map(law => (
-                <tr key={law.law_id} className="border-b border-rim hover:bg-raised transition-colors">
-                  <td className="py-3.5 pr-4 align-top">
-                    <Link href={`/legi/${lawSlug(law.code)}`} className="font-mono hover:underline whitespace-nowrap" style={{ color: 'var(--sidebar-bg)' }}>
-                      {law.code}
-                    </Link>
-                  </td>
-                  <td className="py-3.5 pr-4 max-w-xs align-top">
-                    {/* short headline where we have one, else the plain summary; the
-                        official title stays as the small verifiable subtitle */}
-                    <Link href={`/legi/${lawSlug(law.code)}`} className="block hover:text-muted transition-colors" title={capFirst(law.title)}>
-                      <span className="line-clamp-2 text-foreground font-medium">{headline.get(law.law_id) || plainSummary(law.summary) || capFirst(law.title)}</span>
-                      {(headline.get(law.law_id) || law.summary) && (
-                        <span className="line-clamp-1 text-xs text-faint mt-0.5">{capFirst(law.title)}</span>
-                      )}
-                    </Link>
-                    <div className="flex gap-1 mt-1 flex-wrap items-center">
-                      {law.law_category && law.summary_is_ai && (
-                        <span className="lg:hidden inline-flex">
-                          <CategoryBadge category={law.law_category} className="text-xs" />
-                        </span>
-                      )}
-                      <BaseLawBadges title={law.title} />
-                    </div>
-                    <div className="md:hidden mt-1.5 flex items-center gap-3 text-xs">
-                      {stageChip('Senat', law.senate_outcome, law.senate_vote_id, !!law.presidential_status)}
-                      {stageChip('Cameră', law.camera_outcome, law.camera_vote_id, !!law.presidential_status)}
-                      {law.presidential_status && (
-                        <span className={`whitespace-nowrap font-medium ${
-                          law.presidential_status === 'promulgat' ? 'text-adoptat'
-                          : law.presidential_status === 'retrimis' ? 'text-respins'
-                          : 'text-amber-500'
-                        }`}>
-                          {law.presidential_status === 'promulgat' ? 'Promulgată'
-                            : law.presidential_status === 'retrimis' ? 'Retrimisă'
-                            : 'CCR'}
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-3.5 pr-4 align-top hidden lg:table-cell">
-                    {law.law_category && law.summary_is_ai
-                      ? <CategoryBadge category={law.law_category} />
-                      : <span className="text-faint text-xs">—</span>}
-                  </td>
-                  <td className="py-3.5 pr-4 align-top hidden md:table-cell">
-                    {outcomeCell(law.senate_outcome, law.senate_vote_id, law.senate_vote_date, !!law.presidential_status)}
-                  </td>
-                  <td className="py-3.5 pr-4 align-top hidden md:table-cell">
-                    {outcomeCell(law.camera_outcome, law.camera_vote_id, law.camera_vote_date, !!law.presidential_status)}
-                  </td>
-                  <td className="py-3.5 align-top hidden md:table-cell">
-                    {presidentCell(law.presidential_status, law.presidential_date)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        // «Legi A, aerat» (owner pick 2026-12-05): one flat tile per law in its
+        // category colour, three per row with real gaps. Square, no shadows.
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {laws.map(law => {
+            const cat = law.summary_is_ai ? law.law_category : null
+            const passed = !!law.presidential_status
+            const title = heading.get(law.law_id) || plainSummary(law.summary) || capFirst(law.title)
+            return (
+              <Link
+                key={law.law_id}
+                href={`/legi/${lawSlug(law.code)}`}
+                title={capFirst(law.title)}
+                className="flex flex-col min-h-[300px] p-6 sm:p-7 text-white hover:opacity-90 transition-opacity"
+                style={{ backgroundColor: coverColor(cat) }}
+              >
+                <span className="text-[13px] font-semibold tabular-nums">{cat ? `${cat} · ` : ''}{law.code}</span>
+                <span className="font-serif text-[22px] leading-[1.22] mt-6 line-clamp-4">{title}</span>
+                <span className="mt-auto pt-8 text-[13px] leading-relaxed tabular-nums">
+                  <span className="block">{chamberLine('Senat', law.senate_outcome, law.senate_vote_id, law.senate_vote_date, law.senate_for, law.senate_against, passed)}</span>
+                  <span className="block">{chamberLine('Camera', law.camera_outcome, law.camera_vote_id, law.camera_vote_date, law.camera_for, law.camera_against, passed)}</span>
+                </span>
+                <span className="mt-4 pt-3 border-t border-white/40 text-[14px] font-bold">{stageLine(law)}</span>
+              </Link>
+            )
+          })}
         </div>
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex items-center gap-6 text-sm pt-2">
           {page > 1 && (
-            <Link href={buildUrl({ page: page - 1 })} className="text-muted hover:text-foreground">← Anterior</Link>
+            <Link href={buildUrl({ page: page - 1 })} className="text-foreground underline underline-offset-4">Anterior</Link>
           )}
-          <span className="text-muted">Pagina {page} din {totalPages}</span>
+          <span className="text-muted tabular-nums">Pagina {page} din {totalPages}</span>
           {page < totalPages && (
-            <Link href={buildUrl({ page: page + 1 })} className="text-muted hover:text-foreground">Următor</Link>
+            <Link href={buildUrl({ page: page + 1 })} className="text-foreground underline underline-offset-4">Următoarea</Link>
           )}
         </div>
       )}
