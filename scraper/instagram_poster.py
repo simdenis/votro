@@ -482,11 +482,24 @@ def _initiator_line(cfg: Config, law_id: str) -> str | None:
     import re as _re
     import unicodedata as _ud
 
+    # mirrors initiatorParty() in frontend/lib/ig-carousel.ts: «USR Anunţat în Plen,» → USR
+    groups = {"PSD", "PNL", "AUR", "USR", "UDMR", "SOSRO", "POT", "PACE", "IND", "MIN", "PUSL"}
+    aliases = {"SOS": "SOSRO", "NEAFILIAT": "IND", "NEAFILIAȚI": "IND", "NEAFILIATI": "IND", "UPR": "POT", "P": "IND"}
+
     def norm(p: str) -> str:
-        folded = "".join(c for c in _ud.normalize("NFKD", p) if not _ud.combining(c)).lower()
+        t = p.strip()
+        if not t:
+            return ""
+        folded = "".join(c for c in _ud.normalize("NFKD", t) if not _ud.combining(c)).lower()
         if "minorit" in folded:
             return "MIN"
-        return _re.split(r"\s+A devenit|\(", p)[0].strip()
+        first = _re.split(r"[\s,(]+", t)[0].rstrip(".")
+        up = first.upper()
+        if up in aliases:
+            return aliases[up]
+        if up in groups:
+            return up
+        return "MIN" if _re.fullmatch(r"[A-ZĂÂÎȘŞȚŢ.]{2,}", first) else "IND"
 
     counts: dict[str, int] = {}
     for p in people:
