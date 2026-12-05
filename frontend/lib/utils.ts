@@ -268,6 +268,9 @@ export function compressOfficialTitle(t: string | null | undefined): string {
     const q = s.match(/[«"“„]+\s*([^«»"“”„]{6,})\s*[»"”]+/)
     return q ? `${kind}: ${q[1].trim()}` : kind
   }
+  // bare EU document votes: «PH - COM (2026) 498 final» → «Opinie pe documentul UE COM(2026) 498»
+  const com = s.match(/^PH\s*[-–]?\s*(COM|JOIN|SEC)\s*\((\d{4})\)\s*(\d+)/i)
+  if (com) return `Opinie pe documentul UE ${com[1].toUpperCase()}(${com[2]}) ${com[3]}`
   s = s.replace(/^Vot final\s+/i, '').replace(/^(PH\s?CD|PH\s?S|HCD|HS)\s*\d+\/\d{4}\s*/i, '')
   // EU documents: the Chamber/Senate adopts an opinion on a Commission act
   if (/(opini|aviz)\w* referitoare la|Comunicarea Comisiei|Propunere(a)? de (Regulament|Directiv)/i.test(s)) {
