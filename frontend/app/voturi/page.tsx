@@ -2,19 +2,34 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { KEEP_NON_PROCEDURAL } from '@/lib/vote-filters'
-import { formatDate, isRejectionVote } from '@/lib/utils'
-import { OutcomeBadge } from '@/components/outcome-badge'
-import { MiniVoteBar } from '@/components/mini-vote-bar'
+import { capFirst, isRejectionVote } from '@/lib/utils'
 import { VoteFilter } from '@/components/vote-filter'
 import type { VoteWithLaw } from '@/lib/types'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
-import { CategoryBadge } from '@/components/category-badge'
 import { CATEGORY_COLORS } from '@/lib/category-colors'
+import { VoteTile } from '@/components/vote-tile'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Voturi', description: 'Toate voturile plenului Senatului și Camerei Deputaților României.' }
 
-const PAGE_SIZE = 25
+const PAGE_SIZE = 24
+
+const ZILE = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă']
+const LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie']
+/** «Miercuri, 25 noiembrie 2026» */
+function dayName(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+  return `${ZILE[wd]}, ${d} ${LUNI[m - 1]} ${y}`
+}
+
+type LawLite = { code: string; title: string; headline: string | null; law_category: string | null; titlu?: string | null; pc_titlu?: string | null }
+
+/** plain title: explainer, then pro/contra, then the headline unless it shouts (! or ?), then the official one */
+function plainTitle(l: LawLite | null, description: string | null): string {
+  const h = l?.headline && !/[!?]/.test(l.headline) ? l.headline : null
+  return capFirst((l?.titlu || l?.pc_titlu || h || l?.title || description || 'Vot procedural, fără lege identificată').trim())
+}
 
 export default async function VotesPage({
   searchParams,
@@ -27,7 +42,7 @@ export default async function VotesPage({
 
   // inner join only when filtering on a law column — a plain join would
   // hide the ~100 plenary votes that have no law attached
-  const lawCols = 'laws(code, title, headline, law_category)'
+  const lawCols = 'laws(code, title, headline, law_category, titlu:explainer->>titlu, pc_titlu:pro_contra->>titlu)'
   let q = db
     .from('votes')
     .select(`id, vote_date, chamber, outcome, vote_type, for_count, against_count, abstention_count, description, ${sp.category ? lawCols.replace('laws(', 'laws!inner(') : lawCols}`, { count: 'exact' })
@@ -74,67 +89,48 @@ export default async function VotesPage({
       ) : !votes?.length ? (
         <p className="text-sm text-muted py-8">Nu există voturi pentru filtrele selectate.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-[15px]">
-            <thead>
-              <tr className="border-b-2 border-sidebar text-xs text-faint">
-                <th className="text-left py-3 pr-4 font-medium">Cod</th>
-                <th className="text-left py-3 pr-4 font-medium">Titlu</th>
-                <th className="text-left py-3 pr-4 font-medium hidden lg:table-cell">Categorie</th>
-                <th className="text-left py-3 pr-4 font-medium hidden md:table-cell">Dată</th>
-                <th className="text-left py-3 pr-4 font-medium">Rezultat</th>
-                <th className="text-left py-3 pr-4 font-medium hidden sm:table-cell">Voturi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {votes.map(vote => (
-                <tr key={vote.id} className="border-b border-rim hover:bg-raised transition-colors">
-                  <td className="py-3 pr-4">
-                    <Link href={`/voturi/${vote.id}`} className="font-mono text-foreground hover:underline" style={{ color: 'var(--sidebar-bg)' }}>
-                      {vote.laws?.code ?? 'Plen'}
-                    </Link>
-                    <span className="block text-xs font-semibold text-faint mt-0.5">
-                      {vote.chamber === 'deputies' ? 'Camera' : 'Senat'}
-                    </span>
-                  </td>
-                  <td className="py-3 pr-4 max-w-sm">
-                    <Link
-                      href={`/voturi/${vote.id}`}
-                      className="line-clamp-1 text-foreground hover:underline"
-                      title={vote.laws?.title ?? vote.description ?? undefined}
-                    >
-                      {(vote.laws as { headline?: string | null } | null)?.headline || vote.laws?.title || vote.description || 'Vot procedural (fără lege identificată)'}
-                    </Link>
-                    {vote.laws?.law_category && (
-                      <div className="lg:hidden mt-1">
-                        <CategoryBadge category={vote.laws.law_category} className="text-xs" href={`/voturi?category=${encodeURIComponent(vote.laws.law_category)}`} />
-                      </div>
-                    )}
-                  </td>
-                  <td className="py-3 pr-4 hidden lg:table-cell">
-                    {vote.laws?.law_category
-                      ? <CategoryBadge category={vote.laws.law_category} href={`/voturi?category=${encodeURIComponent(vote.laws.law_category)}`} />
-                      : <span className="text-faint text-xs">—</span>
-                    }
-                  </td>
-                  <td className="py-3 pr-4 text-muted whitespace-nowrap hidden md:table-cell">
-                    {formatDate(vote.vote_date)}
-                  </td>
-                  <td className="py-3 pr-4">
-                    <OutcomeBadge outcome={vote.outcome} />
-                  </td>
-                  <td className="py-3 pr-4 hidden sm:table-cell">
-                    <MiniVoteBar
-                      forCount={vote.for_count}
-                      againstCount={vote.against_count}
-                      abstentionCount={vote.abstention_count}
-                      rejection={isRejectionVote(vote.vote_type)}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-10">
+          {(() => {
+            // group this page's votes by sitting day, newest first (the query order)
+            const days: [string, VoteWithLaw[]][] = []
+            for (const v of votes) {
+              const d = v.vote_date.slice(0, 10)
+              const last = days[days.length - 1]
+              if (last && last[0] === d) last[1].push(v)
+              else days.push([d, [v]])
+            }
+            return days.map(([d, vs]) => (
+              <section key={d}>
+                <div className="flex items-baseline justify-between gap-3 border-b-2 border-sidebar pb-[5px]">
+                  <h2 className="font-serif text-[22px] text-foreground">{dayName(d)}</h2>
+                  <span className="text-xs text-muted whitespace-nowrap">
+                    {vs.length === 1 ? '1 vot' : `${vs.length} voturi`}
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[2px]">
+                  {vs.map(v => {
+                    const law = v.laws as unknown as LawLite | null
+                    return (
+                      <VoteTile
+                        key={v.id}
+                        v={{
+                          id: v.id,
+                          code: law?.code ?? null,
+                          chamber: v.chamber,
+                          title: plainTitle(law, v.description),
+                          category: law?.law_category ?? null,
+                          outcome: v.outcome,
+                          forCount: v.for_count ?? 0,
+                          againstCount: v.against_count ?? 0,
+                          rejection: isRejectionVote(v.vote_type),
+                        }}
+                      />
+                    )
+                  })}
+                </div>
+              </section>
+            ))
+          })()}
         </div>
       )}
 
