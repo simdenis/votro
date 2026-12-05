@@ -9,6 +9,8 @@ interface ShareButtonsProps {
   title?: string
   /** a ready-made card image (same-origin og route) people can post themselves */
   card?: { src: string; filename: string }
+  /** header use: only the card button and «Copiază link» */
+  compact?: boolean
 }
 
 const BTN = 'text-xs text-muted border border-rim rounded px-3 py-1.5 hover:text-foreground hover:border-foreground transition-colors'
@@ -17,7 +19,7 @@ const MAIN = 'text-xs font-semibold text-foreground border border-foreground rou
 /** Standard share. Phones: the OS share sheet — with the card image attached when
  *  the browser can share files, so it goes straight to an Instagram/Facebook story,
  *  WhatsApp, Messenger… Desktop: download the card, copy the link, the usual networks. */
-export function ShareButtons({ url, tweet, title, card }: ShareButtonsProps) {
+export function ShareButtons({ url, tweet, card, compact = false }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false)
   const [native, setNative] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -79,13 +81,13 @@ export function ShareButtons({ url, tweet, title, card }: ShareButtonsProps) {
           {busy ? 'Se pregătește…' : native ? 'Distribuie cardul' : 'Descarcă cardul'}
         </button>
       )}
-      {native && (
+      {native && !compact && (
         <button onClick={() => navigator.share({ text, url }).catch(() => {})} className={card ? BTN : MAIN}>
           Distribuie link
         </button>
       )}
       <button onClick={copy} className={BTN}>{copied ? 'Copiat ✓' : 'Copiază link'}</button>
-      {!native && links.map(([label, href]) => (
+      {!native && !compact && links.map(([label, href]) => (
         <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={BTN}>{label}</a>
       ))}
     </div>

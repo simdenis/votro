@@ -13,6 +13,8 @@ interface Props {
   /** Internal SVG coordinate width. The SVG is responsive and fills its
    *  container regardless — this only sets the drawing resolution. Default 400 */
   width?: number
+  /** small arcs: no outcome symbol/label in the middle */
+  bare?: boolean
 }
 
 /**
@@ -30,6 +32,7 @@ export function SeatArc({
   absentCount = 0,
   outcome,
   width = 400,
+  bare = false,
 }: Props) {
   const h = Math.round(width * 0.5) + 28
   const cx = width / 2
@@ -87,7 +90,7 @@ export function SeatArc({
       {dots.map((d, i) => (
         <circle key={i} cx={d.x} cy={d.y} r={dotR} fill={d.fill} opacity={0.9} />
       ))}
-      <text
+      {!bare && <text
         x={cx}
         y={cy + 2}
         textAnchor="middle"
@@ -96,8 +99,8 @@ export function SeatArc({
         fontWeight={900}
       >
         {heroSymbol}
-      </text>
-      <text
+      </text>}
+      {!bare && <text
         x={cx}
         y={cy + Math.round(width * 0.058)}
         textAnchor="middle"
@@ -106,7 +109,7 @@ export function SeatArc({
         letterSpacing={2}
       >
         {outcome?.toUpperCase() ?? ''}
-      </text>
+      </text>}
     </svg>
   )
 }

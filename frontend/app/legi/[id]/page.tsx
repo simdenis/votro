@@ -6,7 +6,6 @@ import { getDB } from '@/lib/supabase'
 import { formatDate, capFirst, shortLawTitle, isUuid, lawSlug, plainSummary, slugToCode, jsonLd, isRejectionVote } from '@/lib/utils'
 import { activeSeats } from '@/lib/seats'
 import { OutcomeBadge } from '@/components/outcome-badge'
-import { PartyBreakdown } from '@/components/party-breakdown'
 import { AiSummary } from '@/components/ai-summary'
 import { LawExplainer } from '@/components/law-explainer'
 import { ShareButtons } from '@/components/share-buttons'
@@ -133,6 +132,12 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
           <span className="font-semibold text-foreground font-mono">{law.code}</span>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
+          {(() => {
+            // next to «Urmărește» (owner, 2026-12-05)
+            const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://la-butoane.ro'}/legi/${lawSlug(law.code).toLowerCase()}`
+            const short = capFirst(shortLawTitle({ title: law.title, ...lawRow }))
+            return <ShareButtons compact url={url} tweet={`${short} (${law.code}) ${url}`} card={{ src: `/api/og/hookcard?id=${law.law_id}`, filename: `labutoane-${lawSlug(law.code).toLowerCase()}.png` }} />
+          })()}
           <FollowButton targetType="law" targetId={law.law_id} what="această lege" />
           <ReportMistake context={{ lege: law.code, pagina: '/legi/' + law.law_id }} variant="button" />
         </div>
@@ -161,7 +166,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
         )}
 
         {/* the two chamber votes sit right under «Pe scurt», where pro/contra was (owner, 2026-12-05) */}
-        <div className="mt-6 space-y-6">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 max-w-[720px]">
         <ChamberSection
           chamber="Senat"
           voteId={law.senate_vote_id}
@@ -268,14 +273,6 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
             </div>
           </details>
         )}
-
-        <div className="mt-5">
-          {(() => {
-            const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://la-butoane.ro'}/legi/${lawSlug(law.code).toLowerCase()}`
-            const short = capFirst(shortLawTitle({ title: law.title, ...lawRow }))
-            return <ShareButtons url={url} title={short} tweet={`${short} (${law.code}) ${url}`} card={{ src: `/api/og/hookcard?id=${law.law_id}`, filename: `labutoane-${lawSlug(law.code).toLowerCase()}.png` }} />
-          })()}
-        </div>
       </div>
 
       {/* Timeline */}
@@ -309,99 +306,78 @@ function ChamberSection({
     outcome === 'respins' ? 'border-respins/30' :
     'border-rim'
 
+  // compact (owner, 2026-12-05: «a quarter of the size»): the two chambers sit side by
+  // side, a small arc, one short line per party
+  const parties = new Map<string, { abbr: string; color: string; for: number; against: number; abstention: number }>()
+  for (const r of breakdown ?? []) {
+    const abbr = r.party_abbr === 'P' ? 'IND' : r.party_abbr
+    const p = parties.get(abbr) ?? { abbr, color: r.party_color, for: 0, against: 0, abstention: 0 }
+    if (r.vote_choice === 'for' || r.vote_choice === 'against' || r.vote_choice === 'abstention') p[r.vote_choice] += r.count
+    parties.set(abbr, p)
+  }
+  const rows = [...parties.values()].filter(p => p.for + p.against + p.abstention > 0)
+    .sort((x, y) => (y.for + y.against + y.abstention) - (x.for + x.against + x.abstention))
+
   return (
-    <div className={`rounded-xl border ${voteId ? borderColor : 'border-dashed border-rim'} overflow-hidden`}>
-      {/* Chamber header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-rim bg-raised/50">
-        <span className="text-xs font-semibold text-muted">{chamber}</span>
+    <div className={`rounded-lg border ${voteId ? borderColor : 'border-dashed border-rim'} p-4`}>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs font-semibold text-foreground">{chamber}</span>
         {voteId
           ? <OutcomeBadge outcome={outcome} />
           : passed
-            ? <span className="text-xs text-adoptat/80 italic">Adoptată — fără vot în plen</span>
+            ? <span className="text-xs text-adoptat/80 italic">Fără vot în plen</span>
             : <span className="text-xs text-faint italic">Nesupus la vot</span>}
       </div>
 
       {!voteId ? (
-        <p className="px-5 py-6 text-sm text-faint">
-          {passed
-            ? 'Adoptată fără vot în plen înregistrat (adoptare tacită, sau votul nu este încă în baza de date). Legea a parcurs ambele camere — vezi statutul prezidențial.'
-            : 'Această cameră nu a votat încă acest proiect de lege.'}
+        <p className="mt-2 text-xs text-faint">
+          {passed ? 'Adoptată tacit sau fără vot înregistrat.' : 'Această cameră nu a votat încă.'}
         </p>
       ) : (
-        <div className="p-5 space-y-6">
-          {/* Date + counts */}
-          <div className="flex items-end gap-8 flex-wrap">
-            {date && (
-              <p className="text-xs text-muted">
-                {formatDate(date)}
-                {rejection && <> · vot pe raportul de respingere: «pentru» = pentru respingerea proiectului</>}
-              </p>
-            )}
-            <div className="flex gap-6">
-              {[
-                { label: rejection ? 'Pentru respingere' : 'Pentru', value: forCount ?? 0, color: 'var(--color-for)' },
-                { label: 'Împotrivă', value: againstCount ?? 0,     color: 'var(--color-against)' },
-                { label: 'Abțineri',  value: abstentionCount ?? 0,  color: 'var(--color-abstention)' },
-                { label: 'Absenți',   value: absentCount,      color: 'var(--faint)' },
-              ].map(({ label, value, color }) => (
-                <div key={label}>
-                  <div className="text-2xl font-extrabold tabular-nums leading-none" style={{ color }}>
-                    {value ?? '—'}
-                  </div>
-                  <div className="text-[10px] text-muted mt-1">{label}</div>
-                </div>
-              ))}
+        <>
+          {date && (
+            <p className="text-[11px] text-muted mt-0.5">
+              {formatDate(date)}
+              {rejection && ' · vot pe raportul de respingere'}
+            </p>
+          )}
+          <div className="flex items-center gap-4 mt-2">
+            <div className="w-[120px] flex-shrink-0">
+              <SeatArc
+                forCount={forCount ?? 0}
+                againstCount={againstCount ?? 0}
+                abstentionCount={abstentionCount ?? 0}
+                notVotedCount={notVotedCount}
+                absentCount={absentCount ?? 0}
+                outcome={outcome}
+                bare
+              />
+            </div>
+            <div className="text-[12px] leading-5 tabular-nums">
+              <div><span className="font-bold text-adoptat">{forCount ?? 0}</span> <span className="text-muted">{rejection ? 'pentru respingere' : 'pentru'}</span></div>
+              <div><span className="font-bold text-respins">{againstCount ?? 0}</span> <span className="text-muted">împotrivă</span></div>
+              <div><span className="font-bold text-abstention">{abstentionCount ?? 0}</span> <span className="text-muted">abțineri</span></div>
+              {absentCount != null && <div><span className="font-bold text-foreground">{absentCount}</span> <span className="text-muted">absenți</span></div>}
             </div>
           </div>
-
-          {/* SeatArc + PartyBreakdown */}
-          {(breakdown?.length ?? 0) > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-6 items-start">
-              <div className="flex flex-col items-center">
-                {/* full chamber, same as the vote page: voters → present-not-
-                    voting (darker grey) → absents (light grey) */}
-                <SeatArc
-                  forCount={forCount ?? 0}
-                  againstCount={againstCount ?? 0}
-                  abstentionCount={abstentionCount ?? 0}
-                  notVotedCount={notVotedCount}
-                  absentCount={absentCount ?? 0}
-                  outcome={outcome}
-                />
-                <div className="flex gap-5 mt-2 flex-wrap justify-center">
-                  {[
-                    { color: 'var(--color-for)', label: rejection ? 'Pentru respingere' : 'Pentru', value: forCount ?? 0 },
-                    { color: 'var(--color-against)', label: rejection ? 'Împotriva respingerii' : 'Împotrivă', value: againstCount ?? 0 },
-                    { color: 'var(--color-abstention)', label: 'Abțineri',  value: abstentionCount ?? 0 },
-                    ...(notVotedCount > 0
-                      ? [{ color: 'var(--muted)', label: 'Prezenți, nu au votat', value: notVotedCount }]
-                      : []),
-                    ...(absentCount
-                      ? [{ color: 'var(--color-absent)', label: 'Absenți', value: absentCount }]
-                      : []),
-                  ].map(({ color, label, value }) => (
-                    <span key={label} className="flex items-center gap-1.5 text-xs text-muted">
-                      <span className="w-2 h-2 rounded-[2px] flex-shrink-0" style={{ backgroundColor: color }} />
-                      {label}
-                      <span className="text-foreground tabular-nums">{value ?? '—'}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-muted mb-3">Poziție partide</p>
-                <PartyBreakdown rows={breakdown!} rejection={rejection} />
-              </div>
-            </div>
+          {rows.length > 0 && (
+            <ul className="mt-2 grid grid-cols-2 gap-x-3 text-[11px] leading-[18px] tabular-nums">
+              {rows.map(p => (
+                <li key={p.abbr} className="flex items-baseline justify-between gap-2 min-w-0">
+                  <span className="font-semibold truncate" style={{ color: p.color }}>{p.abbr}</span>
+                  <span className="text-muted whitespace-nowrap">
+                    <span className="text-adoptat">{p.for}</span>
+                    {p.against > 0 && <> · <span className="text-respins">{p.against}</span></>}
+                    {p.abstention > 0 && <> · <span className="text-abstention">{p.abstention}</span></>}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
-
-          <Link
-            href={`/voturi/${voteId}`}
-            className="inline-flex text-xs text-muted hover:text-foreground transition-colors"
-          >
-            Vezi voturi individuale
+          <Link href={`/voturi/${voteId}`} className="mt-2 inline-flex text-[11px] text-muted hover:text-foreground underline underline-offset-2">
+            Voturi individuale
           </Link>
-        </div>
+        </>
       )}
     </div>
   )
