@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { allRows } from '@/lib/paging'
 import { capFirst, formatDate, lawSlug, needsDe, todayRo, compressOfficialTitle } from '@/lib/utils'
-import { coverColor } from '@/lib/category-colors'
+import { coverStyle } from '@/lib/category-colors'
 import { formatCdepCode, isOrdinanceBill, NO_PLENARY_VOTE, STAGE_LABELS, type Stage } from '@/lib/initiative-stage'
 import type { Initiative } from '@/lib/types'
 
@@ -170,8 +170,8 @@ export default async function InitiativePage({
               return (
                 <div
                   key={r.id}
-                  className="flex flex-col min-h-[240px] p-5 text-white"
-                  style={{ backgroundColor: coverColor(r.law_category) }}
+                  className="flex flex-col min-h-[240px] p-5"
+                  style={coverStyle(r.law_category)}
                 >
                   <span className="text-[13px] font-bold">
                     {r.stage ? capFirst(STAGE_LABELS[r.stage]) : 'Stadiu necunoscut'}
@@ -214,7 +214,7 @@ export default async function InitiativePage({
                       </span>
                     )}
                   </span>
-                  <span className="flex flex-wrap gap-x-3 mt-3 pt-2 border-t border-white/40 text-[13px] tabular-nums">
+                  <span className="flex flex-wrap gap-x-3 mt-3 pt-2 border-t border-[color:var(--rule)] text-[13px] tabular-nums">
                     {r.cdep_code && <span>{formatCdepCode(r.cdep_code)}</span>}
                     {r.senat_code && <span>{r.senat_code}</span>}
                     {r.cdep_idp != null && (

@@ -5,7 +5,7 @@
 // muted). Colour appears only in the block markers.
 
 import { C, F, T, GUTTER, CardHeader, CardFooter } from './kit'
-import { coverColor } from '@/lib/category-colors'
+import { categoryColor } from '@/lib/category-colors'
 
 export interface ProContra {
   titlu: string
@@ -72,7 +72,7 @@ export function ArgsCard({ data }: { data: ArgsCardData }) {
     <div style={{ display: 'flex', flexDirection: 'column', width: 1080, height: 1350, background: C.bg, fontFamily: F.sans }}>
       <CardHeader kicker={`${data.prefix ? `${data.prefix} · ` : ''}${data.lawCode}${data.category ? ` · ${data.category}` : ''}`} right={data.right ?? 'pe scurt'} />
       {/* the category-colour rail on the left carries the cover's colour through the carousel (owner, 2026-12-04) */}
-      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, margin: `30px ${GUTTER}px 0`, paddingLeft: 34, borderLeftWidth: 8, borderLeftStyle: 'solid', borderLeftColor: coverColor(data.category) }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, margin: `30px ${GUTTER}px 0`, paddingLeft: 34, borderLeftWidth: 8, borderLeftStyle: 'solid', borderLeftColor: categoryColor(data.category) ?? '#525252' }}>
         <div style={{ display: 'flex', fontFamily: F.display, fontSize: TITLE, lineHeight: 1.08, letterSpacing: '-0.01em', color: C.ink, marginBottom: 26 }}>{pc.titlu}</div>
         <Block dot={C.ink} label="Ce face" text={pc.ce_face} />
         <Block dot={C.for} label="Pentru · inițiatorii" text={pc.pentru} />

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { coverColor } from '@/lib/category-colors'
+import { coverStyle } from '@/lib/category-colors'
 import type { Metadata } from 'next'
 import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
@@ -188,13 +188,12 @@ export default async function Dashboard() {
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-[2px]">
                 {col.rows.map(l => {
-                  const bg = coverColor(l.category)
                   return (
                     <Link
                       key={l.law_id}
                       href={`/legi/${lawSlug(l.code)}`}
-                      className="flex flex-col min-h-[170px] sm:min-h-[190px] p-3 sm:p-4 text-white hover:opacity-90 transition-opacity"
-                      style={{ backgroundColor: bg }}
+                      className="flex flex-col min-h-[170px] sm:min-h-[190px] p-3 sm:p-4 hover:opacity-90 transition-opacity"
+                      style={coverStyle(l.category)}
                     >
                       <span className="text-[13px] font-semibold tabular-nums">{l.category ?? 'Lege'} · {l.code}</span>
                       <span className="font-serif text-[17px] sm:text-[19px] leading-[1.22] mt-auto pt-5 line-clamp-5">{l.text}</span>

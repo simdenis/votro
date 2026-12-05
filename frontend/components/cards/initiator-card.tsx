@@ -8,7 +8,7 @@
 
 import { C, F, GUTTER, CardHeader, CardFooter } from './kit'
 import { inkOnWhite } from '@/lib/utils'
-import { coverColor } from '@/lib/category-colors'
+import { categoryColor } from '@/lib/category-colors'
 
 export interface InitiatorCardData {
   lawCode: string
@@ -59,7 +59,7 @@ export function InitiatorCard({ data }: { data: InitiatorCardData }) {
       {data.title ? (
         <div style={{ display: 'flex', fontFamily: F.display, fontSize: data.title.length > 80 ? 44 : 52, lineHeight: 1.1, color: C.ink, margin: `36px ${GUTTER}px 0` }}>{data.title}</div>
       ) : null}
-      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', margin: `${data.title ? 32 : 44}px ${GUTTER}px`, paddingLeft: 34, borderLeftWidth: 8, borderLeftStyle: 'solid', borderLeftColor: coverColor(data.category) }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', margin: `${data.title ? 32 : 44}px ${GUTTER}px`, paddingLeft: 34, borderLeftWidth: 8, borderLeftStyle: 'solid', borderLeftColor: categoryColor(data.category) ?? '#525252' }}>
         {data.parties.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', fontSize: LINE, color: C.ink }}>Propusă de</div>

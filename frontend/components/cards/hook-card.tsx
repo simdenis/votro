@@ -3,7 +3,7 @@
 // law carousel; slide 2 (pro/contra or summary) explains. Only white text:
 // status as plain words, never a red/green chip on a coloured ground.
 
-import { coverColor } from '@/lib/category-colors'
+import { coverColor, coverInk } from '@/lib/category-colors'
 import { F, Glyph } from './kit'
 
 export interface HookCardData {
@@ -15,7 +15,6 @@ export interface HookCardData {
   dateLine?: string | null
 }
 
-const W = '#FFFFFF'
 
 /** Giant cover headline, sized to fit 1080×~760 of vertical space. */
 function hookFont(len: number): number {
@@ -31,7 +30,7 @@ export function HookCard({ data }: { data: HookCardData }) {
   const bg = coverColor(data.category)
   const status = data.dateLine || data.statusLabel
   return (
-    <div style={{ width: 1080, height: 1350, display: 'flex', flexDirection: 'column', background: bg, color: W, fontFamily: F.sans, padding: '64px 72px 56px' }}>
+    <div style={{ width: 1080, height: 1350, display: 'flex', flexDirection: 'column', background: bg, color: coverInk(data.category), fontFamily: F.sans, padding: '64px 72px 56px' }}>
       <div style={{ display: 'flex', fontFamily: F.mono, fontSize: 24, letterSpacing: 3, textTransform: 'uppercase' }}>
         {data.category ? `${data.category} · ${data.lawCode}` : data.lawCode}
       </div>

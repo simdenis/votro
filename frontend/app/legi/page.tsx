@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { pageMeta } from '@/lib/og-preview'
 import { getDB } from '@/lib/supabase'
 import { formatDate, capFirst, lawSlug, plainSummary, shortLawTitle, compressOfficialTitle } from '@/lib/utils'
-import { coverColor } from '@/lib/category-colors'
+import { coverStyle } from '@/lib/category-colors'
 import { SelectNav } from '@/components/select-nav'
 import type { LawStatus } from '@/lib/types'
 import { SectionNav, LEGI_SECTIONS } from '@/components/section-nav'
@@ -190,8 +190,8 @@ export default async function LegiPage({
                 key={law.law_id}
                 href={`/legi/${lawSlug(law.code)}`}
                 title={capFirst(law.title)}
-                className="flex flex-col min-h-[300px] p-6 sm:p-7 text-white hover:opacity-90 transition-opacity"
-                style={{ backgroundColor: coverColor(cat) }}
+                className="flex flex-col min-h-[300px] p-6 sm:p-7 hover:opacity-90 transition-opacity"
+                style={coverStyle(cat)}
               >
                 <span className="text-[13px] font-semibold tabular-nums">{cat ? `${cat} · ` : ''}{law.code}</span>
                 <span className="font-serif text-[22px] leading-[1.22] mt-6 line-clamp-4">{title}</span>
@@ -199,7 +199,7 @@ export default async function LegiPage({
                   <span className="block">{chamberLine('Senat', law.senate_outcome, law.senate_vote_id, law.senate_vote_date, law.senate_for, law.senate_against, passed)}</span>
                   <span className="block">{chamberLine('Camera', law.camera_outcome, law.camera_vote_id, law.camera_vote_date, law.camera_for, law.camera_against, passed)}</span>
                 </span>
-                <span className="mt-4 pt-3 border-t border-white/40 text-[14px] font-bold">{stageLine(law)}</span>
+                <span className="mt-4 pt-3 border-t border-[color:var(--rule)] text-[14px] font-bold">{stageLine(law)}</span>
               </Link>
             )
           })}

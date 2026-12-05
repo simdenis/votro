@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { formatDate, choiceLabel, capFirst, isRejectionVote, compressOfficialTitle } from '@/lib/utils'
-import { coverColor } from '@/lib/category-colors'
+import { coverStyle } from '@/lib/category-colors'
 import type { VoteHistoryRow } from '@/lib/types'
 
 /** Plain explainer title when the law has one, else the headline, the official
@@ -91,8 +91,8 @@ export function VoteHistory({ rows }: { rows: VoteHistoryRow[] }) {
                 <Link
                   key={row.id}
                   href={`/voturi/${row.vote_id}`}
-                  className="flex flex-col min-h-[170px] sm:min-h-[190px] p-3 sm:p-4 text-white hover:opacity-90 transition-opacity"
-                  style={{ backgroundColor: coverColor(cat) }}
+                  className="flex flex-col min-h-[170px] sm:min-h-[190px] p-3 sm:p-4 hover:opacity-90 transition-opacity"
+                  style={coverStyle(cat)}
                 >
                   <span className="text-[13px] font-semibold tabular-nums">
                     {cat ?? 'Vot'}{row.votes.laws?.code ? ` · ${row.votes.laws.code}` : ''}
