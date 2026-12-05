@@ -10,11 +10,11 @@ export const CATEGORY_COLORS: Record<string, string> = {
   'Mediu': '#15803D',
   'Energie': '#9521B5',
   'Agricultură': '#5F3A17',
-  // every category has its own colour since 2026-12-05; #525252 is only for laws with no category
-  'Administrație': '#0369A1',
-  'Infrastructură': '#A16207',
-  'Apărare': '#3F6212',
-  'Electoral': '#9F1239',
+  // owner's picks from the colour picker, 2026-12-05 (Transport and Tehnologie merged into Infrastructură)
+  'Administrație': '#334155',
+  'Infrastructură': '#8B0909',
+  'Apărare': '#A16207',
+  'Electoral': '#525252',
 }
 
 export function categoryColor(category: string | null | undefined): string | null {
