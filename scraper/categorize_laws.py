@@ -47,8 +47,9 @@ PROMPT = f"""Categorizează această lege românească într-una din categoriile
 Reguli:
 - Răspunde DOAR cu numele exact al categoriei, nimic altceva.
 - Alege categoria după DOMENIUL legii, nu după cuvinte izolate din titlu. O lege
-  despre "autorizarea" a ceva sau despre "autorităţile" locale nu e Transport;
-  Transport e doar despre vehicule, trafic sau transport de persoane/mărfuri.
+  despre "autorizarea" a ceva sau despre "autorităţile" locale nu e Infrastructură.
+- Transportul (vehicule, trafic, transport de persoane/mărfuri), drumurile, căile
+  ferate, porturile şi aeroporturile sunt Infrastructură.
 - Legile despre alegeri, referendumuri, campanii sau finanţarea partidelor sunt Electoral.
 - Dacă niciuna nu se potriveşte clar, răspunde NICIUNA. Nu ghici.
 
