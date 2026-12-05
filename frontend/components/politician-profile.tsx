@@ -2,7 +2,6 @@ import { pct, countNoun, hasPartyLine, loyaltyParts, personSlug, jsonLd } from '
 import { PartyBadge } from '@/components/party-badge'
 import { LoyaltyMeter } from '@/components/loyalty-meter'
 import { ShareButtons } from '@/components/share-buttons'
-import { CardDownload } from '@/components/card-download'
 import { PartyHistory } from '@/components/party-history'
 import { ReportMistake } from '@/components/report-mistake'
 import { FollowButton } from '@/components/follow-button'
@@ -159,11 +158,12 @@ export function PoliticianProfile({ stats, history, deviationRows, partyHistory,
       <div className="flex items-center gap-3 flex-wrap">
         <ShareButtons
           url={`${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}`}
+          card={{ src: `/api/og/senatorcard?id=${stats.politician_id}`, filename: `labutoane-${stats.first_name}-${stats.name}.png`.replace(/\s+/g, '-') }}
           tweet={noLine || loyalty == null
             ? `Cum votează ${stats.first_name} ${stats.name} în Parlament: ${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}`
             : `${stats.first_name} ${stats.name} (${stats.party_abbr}): loialitate ${loyalty}% (${parts.withParty}/${parts.expressed} voturi exprimate)${stats.presence_pct != null ? `, prezență ${Math.round(stats.presence_pct)}%` : ''}. ${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}`}
         />
-        <CardDownload href={`/api/og/senatorcard?id=${stats.politician_id}`} filename={`labutoane-${stats.first_name}-${stats.name}.png`.replace(/\s+/g, '-')} />
+
         <a
           href={`mailto:siminiucdenis@gmail.com?subject=${encodeURIComponent(`Contestație date — ${stats.first_name} ${stats.name}`)}&body=${encodeURIComponent(`Pagină: ${siteUrl}${basePath}/${personSlug(stats.first_name, stats.name)}\n\nCe date consider greșite (ex. absență justificată prin concediu medical / delegație) și sursa:\n`)}`}
           className="text-xs text-muted underline underline-offset-2 hover:text-foreground"

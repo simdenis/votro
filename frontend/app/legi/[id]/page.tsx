@@ -247,7 +247,7 @@ export default async function LawDetail({ params }: { params: Promise<{ id: stri
           {(() => {
             const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://la-butoane.ro'}/legi/${lawSlug(law.code).toLowerCase()}`
             const short = capFirst(shortLawTitle({ title: law.title, ...lawRow }))
-            return <ShareButtons url={url} title={short} tweet={`${short} (${law.code}) ${url}`} />
+            return <ShareButtons url={url} title={short} tweet={`${short} (${law.code}) ${url}`} card={{ src: `/api/og/hookcard?id=${law.law_id}`, filename: `labutoane-${lawSlug(law.code).toLowerCase()}.png` }} />
           })()}
         </div>
       </div>
