@@ -91,6 +91,7 @@ REGULI DE SURSĂ (neutralitate, obligatorii):
 - Fără numere de articole sau trimiteri la alte legi («art. 142», «Legea 303/2022»): spune ce înseamnă, pe înțelesul oricui.
 - Fără adjective de evaluare («important», «controversat», «benefic»), fără cifre care nu apar în documente.
 
+GRAMATICĂ: recitește fiecare cuvânt cu diacritice. După «pot»/«poate» verbul stă la infinitiv fără «a» și fără diacritică în plus: «pot parca», nu «pot… parcă» («parcă» înseamnă «ca și cum»). La fel: «să» nu «sa», «în» nu «in», «și» nu «si», «țară» nu «tara». Mai multe verbe după «pot» se leagă cu «și» tot la infinitiv: «pot folosi benzile și parca pe trotuar».
 STIL: propoziții scurte, limbaj de zi cu zi, diacritice corecte, fără liniuțe de dialog sau punct și virgulă. Fiecare câmp max 170 de caractere (pe_cine max 110). Timpul verbal: prezent pentru ce face legea («Medicul verifică…»).
 
 Titlul oficial: {title}

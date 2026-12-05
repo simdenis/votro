@@ -82,6 +82,7 @@ PROMPT = (
     "NECLAR — ce nu se poate explica din documente (o regulă lăsată pe seama unui ordin, o trimitere la un articol "
     "necitat), pe scurt; altfel null.\n\n"
     "Fiecare afirmație trebuie să se poată verifica în documente. Limbaj simplu, neutru, propoziții scurte, "
+    "GRAMATICĂ: recitește fiecare cuvânt cu diacritice. După «pot»/«poate» verbul stă la infinitiv fără «a» și fără diacritică în plus: «pot parca», nu «pot… parcă» («parcă» înseamnă «ca și cum»). La fel: «să» nu «sa», «în» nu «in», «și» nu «si», «țară» nu «tara». Mai multe verbe după «pot» se leagă cu «și» tot la infinitiv: «pot folosi benzile și parca pe trotuar». "
     "diacritice corecte (ș ț cu virgulă), fără markdown. Scrie ca un jurnalist, nu ca un asistent: FĂRĂ cratimă "
     "lungă (—), fără punct și virgulă, fără construcții de tipul «nu doar X, ci Y» sau «nu e X, e Y», fără "
     "enumerări de trei adjective, fără cuvinte goale («esențial», «important», «semnificativ», «modern»)."
