@@ -10,9 +10,10 @@ export const CATEGORY_COLORS: Record<string, string> = {
   'Mediu': '#15803D',
   'Energie': '#9521B5',
   'Agricultură': '#5F3A17',
+  // own colours since 2026-12-05 (2nd and 5th most common categories)
+  'Administrație': '#0369A1',
+  'Infrastructură': '#A16207',
   // no colour of their own: the owner's one-colour pick
-  'Administrație': '#525252',
-  'Infrastructură': '#525252',
   'Transport': '#525252',
   'Tehnologie': '#525252',
   'Apărare': '#525252',
