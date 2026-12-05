@@ -50,9 +50,11 @@
     -webkit-font-smoothing: antialiased;
   }
   td, th { font-variant-numeric: tabular-nums; }
-  /* The brand has no display serif: `font-serif` headline classes render as
-     IBM Plex Sans semibold with the wordmark's tightening. */
-  .font-serif { font-weight: 600; letter-spacing: -0.015em; }
+  /* headings: Newsreader 500 (owner pick 2026-12-05) */
+  h1, .font-serif { font-family: var(--font-serif), Georgia, serif; font-weight: 500; letter-spacing: -0.005em; }
+  .font-mono { font-variant-numeric: tabular-nums; }
+  pre, code, kbd { font-family: ui-monospace, Menlo, monospace; }
+  input, select, textarea, button { border-radius: 0; }
 }
 
 @keyframes shimmer {

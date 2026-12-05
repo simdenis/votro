@@ -196,7 +196,7 @@ export default async function VoteDetail({
                 {vote.laws?.code ?? 'Vot de plen'}
               </span>
               {vote.laws?.law_category && (
-                <span className="text-xs bg-raised text-faint rounded-[3px] px-1.5 py-px">
+                <span className="text-xs bg-raised text-faint rounded-none px-1.5 py-px">
                   {vote.laws.law_category}
                 </span>
               )}
@@ -313,7 +313,7 @@ export default async function VoteDetail({
                     : []),
                 ].map(({ color, label, value }) => (
                   <span key={label} className="flex items-center gap-1.5 text-sm text-muted">
-                    <span className="w-2 h-2 rounded-[2px] flex-shrink-0" style={{ backgroundColor: color }} />
+                    <span className="w-2 h-2 rounded-none flex-shrink-0" style={{ backgroundColor: color }} />
                     {label}
                     <span className="text-foreground tabular-nums">{value ?? '—'}</span>
                   </span>
@@ -359,7 +359,7 @@ export default async function VoteDetail({
                     <span className="text-sm text-foreground font-medium flex-1 flex items-center gap-1.5">
                       {sv.politicians.first_name} {sv.politicians.name}
                       {sv.party_line_deviation && (
-                        <span className="inline-flex items-center gap-1 text-xs text-deviere font-bold bg-deviere/10 px-1.5 py-px rounded-[3px]">
+                        <span className="inline-flex items-center gap-1 text-xs text-deviere font-bold bg-deviere/10 px-1.5 py-px rounded-none">
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
                           deviere
                         </span>

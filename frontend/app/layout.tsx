@@ -1,25 +1,24 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
+import { Public_Sans, Newsreader } from 'next/font/google'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/react'
 import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
 import { jsonLd } from '@/lib/utils'
 
-// Brand type: IBM Plex Sans for display + UI (latin-ext for ă â î ș ț).
-// `font-serif` classes stay in markup but render Plex Sans 600 (globals.css).
-const plexSans = IBM_Plex_Sans({
+// Brand type (owner pick, 2026-12-05): Newsreader for headings, Public Sans for
+// body + UI + codes (tabular figures). latin-ext for ă â î ș ț.
+const bodySans = Public_Sans({
   subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 })
 
-// Data, labels, codes — IBM Plex Mono.
-const plexMono = IBM_Plex_Mono({
+const headSerif = Newsreader({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
+  weight: ['400', '500', '600'],
+  variable: '--font-serif',
   display: 'swap',
 })
 
@@ -85,7 +84,7 @@ const SITE_LD = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html lang="ro" className={`${bodySans.variable} ${headSerif.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://zmxewrkykbxawfhzxbni.supabase.co" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

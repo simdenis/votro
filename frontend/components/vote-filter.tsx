@@ -29,7 +29,7 @@ function FilterInner({ categories }: { categories: string[] }) {
     router.push(`/voturi?${next.toString()}`)
   }
 
-  const baseInput = 'border border-rim rounded-[2px] text-sm px-2.5 py-1.5 bg-surface text-foreground focus:outline-none focus:border-foreground/50'
+  const baseInput = 'border border-rim rounded-none text-sm px-2.5 py-1.5 bg-surface text-foreground focus:outline-none focus:border-foreground/50'
 
   return (
     <div className="flex flex-wrap gap-3 items-center">

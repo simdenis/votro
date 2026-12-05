@@ -83,10 +83,10 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
       <div className="min-h-[38px] flex items-center">
         {hov ? (
           <div className="flex items-center gap-2 text-[13px] py-1.5">
-            <span className="w-[10px] h-[10px] rounded-[2px]" style={{ backgroundColor: colorOf(hov.a) }} />
+            <span className="w-[10px] h-[10px] rounded-none" style={{ backgroundColor: colorOf(hov.a) }} />
             <span className="font-semibold text-foreground">{hov.a}</span>
             <span className="text-faint">↔</span>
-            <span className="w-[10px] h-[10px] rounded-[2px]" style={{ backgroundColor: colorOf(hov.b) }} />
+            <span className="w-[10px] h-[10px] rounded-none" style={{ backgroundColor: colorOf(hov.b) }} />
             <span className="font-semibold text-foreground">{hov.b}</span>
             <span className="text-muted">— au votat la fel de <span className="text-foreground">{hov.agreed}</span> ori din <span className="text-foreground">{hov.shared}</span></span>
             <span className="ml-auto text-[15px] font-bold tabular-nums text-foreground">{hov.pct}%</span>
@@ -108,13 +108,13 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
           {parties.map(rowP => (
             <div key={rowP.abbr} className="contents">
               <div className="flex items-center gap-1.5 pr-2">
-                <span className="w-[9px] h-[9px] rounded-[2px] flex-shrink-0" style={{ backgroundColor: rowP.color }} />
+                <span className="w-[9px] h-[9px] rounded-none flex-shrink-0" style={{ backgroundColor: rowP.color }} />
                 <span className="text-xs font-semibold text-foreground">{rowP.abbr}</span>
               </div>
               {parties.map(colP => {
                 if (rowP.abbr === colP.abbr) {
                   return (
-                    <div key={colP.abbr} className="aspect-square rounded-[3px] flex items-center justify-center"
+                    <div key={colP.abbr} className="aspect-square rounded-none flex items-center justify-center"
                          style={{ backgroundColor: rowP.color }}>
                       <span className="text-xs font-bold" style={{ color: textOnColor(rowP.color) }}>{rowP.abbr}</span>
                     </div>
@@ -126,7 +126,7 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
                   return (
                     <div key={colP.abbr}
                          title={`${rowP.abbr} ↔ ${colP.abbr}: prea puține voturi disputate în comun în perioada aleasă`}
-                         className="aspect-square rounded-[3px] bg-raised flex items-center justify-center">
+                         className="aspect-square rounded-none bg-raised flex items-center justify-center">
                       <span className="text-xs text-faint" aria-hidden>—</span>
                       <span className="sr-only">{`${rowP.abbr} ↔ ${colP.abbr}: date insuficiente`}</span>
                     </div>
@@ -143,7 +143,7 @@ export function AgreementMatrix({ parties, months, monthLabels, buckets, contest
                        onFocus={show} onBlur={() => setHov(null)}
                        onClick={show}
                        aria-label={`${rowP.abbr} ↔ ${colP.abbr}: ${pct}% acord, ${rec.agreed} din ${rec.shared} voturi disputate`}
-                       className="aspect-square rounded-[3px] flex items-center justify-center tabular-nums ring-inset hover:ring-2 hover:ring-foreground/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground transition-[box-shadow]"
+                       className="aspect-square rounded-none flex items-center justify-center tabular-nums ring-inset hover:ring-2 hover:ring-foreground/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground transition-[box-shadow]"
                        style={{ backgroundColor: bg }}>
                     <span className="text-xs font-semibold" style={{ color: ink }}>{pct}%</span>
                   </button>

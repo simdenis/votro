@@ -26,12 +26,13 @@ const config: Config = {
       },
       fontFamily: {
         sans:  ['var(--font-sans)',  'system-ui', 'sans-serif'],
-        // The brand has no serif — legacy `font-serif` renders Plex Sans
-        // (weight bump lives in globals.css).
-        serif: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        mono:  ['var(--font-mono)', 'ui-monospace', 'monospace'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        // codes/numbers: body sans with tabular figures (globals.css), no mono look
+        mono:  ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
     },
+    // square everywhere: no rounded corners, no pills (owner, 2026-12-05)
+    borderRadius: { none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '0' },
   },
   plugins: [],
 }

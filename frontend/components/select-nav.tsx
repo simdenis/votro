@@ -18,7 +18,7 @@ export function SelectNav({ label, value, options }: {
         id={id}
         value={value}
         onChange={e => router.push(e.target.value)}
-        className="bg-surface border border-rim rounded-[2px] px-2.5 py-1.5 text-[13.5px] text-foreground focus:outline-none focus:border-foreground/50"
+        className="bg-surface border border-rim rounded-none px-2.5 py-1.5 text-[13.5px] text-foreground focus:outline-none focus:border-foreground/50"
       >
         {options.map(o => <option key={o.href} value={o.href}>{o.label}</option>)}
       </select>

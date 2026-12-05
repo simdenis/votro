@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { coverColor } from '@/lib/category-colors'
 import type { Metadata } from 'next'
 import { getDB } from '@/lib/supabase'
 import { lawSlug, personSlug, plainSummary, todayRo, formatDate, recessUntil } from '@/lib/utils'
@@ -41,19 +42,21 @@ async function getAbsenceTop(db: ReturnType<typeof getDB>): Promise<{ senators: 
   return { senators: s.data ?? [], deputies: d.data ?? [] }
 }
 
-type Decided = { law_id: string; code: string; text: string; date: string | null }
+type Decided = { law_id: string; code: string; text: string; date: string | null; category: string | null }
 
 async function decided(db: ReturnType<typeof getDB>, stage: 'promulgat' | 'respins_definitiv'): Promise<Decided[]> {
   const { data } = await db.from('initiatives')
-    .select('law_id, stage_date, laws(code, headline, summary, title)')
+    .select('law_id, stage_date, laws(code, headline, summary, title, law_category, explainer)')
     .eq('stage', stage).not('law_id', 'is', null)
     .order('stage_date', { ascending: false }).limit(4)
-  type Row = { law_id: string; stage_date: string | null; laws: { code: string; headline: string | null; summary: string | null; title: string } | null }
+  type Row = { law_id: string; stage_date: string | null; laws: { code: string; headline: string | null; summary: string | null; title: string; law_category: string | null; explainer: { titlu?: string } | null } | null }
   return ((data ?? []) as unknown as Row[]).filter(r => r.laws).map(r => ({
     law_id: r.law_id,
     code: r.laws!.code,
-    text: r.laws!.headline || plainSummary(r.laws!.summary) || r.laws!.title,
+    // the plain explainer title first: the headlines lean clickbait (owner, 2026-12-05)
+    text: r.laws!.explainer?.titlu || r.laws!.headline || plainSummary(r.laws!.summary) || r.laws!.title,
     date: r.stage_date,
+    category: r.laws!.law_category,
   }))
 }
 
@@ -129,7 +132,7 @@ export default async function Dashboard() {
         {/* Search-anything: many visitors arrive wanting one person or one law.
             Plain GET form → /cautare (works with no JS). Covers name, party, code. */}
         <form action="/cautare" method="GET" className="mt-6 max-w-2xl" role="search">
-          <div className="flex border border-foreground rounded-[2px] focus-within:ring-1 focus-within:ring-foreground">
+          <div className="flex border border-foreground rounded-none focus-within:ring-1 focus-within:ring-foreground">
             <div className="relative flex-1 min-w-0">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint pointer-events-none">
                 <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
@@ -139,7 +142,7 @@ export default async function Dashboard() {
                 type="search"
                 aria-label="Caută un parlamentar, un partid sau o lege"
                 placeholder="Caută un parlamentar, un partid sau o lege…"
-                className="w-full bg-surface rounded-[2px] pl-10 pr-3 py-3 text-[15px] text-foreground placeholder:text-faint focus:outline-none"
+                className="w-full bg-surface rounded-none pl-10 pr-3 py-3 text-[15px] text-foreground placeholder:text-faint focus:outline-none"
               />
             </div>
             <button
@@ -167,66 +170,71 @@ export default async function Dashboard() {
           {/* Legi tacite — the hero. Nobody else tracks tacit adoption, and the
               deadlines keep running during recess, so this is the live story
               when the plenary is quiet. Kept above the promulgated/vote feeds. */}
-          {tacitBills.length > 0 && (
-            <div className="mb-10">
-              <div className="flex items-baseline justify-between border-b-2 border-sidebar pb-[5px]">
-                <h2 className="font-serif text-[20px] font-normal text-foreground">Legi care pot trece fără vot de prima cameră</h2>
-                <Link href="/tacite" className="text-xs text-muted hover:text-foreground transition-colors">Toate</Link>
+          {/* «Coperte» (owner pick 2026-12-05): decided laws as flat category-colour
+              tiles like the Instagram covers, tacit bills as amber cards with the
+              day count big. Square, no shadows. */}
+          <h2 className="font-serif text-[22px] text-foreground border-b-2 border-sidebar pb-[5px]">
+            Decise recent
+          </h2>
+          {([
+            { label: 'Promulgate', color: 'var(--color-for-dark)', rows: promLaws, href: '/legi?tab=promulgate' },
+            { label: 'Respinse definitiv', color: 'var(--color-against-dark)', rows: rejLaws, href: '/legi?tab=respinse' },
+          ] as const).map(col => (
+            <div key={col.label} className="mt-4">
+              <div className="flex items-baseline justify-between mb-2">
+                <h3 className="text-[14px] font-bold" style={{ color: col.color }}>{col.label}</h3>
+                <Link href={col.href} className="text-xs text-muted hover:text-foreground underline underline-offset-2">Toate</Link>
               </div>
-              <div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-[2px]">
+                {col.rows.map(l => {
+                  const bg = coverColor(l.category)
+                  return (
+                    <Link
+                      key={l.law_id}
+                      href={`/legi/${lawSlug(l.code)}`}
+                      className="flex flex-col min-h-[170px] sm:min-h-[190px] p-3 sm:p-4 text-white hover:opacity-90 transition-opacity"
+                      style={{ backgroundColor: bg }}
+                    >
+                      <span className="text-[13px] font-semibold tabular-nums">{l.category ?? 'Lege'} · {l.code}</span>
+                      <span className="font-serif text-[17px] sm:text-[19px] leading-[1.22] mt-auto pt-5 line-clamp-5">{l.text}</span>
+                      {l.date && <span className="text-[13px] mt-2 opacity-90" title={formatDate(l.date)}>{dayAgo(l.date)}</span>}
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+
+          {tacitBills.length > 0 && (
+            <div className="mt-10">
+              <div className="flex items-baseline justify-between border-b-2 border-sidebar pb-[5px]">
+                <h2 className="font-serif text-[22px] text-foreground">Legi care pot trece fără vot de prima cameră</h2>
+                <Link href="/tacite" className="text-xs text-muted hover:text-foreground underline underline-offset-2">Toate</Link>
+              </div>
+              <div className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-[2px]">
                 {tacitBills.map(b => {
                   const days = b.tacit_deadline ? daysLeft(b.tacit_deadline) : null
                   return (
                     <Link
                       key={b.id}
                       href={`/tacite/${lawSlug(b.code)}`}
-                      className="flex items-center justify-between gap-2 py-2.5 border-b border-rim hover:bg-raised/60 transition-colors"
+                      className="flex flex-col min-h-[190px] sm:min-h-[220px] p-3 sm:p-4 hover:opacity-90 transition-opacity"
+                      style={{ backgroundColor: 'var(--color-abstention)', color: 'var(--ink)' }}
                     >
-                      <span className="min-w-0">
-                        <span className="block text-[13.5px] font-medium text-foreground leading-snug line-clamp-2">{tacitHeads[b.code] || plainSummary(b.summary) || b.title || b.code}</span>
-                        <span className="block font-mono text-xs text-muted mt-1">{b.code}</span>
-                      </span>
                       {days != null && (
-                        <span className={`text-[12px] font-bold tabular-nums flex-shrink-0 ${days <= 7 ? 'text-respins' : days <= 30 ? 'text-deviere' : 'text-muted'}`}>
-                          {days} {days === 1 ? 'zi' : 'zile'}
-                        </span>
+                        <>
+                          <span className="font-serif text-[48px] sm:text-[64px] leading-[0.95] font-semibold tabular-nums">{Math.max(days, 0)}</span>
+                          <span className="text-[14px] font-semibold mt-0.5">{days === 1 ? 'zi' : 'zile'} până trece fără vot</span>
+                        </>
                       )}
+                      <span className="text-[14px] leading-snug font-medium mt-auto pt-4 line-clamp-4">{tacitHeads[b.code] || plainSummary(b.summary) || b.title || b.code}</span>
+                      <span className="text-[13px] font-semibold tabular-nums mt-2">{b.code}</span>
                     </Link>
                   )
                 })}
               </div>
             </div>
           )}
-
-          <h2 className="font-serif text-[20px] font-normal text-foreground border-b-2 border-sidebar pb-[5px]">
-            Decise recent
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-x-8">
-            {([
-              { label: 'Promulgate', color: 'var(--color-for-dark)', rows: promLaws, href: '/legi?tab=promulgate' },
-              { label: 'Respinse definitiv', color: 'var(--color-against-dark)', rows: rejLaws, href: '/legi?tab=respinse' },
-            ] as const).map(col => (
-              <div key={col.label} className="min-w-0">
-                <div className="flex items-baseline justify-between py-2 border-b border-rim">
-                  <h3 className="text-[13px] font-semibold" style={{ color: col.color }}>{col.label}</h3>
-                  <Link href={col.href} className="text-xs text-muted hover:text-foreground transition-colors">Toate</Link>
-                </div>
-                {col.rows.map(l => (
-                  <Link
-                    key={l.law_id}
-                    href={`/legi/${lawSlug(l.code)}`}
-                    className="block py-2.5 border-b border-rim hover:bg-raised/60 transition-colors"
-                  >
-                    <span className="block text-[13.5px] font-medium text-foreground leading-snug line-clamp-2">{l.text}</span>
-                    <span className="flex items-center gap-2 mt-1 text-xs text-muted">
-                      <span>{l.code}</span>
-                      {l.date && <span title={formatDate(l.date)}>{dayAgo(l.date)}</span>}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
 
         </section>
 

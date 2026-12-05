@@ -151,7 +151,7 @@ export function PoliticianList({ title, basePath, people, switcherIds }: Props) 
                         </span>
                         {s.gov_role && (
                           <span
-                            className="text-xs font-semibold bg-sidebar text-white rounded-[3px] px-1.5 py-px flex-shrink-0"
+                            className="text-xs font-semibold bg-sidebar text-white rounded-none px-1.5 py-px flex-shrink-0"
                             title="Membru al Guvernului actual: în funcție nu votează în plen"
                           >
                             guvern · {s.gov_role}
@@ -159,7 +159,7 @@ export function PoliticianList({ title, basePath, people, switcherIds }: Props) 
                         )}
                         {switchers.has(s.politician_id) && (
                           <span
-                            className="text-xs font-semibold text-deviere bg-deviere/10 rounded-[3px] px-1.5 py-px flex-shrink-0"
+                            className="text-xs font-semibold text-deviere bg-deviere/10 rounded-none px-1.5 py-px flex-shrink-0"
                             title="A schimbat partidul în acest mandat"
                           >
                             ⇄ a schimbat partidul
