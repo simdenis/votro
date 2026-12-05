@@ -1,4 +1,5 @@
 import { getDB } from '@/lib/supabase'
+import { hashtags } from '@/lib/hashtags'
 import { PublishCard, CarouselPublishCard, ManualPublish, PeriodCard, WeekSelectionCard, SwitchMonthCard } from '@/components/admin/publish-panel'
 import { AbsenceResearch } from '@/components/admin/absence-research'
 import { PostingCalendar } from '@/components/admin/calendar'
@@ -26,7 +27,7 @@ export const metadata = {
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://la-butoane.ro').replace(/\/$/, '')
 const CANDIDATE_DAYS = 14
-const HASHTAGS = '#parlament #laButoane'
+const HASHTAGS = hashtags()
 
 const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie',
                    'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie']
@@ -81,7 +82,7 @@ async function fetchCandidates() {
 
   const { data: laws } = await getDB()
     .from('laws')
-    .select('id, code, title, summary, headline, explainer, presidential_status, presidential_date, interest_score, interest_reason, initiator_type')
+    .select('id, code, title, summary, headline, explainer, presidential_status, presidential_date, interest_score, interest_reason, initiator_type, law_category')
     .in('id', ids)
   // top 12 by interest (Workers Paid → 30s CPU, no longer the Free 10ms squeeze);
   // the rest are in the "Legile săptămânii" list.
@@ -125,7 +126,7 @@ async function fetchCandidates() {
     return {
       ...l,
       slides: status ? lawSlides(status, devVote, Boolean(l.explainer?.titlu || l.headline), stageByLaw.get(l.id) ?? null, Boolean(l.initiator_type)) : ([] as Slide[]),
-      carouselCaption: status ? lawCarouselCaption(status, { initiator, devCount, headline: l.explainer?.titlu ?? l.headline, body: l.explainer?.rezumat }) : null,
+      carouselCaption: status ? lawCarouselCaption(status, { initiator, devCount, headline: l.headline ?? l.explainer?.titlu, body: l.explainer?.rezumat, category: l.law_category }) : null,
     }
   })
 }
@@ -143,7 +144,7 @@ function lawCaption(l: Candidate): string {
     const oc = l.lastVote.outcome === 'respins' ? 'Respinsă' : 'Adoptată'
     lines.push(`${oc} în ${ch}: ${l.lastVote.for_count ?? 0} pentru, ${l.lastVote.against_count ?? 0} împotrivă.`, '')
   }
-  lines.push(`Cum a votat fiecare parlamentar: ${SITE}/legi/${l.id}, link în bio.`, '', HASHTAGS)
+  lines.push(`Cum a votat fiecare parlamentar: ${SITE}/legi/${l.id}, link în bio.`, '', hashtags(l.law_category))
   return lines.join('\n')
 }
 
@@ -235,7 +236,7 @@ async function fetchAwaitingPromulgation() {
     .is('presidential_status', null)
   if (!data?.length) return []
   const { data: laws } = await db.from('laws')
-    .select('id, headline, interest_score, interest_reason')
+    .select('id, headline, interest_score, interest_reason, law_category')
     .in('id', data.map(r => r.law_id))
   const extra = new Map((laws ?? []).map(l => [l.id, l]))
   return data
@@ -243,7 +244,7 @@ async function fetchAwaitingPromulgation() {
       const e = extra.get(r.law_id)
       const lastVote = [r.camera_vote_date, r.senate_vote_date].filter(Boolean).sort().pop() ?? ''
       return { ...r, headline: e?.headline ?? null, interest_score: e?.interest_score ?? null,
-               interest_reason: e?.interest_reason ?? null, lastVote }
+               interest_reason: e?.interest_reason ?? null, law_category: e?.law_category ?? null, lastVote }
     })
     .sort((a, b) => (b.interest_score ?? -1) - (a.interest_score ?? -1))
 }
@@ -647,7 +648,7 @@ export default async function AdminPage({ searchParams }: {
                                l.headline ? l.headline : `${l.code}, pe scurt`, '',
                                ...(l.summary ? [l.summary.length > 500 ? l.summary.slice(0, 497).trimEnd() + '…' : l.summary, ''] : []),
                                `Adoptată de ambele camere (Senat ${l.senate_for ?? '–'}–${l.senate_against ?? '–'}, Cameră ${l.camera_for ?? '–'}–${l.camera_against ?? '–'}). Urmează promulgarea sau, eventual, retrimiterea/CCR.`, '',
-                               `Cum a votat fiecare parlamentar: ${SITE}/legi/${l.law_id}, link în bio.`, '', HASHTAGS,
+                               `Cum a votat fiecare parlamentar: ${SITE}/legi/${l.law_id}, link în bio.`, '', hashtags(l.law_category),
                              ].join('\n')} />
               </div>
             ))}

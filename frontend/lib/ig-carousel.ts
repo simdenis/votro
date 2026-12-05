@@ -5,11 +5,12 @@
 // for static files under the wrong hashes.
 
 import { createHash } from 'node:crypto'
+import { hashtags } from './hashtags'
 import type { LawStatus } from '@/lib/types'
 import { tacitChambers, type LawStage } from '@/lib/law-stage'
 
 /** Mirror of CARD_V in scraper/instagram_poster.py — bump both together. */
-export const CARD_V = '31'
+export const CARD_V = '32'
 
 /** Deterministic static filename for an og-card suffix (poster contract). */
 export function slideName(suffix: string): string {
@@ -101,7 +102,7 @@ export function initiatorLineFromRows(
 /** Port of the --law caption (minus the optional --hook first line). */
 export function lawCarouselCaption(
   law: LawStatus,
-  { initiator, devCount, headline, body }: { initiator: string | null; devCount: number; headline?: string | null; body?: string | null },
+  { initiator, devCount, headline, body, category }: { initiator: string | null; devCount: number; headline?: string | null; body?: string | null; category?: string | null },
 ): string {
   const outcome = ({
     promulgat: 'Promulgată.', retrimis: 'Retrimisă în Parlament de Președinte.', sesizat_ccr: 'Trimisă la Curtea Constituțională.',
@@ -123,6 +124,6 @@ export function lawCarouselCaption(
     lines.push('', `Adoptată tacit de ${missing}. Termenul constituțional a expirat fără vot (art. 75).`)
   }
   void devCount // the deviation slide is no longer posted; nothing to announce
-  lines.push('', 'Voturile individuale sunt pe site, link în bio.', '', '#parlament #laButoane')
+  lines.push('', 'Voturile individuale sunt pe site, link în bio.', '', hashtags(category))
   return lines.join('\n')
 }

@@ -5,6 +5,7 @@
 // og routes 503 intermittently on the Free CPU cap.
 
 import { useEffect, useState } from 'react'
+import { hashtags } from '@/lib/hashtags'
 
 type PubState =
   | { phase: 'idle' }
@@ -393,7 +394,7 @@ export function PeriodCard({ site, kind, months, bust }: {
   const path = kind === 'absente' ? 'shamecard' : 'matrix'
   const image = `${site}/api/og/${path}${q}${bust ? `${q ? '&' : '?'}r=${bust}` : ''}`
 
-  const HT = '#parlament #laButoane'
+  const HT = hashtags()
   const defaultCaption = kind === 'absente'
     ? [`Cei mai absenți parlamentari ${mode === 'all' ? 'din legislatură' : `în ${label}`}`, '',
        mode === 'all' ? 'Absențe la voturile din plen, de la validarea mandatului (dec. 2024).' : `Absențe la voturile din plen în ${label}.`, '',
@@ -511,7 +512,7 @@ export function WeekSelectionCard({ site, laws, coverKind, captionHeader, captio
     // full plain-language summary per law (blank line between for readability)
     ...chosen.flatMap(l => [`${l.desc || l.title} (${l.code})`, '']).slice(0, -1),
     '', captionOutro ?? `Fiecare e explicată pe ${site}, link în bio.`, '',
-    '#parlament #laButoane',
+    hashtags(),
   ].join('\n')
   const caption = edited ?? autoCaption
 

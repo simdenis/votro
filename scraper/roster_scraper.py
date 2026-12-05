@@ -525,6 +525,13 @@ class Roster:
                     m = re.search(r"Grupul parlamentar:\s*(.{3,100})", text)
                     if m:
                         senate_groups[pid] = m.group(1)
+                    elif re.search(r"Forma[tţț]iunea politic", text):
+                        # A fully loaded profile with no group line = unaffiliated.
+                        # Without this a senator whose group dissolved (PACE,
+                        # Oct 2026: Peia) kept the dead group forever. The
+                        # «Formaţiunea politică» marker guards against reading a
+                        # half-loaded page as «no group».
+                        senate_groups[pid] = "neafiliat"
                     time.sleep(_DELAY)
                 if not failed:
                     break

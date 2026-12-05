@@ -453,7 +453,7 @@ def hashtags(category: str | None = None) -> str:
     return " ".join(["#laButoane", "#parlament"] + TOPIC_TAGS.get(category or "", GENERAL_TAGS))
 
 
-CARD_V = "31"
+CARD_V = "32"
 
 
 def _initiator_line(cfg: Config, law_id: str) -> str | None:
@@ -524,7 +524,8 @@ def _law_slides(cfg: Config, law_id: str, hook: str | None = None) -> tuple[list
     explainer = lrow.get("explainer") or {}
     # the final-text explainer (law_explainer.py) beats the draft-based headline
     has_headline = bool(explainer.get("titlu") or lrow.get("headline"))
-    hook = hook or explainer.get("titlu")
+    # cover + caption lead: the short headline first (owner pick 2026-12-04)
+    hook = hook or lrow.get("headline") or explainer.get("titlu")
     suffixes = []
     if has_headline:
         suffixes.append(f"og/hookcard?id={law_id}&v={CARD_V}")

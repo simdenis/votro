@@ -90,7 +90,7 @@ export default async function TacitBillPage({ params }: { params: Promise<{ id: 
         {bill.summary && (
           <div className="mt-5 max-w-2xl">
             <p className="text-[11px] text-faint mb-1">
-              {`Rezumat generat automat (AI) din ${SOURCE_LABEL[bill.summary_source ?? 'text'] ?? 'textul proiectului'}. Nu e text oficial.`}
+              {`Rezumat generat automat (AI) din ${SOURCE_LABEL[bill.summary_source ?? 'text'] ?? 'textul proiectului'}.`}
             </p>
             <p className="text-[15px] text-foreground leading-relaxed">{plainSummary(bill.summary)}</p>
           </div>
