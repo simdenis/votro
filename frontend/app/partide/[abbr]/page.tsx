@@ -52,6 +52,18 @@ export default async function PartyPage({ params }: { params: Promise<{ abbr: st
     db.from('party_absence').select('absence_pct').eq('abbreviation', abbr.toUpperCase()).maybeSingle(),
   ])
 
+  // party_majority_votes is a heavy view that times out under load; an error
+  // here used to cache «Nu există date» for an hour. Retry once, then throw so
+  // ISR keeps serving the last good page.
+  if (r3.error) {
+    const again = await db.from('party_majority_votes').select('*').eq('party_abbr', abbr.toUpperCase())
+      .order('vote_date', { ascending: false }).limit(20)
+    if (again.error) throw new Error(`party_majority_votes ${A}: ${again.error.message}`)
+    Object.assign(r3, again)
+  }
+  const memberErr = ('error' in r1 && r1.error) || ('error' in r2 && r2.error)
+  if (memberErr) throw new Error(`party members ${A}: ${memberErr.message}`)
+
   const cohesion    = r0.data as PartyCohesion | null
   const senators    = r1.data as PoliticianStats[] | null
   const deputies    = r2.data as PoliticianStats[] | null
