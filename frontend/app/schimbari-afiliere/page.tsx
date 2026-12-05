@@ -46,6 +46,8 @@ export default async function TraseistiPage() {
             {senate.length} din Senat, {camera.length} din Cameră.
           </p>
 
+          {/* Senat left, Cameră right (owner, 2026-12-05); stacked on phones */}
+          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2 items-start">
           {([['Senat', senate, '/senatori'], ['Camera Deputaților', camera, '/deputati']] as const).map(
             ([label, group, base]) =>
               group.length > 0 && (
@@ -58,12 +60,12 @@ export default async function TraseistiPage() {
                       <Link
                         key={s.politician_id}
                         href={`${base}/${personSlug(s.first_name, s.name)}`}
-                        className="border-t border-rim flex items-center gap-4 py-3 transition-colors hover:bg-raised/60"
+                        className="border-t border-rim flex flex-col gap-1 py-3 transition-colors hover:bg-raised/60"
                       >
-                        <span className="font-medium text-foreground min-w-0 flex-shrink-0 w-48 truncate">
+                        <span className="font-medium text-foreground">
                           {s.first_name} {s.name}
                         </span>
-                        <div className="flex items-center gap-1.5 flex-wrap flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           {s.segments.map((seg, i) => (
                             <span key={i} className="flex items-center gap-1.5">
                               {i > 0 && <span className="text-faint" aria-hidden>→</span>}
@@ -83,6 +85,7 @@ export default async function TraseistiPage() {
                 </section>
               ),
           )}
+          </div>
         </div>
       )}
 
