@@ -27,10 +27,17 @@ COLS = "politician_id,name,first_name,party_abbr,party_color,presence_pct,chambe
 
 
 def top(view: str) -> list[dict]:
-    r = requests.get(f"{URL}/rest/v1/{view}", headers=H, timeout=120, params={
-        "select": COLS, "active": "eq.true", "gov_role": "is.null", "context_note": "is.null",
-        "order": "presence_pct.asc", "limit": "15",
-    })
+    # the stats views are heavy: a 500 (statement timeout) happens now and then
+    # while the scrape is writing (2026-12-04) — retry before giving up
+    import time
+    for attempt in range(3):
+        r = requests.get(f"{URL}/rest/v1/{view}", headers=H, timeout=120, params={
+            "select": COLS, "active": "eq.true", "gov_role": "is.null", "context_note": "is.null",
+            "order": "presence_pct.asc", "limit": "15",
+        })
+        if r.status_code < 500 or attempt == 2:
+            break
+        time.sleep(20 * (attempt + 1))
     r.raise_for_status()
     return r.json()
 
